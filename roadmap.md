@@ -3,6 +3,7 @@
 ## Payment & redeem UX Phase 4 — preview only
 - [x] Student: numbered enrollment steps, plain status labels with next step, Redeem link on approved, early receipt file check, friendlier redeem/upload errors. Admin: receipt checklist, amount-vs-price warning, in-app approve/reject confirmation replacing browser pop-up. No server/business logic changes.
 - [x] 176 tests pass / 1 skip; build OK; signed-in 390/1280 read-only checks clean; signed-out admin redirects to sign-in.
+- [x] Fix: payment history offered Redeem on any approved payment. Now uses server-side per-order code status (own orders only, no code values) linked to the enrollment: unredeemed → Redeem, redeemed+active → Go to course, expired/revoked → honest status, unknown → My courses. 183 tests pass; existing redeemed order shows Go to course at 390/1280 across reloads.
 - [ ] Approve/reject dialog and real receipt submit not exercised in browser: no pending orders and mutating real payments not authorized.
 
 ## Client admin workflow Phase 3 — preview only

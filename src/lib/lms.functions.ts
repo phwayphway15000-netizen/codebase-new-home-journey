@@ -21,7 +21,11 @@ export const getStudent = createServerFn({method:'POST'}).middleware([requireSup
   for(const r of [profile,roles,enrollments,orders,devices,progress]) if(r.error) throw new Error(r.error.message);
   const session = context.claims['session_id'];
   const safeDevices = (devices.data??[]).map(({session_id,...device})=>({...device,current_session:typeof session==='string'&&session_id===session}));
-  return {profile:profile.data,admin:roles.data?.some(r=>r.role==='admin')??false,enrollments:enrollments.data??[],orders:orders.data??[],devices:safeDevices,deviceSession:typeof session!=='string'||!session?'unavailable' as const:safeDevices.some(d=>d.current_session&&d.revoked_at)?'revoked' as const:'available' as const,progress:progress.data??[]};
+  // Code status for the caller's own approved orders only. redeem_codes is server-only, so read it with the admin client scoped to this user's order ids; returns no code values.
+  const approvedIds=(orders.data??[]).filter(o=>o.status==='approved').map(o=>o.id);
+  let codeStatus:Record<string,{redeemed:boolean;codeId:string}>|null={};
+  if(approvedIds.length){try{const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const r=await supabaseAdmin.from('redeem_codes').select('id,order_id,redeemed_at,redeemed_by,revoked_at,created_at').in('order_id',approvedIds).eq('assigned_to',context.userId).order('created_at');if(r.error)throw r.error;for(const c of r.data??[]){if(!c.order_id)continue;const prev=codeStatus[c.order_id];const redeemed=!!c.redeemed_at&&c.redeemed_by===context.userId;if(!prev||redeemed||(!prev.redeemed&&!c.revoked_at))codeStatus[c.order_id]={redeemed:redeemed||!!prev?.redeemed,codeId:redeemed||!prev?.redeemed?c.id:prev.codeId};}}catch{codeStatus=null;}}
+  return {codeStatus,profile:profile.data,admin:roles.data?.some(r=>r.role==='admin')??false,enrollments:enrollments.data??[],orders:orders.data??[],devices:safeDevices,deviceSession:typeof session!=='string'||!session?'unavailable' as const:safeDevices.some(d=>d.current_session&&d.revoked_at)?'revoked' as const:'available' as const,progress:progress.data??[]};
 });
 const deviceSchema=z.object({token:z.string().min(32).max(100),name:z.string().trim().min(1).max(100)});
 export const registerDevice=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(deviceSchema).handler(async({data,context})=>{

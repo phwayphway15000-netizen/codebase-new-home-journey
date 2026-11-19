@@ -13,3 +13,19 @@ export function redeemErrorMessage(raw:string|undefined):string{
   if(m.includes('sign')||m.includes('auth'))return 'Please sign in again, then enter your code.';
   return 'We could not check this code right now. Please try again.';
 }
+
+type Enr={id:string;course_id:string;source_code:string|null;expires_at:string;revoked_at:string|null};
+export type OrderAction={kind:'none'}|{kind:'redeem'}|{kind:'go'}|{kind:'ended';reason:'expired'|'revoked'}|{kind:'unknown'};
+// Display only. Redemption is never inferred from approval: it comes from the server code status for this order.
+export function approvedOrderAction(order:{id:string;status:string},codeStatus:Record<string,{redeemed:boolean;codeId:string}>|null|undefined,enrollments:Enr[],now=Date.now()):OrderAction{
+  if(order.status!=='approved')return {kind:'none'};
+  if(!codeStatus)return {kind:'unknown'};
+  const c=codeStatus[order.id];
+  if(!c)return {kind:'unknown'};
+  if(!c.redeemed)return {kind:'redeem'};
+  const e=enrollments.find(e=>e.source_code===c.codeId);
+  if(!e)return {kind:'unknown'};
+  if(e.revoked_at)return {kind:'ended',reason:'revoked'};
+  if(Date.parse(e.expires_at)<=now)return {kind:'ended',reason:'expired'};
+  return {kind:'go'};
+}
