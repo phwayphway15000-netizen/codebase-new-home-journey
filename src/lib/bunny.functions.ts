@@ -1,3 +1,5 @@
+// Player links expire within the 30-second access re-check window so revocation applies promptly.
+const PLAYBACK_LINK_SECONDS = 30;
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader, setResponseHeader } from '@tanstack/react-start/server';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -144,6 +146,6 @@ export const getLessonPlayback = createServerFn({ method: 'POST' }).middleware([
       if (!video.ready) throw new Error('Video processing');
       const fresh = await context.supabase.rpc('lms_lesson_playback_mapping_v2', { p_lesson: data.lessonId });
       if (fresh.error || fresh.data?.[0]?.encrypted_video !== mapping.encrypted_video || fresh.data?.[0]?.library_id !== config.library) throw new Error('Access changed');
-      return { available: true as const, ...await signedEmbed(config.token, config.library, video.guid) };
+      return { available: true as const, ...await signedEmbed(config.token, config.library, video.guid, Date.now(), PLAYBACK_LINK_SECONDS) };
     } catch { return { available: false as const, reason: 'Mapped video or Bunny configuration unavailable' }; }
   });
