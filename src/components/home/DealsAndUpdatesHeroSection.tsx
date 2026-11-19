@@ -48,11 +48,11 @@ export function DealsAndUpdatesHeroSection() {
     <div onMouseEnter={() => setReading(true)} onMouseLeave={() => setReading(false)} onFocusCapture={() => setReading(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setReading(false); }} className="relative isolate w-full overflow-hidden bg-hero text-hero-foreground">
       <picture className="absolute inset-0 -z-20 block">
         {responsive && <><source type="image/avif" srcSet={responsive.avif} sizes={sizes} /><source type="image/webp" srcSet={responsive.webp} sizes={sizes} /></>}
-        <img alt="" src={image} loading="eager" fetchPriority="high" width={1352} height={460} className="h-full w-full object-cover object-center" />
+        <img alt="" src={image} loading="eager" fetchPriority="high" width={1352} height={460} className={`h-full w-full object-cover md:object-center ${active === 1 ? 'object-[40%_center]' : 'object-[55%_center]'}`} />
       </picture>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-hero/80" />
+      <div aria-hidden="true" className="academy-hero-overlay absolute inset-0 -z-10" />
       <div className="flex min-h-[420px] flex-col justify-between gap-5 p-5 sm:p-8 md:min-h-[410px] md:p-10">
-        <div className="flex max-w-2xl flex-col items-start gap-4">
+        <div className="flex max-w-2xl flex-col items-start gap-4 md:max-w-[58%] lg:max-w-[54%]">
           <p className="text-xs font-medium text-hero-muted">PRACTICAL AI MARKETING · RECORDED COURSES</p>
           <h1 className="text-3xl font-semibold leading-tight md:text-5xl">Collin AI Marketing Academy</h1>
           <p className="text-base leading-6 text-hero-muted">Build practical skills in campaign planning, audience research and AI content creation, at your own pace.</p>
@@ -74,7 +74,7 @@ export function DealsAndUpdatesHeroSection() {
                 onClick={() => setActive(index)}
                 variant="ghost"
                 className="size-11 min-w-0 shrink-0 rounded-md bg-transparent p-0 hover:bg-transparent"
-              ><span aria-hidden="true" className={`h-2.5 rounded-md transition-[width,background-color] motion-reduce:transition-none ${active === index ? "w-6 bg-hero-foreground" : "w-2.5 bg-hero-dot"}`} /></Button>
+              ><span aria-hidden="true" className={`h-2.5 rounded-md transition-[width,background-color] motion-reduce:transition-none ${active === index ? "w-6 bg-hero-foreground" : "w-2.5 bg-hero-muted"}`} /></Button>
             ))}
           </div>
           <div className="ml-auto inline-flex shrink-0 items-start gap-2">

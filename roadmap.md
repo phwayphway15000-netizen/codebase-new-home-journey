@@ -1,5 +1,10 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Hero photo visibility correction — preview only
+- [x] Replaced uniform 80% overlay with semantic responsive gradients: left text protection fading to clear right on tablet/desktop; lighter portrait top/bottom protection on mobile. Adjusted narrow-screen subject framing and brighter inactive dots; no backend/slider logic changes.
+- [x] All 12 slide/width screenshots reviewed (320/390/768/1280); people/scene visible, no overflow, stable heights across slide changes. Keyboard activation, touch arrows, autoplay and both CTAs verified. 197 tests pass / 1 intentional skip; build OK; no page errors.
+- [x] Limits: mobile cover framing necessarily crops landscape source edges; text still needs local shading. Actual phones/screen-reader use and contrast of future custom CMS images not certified. No publication.
+
 ## Option A Home / catalog separation — preview only
 - [x] Compact branded image-backed three-slide hero, up to two actual published featured courses, short learning summary and catalog CTA; removed Home search/full catalog.
 - [x] Catalog controls/full layout and prior phases preserved; 197 tests pass / 1 intentional skip; build OK; 320/390/768/1280 navigation/search/filter/reset checks pass. Signed-in dashboard navigation and button-only private receipt open/close verified. No publication or backend changes.

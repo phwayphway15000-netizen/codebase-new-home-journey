@@ -115,6 +115,9 @@
   --subtle: oklch(0.512 0.014 259.8);
   --surface: oklch(0.976 0 0);
   --hero: oklch(0.23 0.008 264.4);
+  --hero-shade: oklch(0.12 0 0);
+  --hero-overlay: linear-gradient(180deg, color-mix(in oklab, var(--hero-shade) 74%, transparent) 0%, color-mix(in oklab, var(--hero-shade) 66%, transparent) 58%, color-mix(in oklab, var(--hero-shade) 62%, transparent) 80%, color-mix(in oklab, var(--hero-shade) 72%, transparent) 100%);
+  --hero-overlay-wide: linear-gradient(90deg, color-mix(in oklab, var(--hero-shade) 92%, transparent) 0%, color-mix(in oklab, var(--hero-shade) 85%, transparent) 38%, color-mix(in oklab, var(--hero-shade) 72%, transparent) 52%, color-mix(in oklab, var(--hero-shade) 20%, transparent) 72%, transparent 100%), linear-gradient(0deg, color-mix(in oklab, var(--hero-shade) 50%, transparent), transparent 25%);
   --hero-foreground: oklch(1 0 0);
   --hero-muted: oklch(0.906 0.006 255.5);
   --hero-chip: oklch(0.332 0.011 264.4);
@@ -160,6 +163,11 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.academy-hero-overlay { background: var(--hero-overlay); }
+@media (min-width: 768px) {
+  .academy-hero-overlay { background: var(--hero-overlay-wide); }
 }
 
 .dark {
