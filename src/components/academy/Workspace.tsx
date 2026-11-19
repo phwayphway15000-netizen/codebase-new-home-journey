@@ -3,11 +3,11 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminQuery } from '@/lib/lms-query';
 import { pendingCount } from '@/lib/payment-review';
-import { BookOpen, CreditCard, KeyRound, Monitor, LayoutDashboard, Users, Settings, FileText, LogOut, ArrowUpRight } from 'lucide-react';
+import { BookOpen, CreditCard, KeyRound, LayoutDashboard, Users, Settings, FileText, LogOut, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import logo from '@/assets/academy-logo.svg.asset.json';
-const studentLinks=[{to:'/dashboard',label:'Overview',icon:LayoutDashboard},{to:'/my-courses',label:'My courses',icon:BookOpen},{to:'/payments',label:'Payments',icon:CreditCard},{to:'/redeem',label:'Redeem code',icon:KeyRound},{to:'/devices',label:'Devices',icon:Monitor}] as const;
+const studentLinks=[{to:'/dashboard',label:'Overview',icon:LayoutDashboard},{to:'/my-courses',label:'My courses',icon:BookOpen},{to:'/payments',label:'Payments',icon:CreditCard},{to:'/redeem',label:'Redeem code',icon:KeyRound}] as const;
 const adminLinks=[{to:'/admin',label:'Overview',icon:LayoutDashboard},{to:'/admin/courses',label:'Courses & lessons',icon:BookOpen},{to:'/admin/payments',label:'Payments',icon:CreditCard},{to:'/admin/codes',label:'Redeem codes',icon:KeyRound},{to:'/admin/students',label:'Students',icon:Users},{to:'/admin/cms',label:'Homepage',icon:FileText},{to:'/admin/settings',label:'Settings & audit',icon:Settings}] as const;
 export function Workspace({children,title,subtitle,admin=false}:{children:ReactNode;title:string;subtitle?:string;admin?:boolean}){
   const cache=useQueryClient();const navigate=useNavigate();const adminData=useQuery({...adminQuery,enabled:admin});const pending=admin&&adminData.data?pendingCount(adminData.data.orders):0;

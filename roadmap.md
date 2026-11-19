@@ -1,5 +1,11 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Device-free UX Phase 2
+- [x] Confirmed initial lesson already selected but authorization ran only on button click; automatically authorize validated ready lesson with URL/progress fallback.
+- [x] Remove device controls, counts, menus and limit copy; redirect /devices to My courses. Public sample and legacy backend records/functions preserved.
+- [x] 165 tests pass / 1 mutating skip; automatic build OK. Existing signed-in account: 390px/1280px selection, hard refresh, redirects and admin detail pass; stable 30-second check has no console/network failures. No publishing.
+- [ ] Real streaming on allowed preview origin remains unverified: Bunny returns 403 for localhost. No domain/security changes authorized; Next/Previous and automatic player progress were not existing features.
+
 ## Minimal second-pass performance — 2026-11-18
 - [x] Save clean starting checkpoint `da5dbaf` before edits.
 - [x] Confirm hero image is LCP; inspect actual loaded Zod/schema chunk and critical CSS. Keep blocking CSS, auth and widget behavior unchanged.
