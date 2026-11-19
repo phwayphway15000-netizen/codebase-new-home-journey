@@ -53,6 +53,9 @@ export function MarketingJourneyCallToActionSection() {
       <CardContent className="flex flex-col items-start gap-2.5 p-[21px]">
         <h2 className="text-[32px] font-semibold leading-[43.2px] text-primary-foreground">Start your AI Marketing journey.</h2>
         <p className="text-sm leading-[21px] text-primary-foreground">Explore the courses and choose what fits your goals.</p>
+        <Button type="button" variant="outline" onClick={() => scrollToSection("courses")} className="mt-2 h-auto rounded-[10px] p-3 text-sm font-normal">
+          Explore courses
+        </Button>
       </CardContent>
     </Card>
   );
