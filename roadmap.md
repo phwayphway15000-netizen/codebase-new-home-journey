@@ -1,12 +1,19 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Receipt correction and Phase 6 — preview only
+- [x] Restore button-only receipt access: no image or signed-link request until explicit click; accessible dialog with reset, loading/error/retry and fresh private link per opening.
+- [x] 194 tests pass / 1 mutating skip; automatic build OK. Existing signed-in receipt verified at 320/390/768/1280 including focus, fresh reopen, hard refresh and controlled error/retry.
+- [x] Phase 6 read-only audit complete: public/student/admin routes at 390/1280, axe A/AA, anonymous route and direct read denial, basic security/dependency checks. Fix payment-filter semantics and stale metadata/publication wording only; Phase 5 and all backend rules preserved.
+- [x] Findings, limits and publish checklist: `.lovable/receipt-correction-phase6-review.md`.
+- [ ] Release prerequisites require owner/client decisions: demo payment replacement, copied-video five-minute warning, controlled transactional/cross-account tests, hosted video/mobile playback, verified progress and recovery. No publication authorized.
+
 ## Admin action center Phase 5 — preview only
 - [x] Overview "To do today" replaces the duplicate count cards: waiting receipts (with wait days), unused codes expiring ≤3 days, access ending ≤7 days, ready-but-unpublished lessons; read-only links. In-app confirmations replace browser pop-ups for code replace/cancel and access removal; plain-language admin errors.
 - [x] 188 tests pass / 1 skip; build OK; 390/1280 overview renders, no overflow/errors.
 - [ ] Task rows and new confirmation boxes not seen in browser: current data has no due items or revocable codes; no records changed.
 
 ## Payment & redeem UX Phase 4 — preview only
-- [x] Follow-up: receipt thumbnail loads automatically when on screen (short-lived private link, no full-size prefetch), click to enlarge; Payments page compacted. Thumbnail + enlarge verified at 320/390/1280 (768 slow but loaded on dialog).
+- [x] Earlier follow-up compacted Payments; automatic thumbnails are superseded by the owner's button-only correction above.
 - [x] Student: numbered enrollment steps, plain status labels with next step, Redeem link on approved, early receipt file check, friendlier redeem/upload errors. Admin: receipt checklist, amount-vs-price warning, in-app approve/reject confirmation replacing browser pop-up. No server/business logic changes.
 - [x] 176 tests pass / 1 skip; build OK; signed-in 390/1280 read-only checks clean; signed-out admin redirects to sign-in.
 - [x] Fix: payment history offered Redeem on any approved payment. Now uses server-side per-order code status (own orders only, no code values) linked to the enrollment: unredeemed → Redeem, redeemed+active → Go to course, expired/revoked → honest status, unknown → My courses. 183 tests pass; existing redeemed order shows Go to course at 390/1280 across reloads.
