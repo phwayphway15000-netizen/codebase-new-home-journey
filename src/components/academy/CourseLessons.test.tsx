@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const calls = vi.hoisted(() => ({ create: vi.fn(), start: vi.fn() }));
+const calls = vi.hoisted(() => ({ create: vi.fn(), start: vi.fn(), publish: vi.fn(), update: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn, createServerFn: () => { const b: any = { middleware: () => b, inputValidator: () => b, handler: () => b }; return b; } }));
-vi.mock('@/lib/bunny-lessons.functions', () => ({ createLessonUpload: calls.create, resumeLessonUpload: vi.fn(), refreshLessonVideos: vi.fn().mockResolvedValue([]), setLessonPublished: vi.fn(), moveLesson: vi.fn(), deleteCourseLesson: vi.fn(), updateLessonDetails: vi.fn() }));
+vi.mock('@/lib/bunny-lessons.functions', () => ({ createLessonUpload: calls.create, resumeLessonUpload: vi.fn(), refreshLessonVideos: vi.fn().mockResolvedValue([]), setLessonPublished: calls.publish, moveLesson: vi.fn(), deleteCourseLesson: vi.fn(), updateLessonDetails: calls.update }));
 vi.mock('tus-js-client', () => ({ Upload: class { constructor(public file: File, public opts: any) {} findPreviousUploads = async () => []; resumeFromPreviousUpload() {} start() { calls.start(this.opts); } abort() { return Promise.resolve(); } } }));
 import { CourseLessons } from './CourseLessons';
 
@@ -50,5 +50,23 @@ describe('Add lesson upload form', () => {
   it('offers Publish only once the video is ready', () => {
     wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[{ ...lesson, video_status: 'ready', auto_publish: false }]} />);
     expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument();
+  });
+  it('requires confirmation before publishing through the existing authorized action', async () => {
+    calls.publish.mockResolvedValue({ ok: true });
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[{ ...lesson, video_status: 'ready', auto_publish: false }]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(calls.publish).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Publish lesson' }));
+    await waitFor(() => expect(calls.publish).toHaveBeenCalledWith({ data: { lessonId: 'l1', published: true } }));
+  });
+  it('keeps the lesson editor and typed details when save fails', async () => {
+    calls.update.mockRejectedValue(new Error('Network unavailable'));
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[lesson]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Welcome' }));
+    fireEvent.change(screen.getByLabelText('Lesson title'), { target: { value: 'Changed title' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save lesson' }));
+    await waitFor(() => expect(calls.update).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save lesson' })).toBeEnabled());
+    expect(screen.getByLabelText('Lesson title')).toHaveValue('Changed title');
   });
 });

@@ -1,5 +1,11 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Client admin workflow Phase 3 — preview only
+- [x] Group existing course fields into details, price/access and visibility; add unsaved review before save, editable suggested new-course link, inline errors and discard confirmation. No full replacement wizard.
+- [x] Clarify upload/processing, keyboard file picker and Pause/Resume; add lesson publish/unpublish confirmation and keep failed-edit details. Existing reorder, upload defaults and security rules preserved.
+- [x] Baseline 165 / final 171 tests pass, 1 mutating skip; automatic build OK. Signed-in admin new/existing review, back/discard, invalid-file prevention and visibility confirmation pass at 390px/1280px with no overflow, page errors or failed requests on settled repeat. No records changed or publication; Phase 4 not started.
+- [ ] Real save/upload/publish readback deliberately not exercised: requires explicit permission to mutate existing shared records/provider content. Mocked tests cover saving and presigned upload. Full streaming remains an allowed-origin check, outside this phase.
+
 ## Device-free UX Phase 2
 - [x] Confirmed initial lesson already selected but authorization ran only on button click; automatically authorize validated ready lesson with URL/progress fallback.
 - [x] Remove device controls, counts, menus and limit copy; redirect /devices to My courses. Public sample and legacy backend records/functions preserved.
