@@ -101,7 +101,6 @@ export const getLearning=createServerFn({method:'POST'}).middleware([requireSupa
   if(!access.data||!hasActiveAccess(access.data))return {available:false,reason:'Your course access is expired or not active.'};
   return {available:false,reason:'Lessons are not ready for playback yet. Your course access is saved.'};
 });
-export const saveProgress=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({lessonId:z.string().uuid(),position:z.number().int().min(0),completed:z.boolean(),token:z.string().min(32).max(100)})).handler(async({data,context})=>{
-  const session=context.claims['session_id'];if(typeof session!=='string')throw new Error('Sign in again');
-  const r=await context.supabase.rpc('lms_save_progress',{p_lesson:data.lessonId,p_position:data.position,p_completed:data.completed,p_hash:await hashValue(data.token),p_session:session});if(r.error)throw new Error(r.error.message);return {ok:true};
+export const saveProgress=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({lessonId:z.string().uuid(),position:z.number().int().min(0),completed:z.boolean(),token:z.string().min(32).max(100).optional()})).handler(async({data,context})=>{
+  const r=await context.supabase.rpc('lms_save_progress_v2',{p_lesson:data.lessonId,p_position:data.position,p_completed:data.completed});if(r.error)throw new Error(r.error.message);return {ok:true};
 });

@@ -11,10 +11,12 @@ describe('Bunny RPC denial contracts', () => {
     for (const fn of [listBunnyVideos, mapBunnyVideo]) await expect(call(fn)({ data: {}, context: { userId: 'student', supabase: db } })).rejects.toThrow('Admin access required');
     expect(db.from).not.toHaveBeenCalled();
   });
-  it('missing session denies before database access and uses no-store', async () => {
-    const db = { rpc: vi.fn() };
-    const r = await call(getLessonPlayback)({ data: {}, context: { claims: {}, supabase: db } });
-    expect(r.available).toBe(false); expect(db.rpc).not.toHaveBeenCalled(); expect(headers).toHaveBeenCalledWith('Cache-Control', 'private, no-store');
+  it('no device token needed: uses device-free check, denial gives no URL, no-store', async () => {
+    const db = { rpc: vi.fn().mockResolvedValue({ data: [], error: null }) };
+    const r = await call(getLessonPlayback)({ data: { lessonId: 'lesson' }, context: { claims: {}, supabase: db } });
+    expect(r.available).toBe(false); expect(r).not.toHaveProperty('url');
+    expect(db.rpc).toHaveBeenCalledWith('lms_lesson_playback_mapping_v2', { p_lesson: 'lesson' });
+    expect(headers).toHaveBeenCalledWith('Cache-Control', 'private, no-store');
   });
   it('database guard rejection yields no URL', async () => {
     const db = { rpc: vi.fn().mockResolvedValue({ data: null, error: {} }) };

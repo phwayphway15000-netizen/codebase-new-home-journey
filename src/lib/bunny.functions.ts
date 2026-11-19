@@ -108,23 +108,19 @@ export const verifyDraftVideo = createServerFn({ method: 'POST' }).middleware([r
 
 // Safe, student-facing explanation for each database refusal; never exposes identifiers.
 export function playbackDenialReason(message: string, isError: boolean) {
-  if (message.includes('Sign in again')) return 'Sign out and sign in again, then register this browser on Devices.';
-  if (message.includes('Registered active browser required')) return 'Register this browser on the Devices page, then try again.';
+  if (message.includes('Sign in again')) return 'Please sign in again, then try this lesson.';
   if (message.includes('security configuration unverified')) return 'The video security check could not refresh. Please try again in a minute.';
   if (!isError) return 'This lesson is not available for your current course access.';
   return 'Playback is temporarily unavailable. Please try again.';
 }
 
 export const getLessonPlayback = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ lessonId: z.string().uuid(), browserToken: z.string().min(32).max(100) }))
+  .inputValidator(z.object({ lessonId: z.string().uuid(), browserToken: z.string().min(32).max(100).optional() }))
   .handler(async ({ data, context }) => {
     setResponseHeader('Cache-Control', 'private, no-store');
-    if (typeof context.claims['session_id'] !== 'string') return { available: false as const, reason: 'Sign in again before watching lessons' };
-    const { hashValue } = await import('./lms-rules');
-    const hash = await hashValue(data.browserToken);
-    let r = await context.supabase.rpc('lms_bunny_playback_mapping', { p_lesson: data.lessonId, p_hash: hash });
+    let r = await context.supabase.rpc('lms_lesson_playback_mapping_v2', { p_lesson: data.lessonId });
     if (r.error?.message?.includes('security configuration unverified')) {
-      // Device, session and identity already passed; refresh the automated provider probe, then re-check everything.
+      // Identity already passed; refresh the automated provider probe, then re-check everything.
       try {
         const { probeSecurity, recordProbe } = await import('./bunny-video.server');
         const result = await probeSecurity(null);
@@ -132,7 +128,7 @@ export const getLessonPlayback = createServerFn({ method: 'POST' }).middleware([
         else if (!result.passed) console.error('[playback] security refresh: protections failed', JSON.stringify(result.checks));
         if (result) { const { supabaseAdmin } = await import('@/integrations/supabase/client.server'); await recordProbe(supabaseAdmin, result); }
       } catch (e) { console.error('[playback] security refresh failed:', e instanceof Error ? e.message : 'unknown'); }
-      r = await context.supabase.rpc('lms_bunny_playback_mapping', { p_lesson: data.lessonId, p_hash: hash });
+      r = await context.supabase.rpc('lms_lesson_playback_mapping_v2', { p_lesson: data.lessonId });
     }
     if (r.error || !r.data?.[0]) {
       const msg = r.error?.message ?? '';
@@ -146,7 +142,7 @@ export const getLessonPlayback = createServerFn({ method: 'POST' }).middleware([
       const videoId = await decryptGuid(mapping.encrypted_video, config.token);
       const video = safeVideo(await libraryRequest('/' + videoId), config.library);
       if (!video.ready) throw new Error('Video processing');
-      const fresh = await context.supabase.rpc('lms_bunny_playback_mapping', { p_lesson: data.lessonId, p_hash: hash });
+      const fresh = await context.supabase.rpc('lms_lesson_playback_mapping_v2', { p_lesson: data.lessonId });
       if (fresh.error || fresh.data?.[0]?.encrypted_video !== mapping.encrypted_video || fresh.data?.[0]?.library_id !== config.library) throw new Error('Access changed');
       return { available: true as const, ...await signedEmbed(config.token, config.library, video.guid) };
     } catch { return { available: false as const, reason: 'Mapped video or Bunny configuration unavailable' }; }

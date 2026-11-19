@@ -704,6 +704,13 @@ export type Database = {
         }
         Returns: string
       }
+      lms_lesson_playback_mapping_v2: {
+        Args: { p_lesson: string }
+        Returns: {
+          encrypted_video: string
+          library_id: string
+        }[]
+      }
       lms_manage_access: {
         Args: { p_expires: string; p_id: string; p_revoke: boolean }
         Returns: undefined
@@ -737,6 +744,10 @@ export type Database = {
           p_position: number
           p_session: string
         }
+        Returns: undefined
+      }
+      lms_save_progress_v2: {
+        Args: { p_completed: boolean; p_lesson: string; p_position: number }
         Returns: undefined
       }
       lms_submit_order: {
