@@ -1,5 +1,13 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Playback expiry launch audit — 2026-11-19, preview only
+- [x] Baseline 197 tests pass / 1 skip. Inspect exact 30-second server signing and separate UI access checks; do not equate embed expiry with CDN/media-session expiry.
+- [x] Read-only existing-account authorization denied: automated security check is stale (2026-11-19 09:14 UTC). Do not invoke playback refresh because it persists a check; no records changed.
+- [x] Production and localhost preview Home now match visually at 390/768/1280; catalog search and empty states work without overflow/page errors. Earlier production-lag observation is superseded for public Home only.
+- [x] AI Coding source confirmed invalid thumbnail `Jsjsjjs` and Burmese placeholder description; no reliable replacement copy/image exists. Leave records and content untouched pending client input.
+- [ ] Real ongoing playback beyond 30s, unbuffered seek, expired iframe reload, media-token renewal and actual revocation cutoff remain blocked; requires authorized hosted playback and security-check refresh. Localhost referrer was previously denied.
+- [x] Final 200 tests pass / 1 skip; automatic build OK. Existing denial/network failure tests retained; new absolute-expiry, clock-skew, check-cadence, stable-frame and fresh-remount tests pass. Release checklist in `.lovable/playback-expiry-launch-review.md`; real playback remains blocked. No publication authorized.
+
 ## Hero photo visibility correction — preview only
 - [x] Replaced uniform 80% overlay with semantic responsive gradients: left text protection fading to clear right on tablet/desktop; lighter portrait top/bottom protection on mobile. Adjusted narrow-screen subject framing and brighter inactive dots; no backend/slider logic changes.
 - [x] All 12 slide/width screenshots reviewed (320/390/768/1280); people/scene visible, no overflow, stable heights across slide changes. Keyboard activation, touch arrows, autoplay and both CTAs verified. 197 tests pass / 1 intentional skip; build OK; no page errors.

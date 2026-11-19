@@ -52,3 +52,23 @@ it('closes playback if access re-verification fails',async()=>{
   await act(async()=>{await Promise.resolve();});expect(view.container.querySelector('iframe')).not.toBeNull();
   await act(async()=>{await vi.advanceTimersByTimeAsync(30000);});expect(view.container.querySelector('iframe')).toBeNull();
 });
+it('successful 30-second checks do not reset the ongoing iframe; a page remount gets a fresh link',async()=>{
+  vi.useFakeTimers();
+  mocks.learning.mockResolvedValueOnce({available:true,url:'https://player.mediadelivery.net/initial',expires:30})
+    .mockResolvedValue({available:true,url:'https://player.mediadelivery.net/fresh',expires:60});
+  const props={slug:'strategy',lessonId:'l1',onSelect:vi.fn()};
+  const view=render(<LearningPage {...props}/>);
+  await act(async()=>{await Promise.resolve();});
+  const frame=view.container.querySelector('iframe');
+  await act(async()=>{await vi.advanceTimersByTimeAsync(29999);});
+  expect(mocks.learning).toHaveBeenCalledTimes(1);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(1);});
+  expect(mocks.learning).toHaveBeenCalledTimes(2);
+  expect(view.container.querySelector('iframe')).toBe(frame);
+  expect(frame?.getAttribute('src')).toBe('https://player.mediadelivery.net/initial');
+  view.unmount();
+  const refreshed=render(<LearningPage {...props}/>);
+  await act(async()=>{await Promise.resolve();});
+  expect(mocks.learning).toHaveBeenCalledTimes(3);
+  expect(refreshed.container.querySelector('iframe')?.getAttribute('src')).toBe('https://player.mediadelivery.net/fresh');
+});

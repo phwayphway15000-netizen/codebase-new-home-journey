@@ -1,4 +1,5 @@
-// Player links expire within the 30-second access re-check window so revocation applies promptly.
+// Embed requests expire after 30 seconds. This is not a media-session revocation guarantee:
+// the UI separately checks access, and Bunny media-token lifetime must be verified in playback.
 const PLAYBACK_LINK_SECONDS = 30;
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader, setResponseHeader } from '@tanstack/react-start/server';
