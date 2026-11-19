@@ -1,3 +1,5 @@
+import { useConfirm } from './useConfirm';
+import { friendlyAdminError } from '@/lib/admin-todo';
 import { useState } from 'react';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -19,11 +21,11 @@ const chip = (on: boolean, label: string) => <span className={`rounded-full bord
 export function AdminStudents() {
   const { data } = useSuspenseQuery(adminQuery); const cache = useQueryClient();
   const access = useServerFn(manageAccess);
-  const [query, setQuery] = useState(''); const [selected, setSelected] = useState(''); const [edit, setEdit] = useState(''); const [expires, setExpires] = useState(''); const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState(''); const [selected, setSelected] = useState(''); const [edit, setEdit] = useState(''); const [expires, setExpires] = useState(''); const [busy, setBusy] = useState(false); const [ask, confirmDialog] = useConfirm();
   const refresh = () => cache.invalidateQueries({ queryKey: adminQuery.queryKey });
-  async function run(fn: () => Promise<unknown>, ok: string) { setBusy(true); try { await fn(); await refresh(); toast.success(ok); } catch (e) { toast.error(e instanceof Error ? e.message : 'Action failed'); } finally { setBusy(false); } }
+  async function run(fn: () => Promise<unknown>, ok: string) { setBusy(true); try { await fn(); await refresh(); toast.success(ok); } catch (e) { toast.error(friendlyAdminError(e)); } finally { setBusy(false); } }
   const setAccess = (id: string, iso: string) => run(() => access({ data: { id, revoke: false, expires: iso } }), 'Course access updated');
-  const revoke = (id: string) => { if (confirm('Revoke this student’s course access?')) run(() => access({ data: { id, revoke: true, expires: new Date(Date.now() + 60000).toISOString() } }), 'Access revoked'); };
+  const revoke = async (id: string) => { if (await ask({ title: 'Remove course access?', description: 'The student will immediately lose access to this course. You can give access again later.', confirm: 'Yes, remove access', destructive: true })) void run(() => access({ data: { id, revoke: true, expires: new Date(Date.now() + 60000).toISOString() } }), 'Access revoked'); };
   const q = query.trim().toLowerCase();
   const list = data.students.filter(s => `${s.email} ${s.display_name}`.toLowerCase().includes(q));
   const student = data.students.find(s => s.id === selected);
@@ -31,7 +33,7 @@ export function AdminStudents() {
   const enrollments = data.enrollments.filter(e => e.user_id === selected);
   const orders = data.orders.filter(o => o.user_id === selected);
   const codes = data.codes.filter(c => c.assigned_to === selected || c.redeemed_by === selected);
-  return <Workspace admin title="Students & access" subtitle="Search a student, then manage course access from their profile.">
+  return <Workspace admin title="Students & access" subtitle="Search a student, then manage course access from their profile.">{confirmDialog}
     <div className="relative mb-6 max-w-lg"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search students" className="pl-9" placeholder="Search name or email" value={query} onChange={e => setQuery(e.target.value)} /></div>
     <p className="mb-3 text-xs text-muted-foreground">{list.length} of {data.students.length} students</p>
     <section className="divide-y border-y">{list.map(s => { const active = data.enrollments.filter(e => e.user_id === s.id && hasActiveAccess(e)).length;
