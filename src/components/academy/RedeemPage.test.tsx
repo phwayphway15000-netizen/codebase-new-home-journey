@@ -31,5 +31,5 @@ it('keeps committed success when the subsequent course list refresh fails',async
   const form=input.closest('form');if(!form)throw new Error('Missing form');fireEvent.submit(form);
   await waitFor(()=>expect(mocks.success).toHaveBeenCalledTimes(1));
   expect(input).toHaveValue('');expect(mocks.redeem).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('link')).toHaveAttribute('href','/my-courses');
+  expect(screen.getByRole('link',{name:/My courses/})).toHaveAttribute('href','/my-courses');
 });

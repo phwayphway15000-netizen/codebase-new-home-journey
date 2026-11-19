@@ -1,5 +1,10 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Payment & redeem UX Phase 4 — preview only
+- [x] Student: numbered enrollment steps, plain status labels with next step, Redeem link on approved, early receipt file check, friendlier redeem/upload errors. Admin: receipt checklist, amount-vs-price warning, in-app approve/reject confirmation replacing browser pop-up. No server/business logic changes.
+- [x] 176 tests pass / 1 skip; build OK; signed-in 390/1280 read-only checks clean; signed-out admin redirects to sign-in.
+- [ ] Approve/reject dialog and real receipt submit not exercised in browser: no pending orders and mutating real payments not authorized.
+
 ## Client admin workflow Phase 3 — preview only
 - [x] Group existing course fields into details, price/access and visibility; add unsaved review before save, editable suggested new-course link, inline errors and discard confirmation. No full replacement wizard.
 - [x] Clarify upload/processing, keyboard file picker and Pause/Resume; add lesson publish/unpublish confirmation and keep failed-edit details. Existing reorder, upload defaults and security rules preserved.
