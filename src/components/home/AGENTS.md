@@ -1,0 +1,2 @@
+# Public academy presentation
+- Home uses the shared academy query and the compact course-card variant to feature at most two published rows in existing order; the dedicated catalog retains full cards and filters. Why: no parallel catalog data or invented featured courses.

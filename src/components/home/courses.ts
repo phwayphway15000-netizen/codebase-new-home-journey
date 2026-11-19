@@ -30,3 +30,7 @@ export function filterCourses(query: string, filter: string) {
       (!q || [c.title, c.description, c.category, c.topics].join(" ").toLowerCase().includes(q)),
   );
 }
+
+export function featuredCourses<T extends { status: string }>(available: readonly T[]): T[] {
+  return available.filter(course => course.status === 'published').slice(0, 2);
+}

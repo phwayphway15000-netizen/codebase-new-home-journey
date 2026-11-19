@@ -1,5 +1,10 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Option A Home / catalog separation — preview only
+- [x] Compact branded image-backed three-slide hero, up to two actual published featured courses, short learning summary and catalog CTA; removed Home search/full catalog.
+- [x] Catalog controls/full layout and prior phases preserved; 197 tests pass / 1 intentional skip; build OK; 320/390/768/1280 navigation/search/filter/reset checks pass. Signed-in dashboard navigation and button-only private receipt open/close verified. No publication or backend changes.
+- [x] Limitation: existing AI Coding published catalog record has invalid custom thumbnail and Burmese description; left data unchanged. Featured Strategy/Creation images load. Zero/one-course cases unit-tested, not created in live data. Real phone/OAuth/transactional flows not repeated.
+
 ## Receipt correction and Phase 6 — preview only
 - [x] Restore button-only receipt access: no image or signed-link request until explicit click; accessible dialog with reset, loading/error/retry and fresh private link per opening.
 - [x] 194 tests pass / 1 mutating skip; automatic build OK. Existing signed-in receipt verified at 320/390/768/1280 including focus, fresh reopen, hard refresh and controlled error/retry.
