@@ -25,8 +25,8 @@ describe('Course cover in the editor', () => {
     expect(screen.getByAltText('Cover preview')).toHaveAttribute('src', expect.stringContaining('new-2.png'));
     fireEvent.click(saveBtn());
     await waitFor(() => expect(close).toHaveBeenCalled());
-    expect(save.mock.calls[0][0].thumbnail).toContain('new-2.png');
-    const removed: string[] = m.remove.mock.calls[0][0];
+    expect(save.mock.calls[0]?.[0].thumbnail).toContain('new-2.png');
+    const removed: string[] = m.remove.mock.calls[0]?.[0] ?? [];
     expect(removed.sort()).toEqual([OLD, expect.stringContaining('new-1.png')].sort());
     expect(removed.some(u => u.includes('new-2.png'))).toBe(false);
   });
@@ -47,7 +47,7 @@ describe('Course cover in the editor', () => {
     expect(m.remove).not.toHaveBeenCalled(); expect(close).not.toHaveBeenCalled();
     fireEvent.click(saveBtn());
     await waitFor(() => expect(close).toHaveBeenCalled());
-    expect(save.mock.calls[1][0].thumbnail).toContain('new-1.png');
+    expect(save.mock.calls[1]?.[0].thumbnail).toContain('new-1.png');
   });
   it('saving without a new picture deletes nothing', async () => {
     const close = vi.fn();
