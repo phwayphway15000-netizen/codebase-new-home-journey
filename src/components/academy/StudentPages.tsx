@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Workspace, EmptyState, Stat } from './Workspace';
 import { ReceiptPreview } from './ReceiptPreview';
+import { LearningOutline, LessonNavigation } from './LessonNavigation';
 import { academyQuery, studentQuery } from '@/lib/lms-query';
 import { redeemCode, submitOrder } from '@/lib/lms.functions';
 import { readyLessons, resumeLesson, playbackFeedback } from '@/lib/lesson-selection';
@@ -81,10 +82,11 @@ export function LearningPage({slug,lessonId,onSelect}:{slug:string;lessonId?:str
   const progress=s.progress.find(p=>p.lesson_id===selected);
   const support=a.settings.find(v=>v.key==='support_email'&&v.published)?.value||'cc@myanants.com';
   return <Workspace title={c?.title??'Course unavailable'} subtitle={e?`Access until ${new Date(e.expires_at).toLocaleDateString()}`:'No course access'}>
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <section>
+    <Button asChild variant="outline" className="mb-6 min-h-11"><Link to="/my-courses"><BookOpen/>My courses</Link></Button>
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <section className="min-w-0">
         {active&&current?.url?<iframe title="Protected course lesson" src={current.url} className="aspect-video w-full border-0" allow="fullscreen; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:
-          <div className="flex min-h-64 aspect-video flex-col items-center justify-center bg-hero px-5 py-8 text-center text-hero-foreground" role="status">
+          <div className="flex min-h-64 w-full flex-col items-center justify-center bg-hero px-5 py-8 text-center text-hero-foreground md:aspect-video" role="status">
             <Play className="mb-5 size-10"/>
             <h2 className="text-xl font-semibold">{!active?'Course access is not active':!selected?'Lessons coming soon':current?.error?'Unable to play this lesson':'Loading your lesson…'}</h2>
             <p className="mt-4 max-w-lg text-sm text-hero-muted">{!active?'Your course access has ended or is not available. Visit My courses or contact support.':!selected?'No lessons are ready to watch yet. Please check back later.':current?.error?.text??'Checking your course access.'}</p>
@@ -92,12 +94,10 @@ export function LearningPage({slug,lessonId,onSelect}:{slug:string;lessonId?:str
             {current?.error?.signIn&&<Button asChild variant="secondary" className="mt-6"><Link to="/auth">Sign in again</Link></Button>}
             {(!active||current?.error)&&<a href={`mailto:${support}`} className="mt-4 text-sm underline">Contact support</a>}
           </div>}
-        {lesson&&<><h2 className="mt-6 text-xl font-medium">{lesson.title}</h2>{progress&&<p className="mt-3 text-sm text-muted-foreground">{progress.completed?'Completed':`Saved position: ${progress.position_seconds} seconds`}</p>}</>}
+        {lesson&&<><h2 className="mt-6 break-words text-xl font-medium">{lesson.title}</h2>{lesson.description&&<p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{lesson.description}</p>}{progress&&<p className="mt-3 text-sm text-muted-foreground">{progress.completed?'Completed':`Saved position: ${progress.position_seconds} seconds`}</p>}</>}
+        {active&&<LessonNavigation lessons={lessons} selected={selected} onSelect={onSelect}/>}
       </section>
-      <aside><h2 className="mb-5 font-semibold">Course lessons</h2>
-        {[...modules].sort((a,b)=>a.position-b.position).map(m=>{const rows=lessons.filter(l=>l.module_id===m.id);return rows.length?<section key={m.id} className="mb-6"><h3 className="mb-3 text-xs uppercase text-muted-foreground">{m.title}</h3>{rows.map(l=><Button key={l.id} aria-current={selected===l.id?'true':undefined} variant={selected===l.id?'secondary':'ghost'} className="mb-1 h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={()=>onSelect(l.id)}><BookOpen/>{l.title}</Button>)}</section>:null;})}
-        {!lessons.length&&<p className="text-sm text-muted-foreground">No lessons are ready yet.</p>}
-      </aside>
+      <LearningOutline lessons={lessons} selected={selected} onSelect={onSelect} modules={modules} progress={s.progress}/>
     </div>
   </Workspace>;
 }

@@ -1,5 +1,11 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Learner navigation and saved progress — 2026-11-20, preview only
+- [x] Baseline 224 tests pass / 1 skip; inspect current student/admin lesson interfaces. Confirm missing learner Previous/Next, course-list completion markers and lesson descriptions.
+- [x] Add ready-curriculum Previous/Next across modules, My courses return link, existing lesson description and saved-only completion summary/markers; preserve authorization, URL selection and video lifecycle. Fix confirmed narrow-screen error-panel overflow.
+- [x] Full Vitest: 231 pass / 1 intentional skip; automatic build OK. Actual LearningPage/Workspace in isolated read-only browser fixture passes 320/390/768/1280: navigation/retry/refresh, saved completion, no overflow/page errors; controls 66/46/46/46px. Standalone TypeScript check not run (managed harness owns checks; no separate typecheck result available).
+- [x] Report `.lovable/learner-navigation-review-2026-11-20.md`. Signed-in real-account verification unavailable: requesting account has no matched session; do not create users. Real media/progress writes remain unverified. Next: admin lesson organization/filter usability with mocked writes; no records changed or publication.
+
 ## Cover interruption resilience — 2026-11-20, preview only
 - [x] Baseline: 218 tests pass / 1 intentional skip. Existing picker has a fixed 44px upload control.
 - [x] Do not implement abandoned-object recovery: random shared paths, admin-wide deletion rights and no transactional reference/ownership guard cannot guarantee safe cleanup across tabs or uncertain saves. No storage, schema or policy changes.

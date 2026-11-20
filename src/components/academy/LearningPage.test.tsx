@@ -1,4 +1,5 @@
-import { act, render, waitFor, cleanup } from '@testing-library/react';
+import { act, render, waitFor, cleanup, screen, fireEvent } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const mocks=vi.hoisted(()=>({learning:vi.fn(),student:{enrollments:[{course_id:'c',expires_at:'2099-01-01',revoked_at:null}],progress:[]},academy:{courses:[{id:'c',slug:'strategy',title:'Strategy'}],modules:[{id:'m',course_id:'c',position:0,title:'Module'}],lessons:[{id:'l1',module_id:'m',position:0,status:'published',video_status:'ready',title:'First'},{id:'l2',module_id:'m',position:1,status:'published',video_status:'ready',title:'Second'}],settings:[]}}));
 vi.mock('@/lib/lms.functions',()=>({redeemCode:vi.fn(),submitOrder:vi.fn(),getPublicAcademy:vi.fn(),getStudent:vi.fn(),getAdmin:vi.fn()}));
@@ -71,4 +72,28 @@ it('successful 30-second checks do not reset the ongoing iframe; a page remount 
   await act(async()=>{await Promise.resolve();});
   expect(mocks.learning).toHaveBeenCalledTimes(3);
   expect(refreshed.container.querySelector('iframe')?.getAttribute('src')).toBe('https://player.mediadelivery.net/fresh');
+});
+it('next and previous select the correct lesson and authorize it without completing either lesson', async () => {
+  function Learner() {
+    const [id, setId] = useState('l1');
+    return <LearningPage slug="strategy" lessonId={id} onSelect={setId} />;
+  }
+  render(<Learner />);
+  await waitFor(() => expect(mocks.learning).toHaveBeenCalledWith({ data: { lessonId: 'l1' } }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next lesson' }));
+  await waitFor(() => expect(mocks.learning).toHaveBeenLastCalledWith({ data: { lessonId: 'l2' } }));
+  expect(screen.getByRole('button', { name: 'Next lesson' })).toBeDisabled();
+  expect(screen.getByRole('progressbar')).toHaveAttribute('value', '0');
+  fireEvent.click(screen.getByRole('button', { name: 'Previous lesson' }));
+  await waitFor(() => expect(mocks.learning).toHaveBeenLastCalledWith({ data: { lessonId: 'l1' } }));
+  expect(mocks.student.progress).toEqual([]);
+});
+it('retains the selected lesson and navigation through playback failure and retry', async () => {
+  mocks.learning.mockRejectedValueOnce(new Error('Network unavailable'));
+  const view = render(<LearningPage slug="strategy" lessonId="l2" onSelect={vi.fn()} />);
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  expect(screen.getByRole('button', { name: 'Next lesson' })).toBeDisabled();
+  fireEvent.click(retry);
+  await waitFor(() => expect(view.container.querySelector('iframe')).not.toBeNull());
+  expect(mocks.learning).toHaveBeenLastCalledWith({ data: { lessonId: 'l2' } });
 });
