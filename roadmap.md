@@ -1,3 +1,8 @@
+## Lesson video posters — preview follow-up
+- [x] Added admin-only read-only poster delivery, exact provider image validation, bounded image bytes only, lazy cards and fallback; no playback requests/tokens.
+- [x] 247 tests pass / 1 intentional skip; automatic build OK; mocked 320/390/768/1280 popup Enter/Escape/focus and overflow checks pass. Read-only provider metadata has posters, but 3 sampled images return 403: real cards retain placeholders; no video protection changes. No live writes/publication.
+- [ ] Custom lesson cover upload blocked: no lesson cover field; existing public course bucket accepts courses/ only. Requires approved nullable cover path, dedicated image bucket/policies and save validation.
+
 # AI Marketing Academy — focused launch roadmap
 
 ## Compact lesson cards — preview only

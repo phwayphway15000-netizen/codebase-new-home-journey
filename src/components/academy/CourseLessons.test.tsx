@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const calls = vi.hoisted(() => ({ create: vi.fn(), start: vi.fn(), publish: vi.fn(), update: vi.fn(), move: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn, createServerFn: () => { const b: any = { middleware: () => b, inputValidator: () => b, handler: () => b }; return b; } }));
 vi.mock('@/lib/bunny-lessons.functions', () => ({ createLessonUpload: calls.create, resumeLessonUpload: vi.fn(), refreshLessonVideos: vi.fn().mockResolvedValue([]), setLessonPublished: calls.publish, moveLesson: calls.move, deleteCourseLesson: vi.fn(), updateLessonDetails: calls.update }));
+vi.mock('@/lib/lesson-poster.functions', () => ({ getLessonPoster: vi.fn().mockResolvedValue({ image: null }) }));
 vi.mock('tus-js-client', () => ({ Upload: class { constructor(public file: File, public opts: any) {} findPreviousUploads = async () => []; resumeFromPreviousUpload() {} start() { calls.start(this.opts); } abort() { return Promise.resolve(); } } }));
 import { CourseLessons } from './CourseLessons';
 

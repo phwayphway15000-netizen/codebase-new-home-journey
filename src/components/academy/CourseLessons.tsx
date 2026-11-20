@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, Upload, X, Play } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Upload as TusUpload } from 'tus-js-client';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { statusTone, toneClass } from '@/lib/lesson-status';
 import { createLessonUpload, deleteCourseLesson, moveLesson, refreshLessonVideos, resumeLessonUpload, setLessonPublished, updateLessonDetails } from '@/lib/bunny-lessons.functions';
 import { needsVideoRefresh, sanitizeTitle, TUS_ENDPOINT, uploadFailure, UPLOAD_RETRY_DELAYS, validateVideoFile } from '@/lib/bunny-upload';
 import { adminLessonRows, type LessonVisibility } from '@/lib/admin-lesson-list';
+import { LessonPoster } from './LessonPoster';
 
 type Lesson = { id: string; module_id: string; title: string; description: string; position: number; status: string; video_status: string; duration_seconds: number; auto_publish: boolean };
 type Creds = Awaited<ReturnType<typeof createLessonUpload>>;
@@ -137,7 +138,7 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
       rows.length === 0 ? <div className="mt-6 border-y py-8"><p className="font-medium">No matching lessons</p><p className="mt-2 text-sm text-muted-foreground">Try another search or clear the filters.</p></div> :
       <ol aria-label="Lesson list" aria-busy={!!busy} className="mt-6 grid grid-cols-1 gap-4 @min-[520px]:grid-cols-2 @min-[840px]:grid-cols-3 @min-[1120px]:grid-cols-4">{rows.map(({ lesson: l, index: i }) => <li key={l.id} className="flex min-w-0 flex-col overflow-hidden rounded-md border bg-background">
         <Button variant="ghost" aria-label={`Edit ${l.title}`} disabled={!!busy} className="h-auto w-full flex-col items-stretch justify-start gap-0 rounded-none p-0 text-left whitespace-normal" onClick={e => { editTrigger.current = e.currentTarget; setActionError(''); setDiscardEdit(false); setEditing(l); }}>
-          <span className="relative flex aspect-video w-full items-center justify-center border-b bg-surface text-muted-foreground"><Play aria-hidden="true" className="size-8"/><span className="absolute bottom-2 left-3 text-xs font-normal">Video lesson</span><span className="absolute right-3 top-2 text-xs font-normal">{i + 1}</span></span>
+          <LessonPoster lessonId={l.id} number={i + 1} />
           <span className="block w-full p-3"><span className="line-clamp-2 block min-h-12 break-words text-base font-semibold leading-6">{l.title}</span><span className="mt-2 flex flex-wrap items-center gap-2"><span className="rounded-sm border px-1.5 py-0.5 text-xs font-normal">{l.status === 'published' ? 'Published' : 'Draft'}</span><span className={`rounded-sm px-1.5 py-0.5 text-xs ${toneClass[statusTone(status(l))]}`}>{l.video_status === 'ready' ? 'Video ready' : status(l)}</span></span><span className="mt-2 block text-xs font-normal text-muted-foreground">Length {fmt(l.duration_seconds)}</span></span>
         </Button>
         <div className="mt-auto flex flex-wrap items-center gap-1 border-t px-2 py-1 [&_button]:min-h-11 [&_button]:min-w-11">
