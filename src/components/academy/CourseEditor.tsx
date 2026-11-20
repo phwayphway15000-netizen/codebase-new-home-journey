@@ -1,3 +1,4 @@
+import { isUsableImageLink } from '@/lib/course-image';
 import { useState } from 'react';
 import { ArrowLeft, Eye, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,7 @@ export function CourseEditor({ initial, onClose, onSave }: {
           <Field label="Category"><Input value={form.category} required maxLength={100} onChange={e => setForm({ ...form, category: e.target.value })} /></Field>
           <Field label="Course link name"><Input value={form.slug} required maxLength={120} pattern="[a-z0-9-]+" aria-describedby="course-link-help" onChange={e => { setCustomSlug(true); setForm({ ...form, slug: e.target.value }); }} /></Field>
           <p id="course-link-help" className="break-all text-xs text-muted-foreground">/courses/{form.slug || 'course-name'}{initial.id ? ' · Changing this name changes the course address.' : ''}</p>
-          <Field label="Cover image link (optional)"><Input value={form.thumbnail} maxLength={2000} onChange={e => setForm({ ...form, thumbnail: e.target.value })} /></Field>
+          <Field label="Cover image link (optional)"><Input value={form.thumbnail} maxLength={2000} onChange={e => setForm({ ...form, thumbnail: e.target.value })} /></Field>{form.thumbnail.trim() && !isUsableImageLink(form.thumbnail) && <p role="status" className="-mt-2 text-sm text-destructive">This doesn’t look like an image link (it should start with https://). Students will see the default cover instead.</p>}
         </fieldset>
         <fieldset className="space-y-4 border-t pt-4"><legend className="font-semibold">2. Price & access</legend>
           <div className="grid gap-4 sm:grid-cols-2"><Field label="Course price (MMK)"><Input type="number" min={0} step={1} value={form.price_mmk ?? ''} onChange={e => setForm({ ...form, price_mmk: e.target.value === '' ? null : Number(e.target.value), price_approved: false })} /></Field><Field label="Access duration (days)"><Input type="number" min={1} step={1} value={form.access_days ?? ''} onChange={e => setForm({ ...form, access_days: e.target.value === '' ? null : Number(e.target.value) })} /></Field></div>

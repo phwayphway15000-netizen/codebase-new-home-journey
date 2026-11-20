@@ -1,3 +1,4 @@
+import { courseImageSrc } from '@/lib/course-image';
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +14,7 @@ export function CourseCatalogSection({ query = "", selectedFilter = "All courses
   const { data } = useSuspenseQuery(academyQuery);
   const q = query.trim().toLowerCase();
   const available = compact ? featuredCourses(data.courses) : data.courses;
-  const visible = available.filter(c => (selectedFilter === 'All courses' || c.category === selectedFilter) && (!q || [c.title, c.description, c.category, courseImages.find(i => i.title === c.title)?.topics ?? ''].join(' ').toLowerCase().includes(q))).map((c, index) => ({ ...c, number: `COURSE ${String(index + 1).padStart(2, '0')}`, image: c.thumbnail || courseImages.find(i => i.title === c.title)?.image, titleClassName: courseImages.find(i => i.title === c.title)?.titleClassName || 'text-2xl leading-8' }));
+  const visible = available.filter(c => (selectedFilter === 'All courses' || c.category === selectedFilter) && (!q || [c.title, c.description, c.category, courseImages.find(i => i.title === c.title)?.topics ?? ''].join(' ').toLowerCase().includes(q))).map((c, index) => ({ ...c, number: `COURSE ${String(index + 1).padStart(2, '0')}`, image: courseImageSrc(c.thumbnail, courseImages.find(i => i.title === c.title)?.image), titleClassName: courseImages.find(i => i.title === c.title)?.titleClassName || 'text-2xl leading-8' }));
   if (compact && visible.length === 0) return <p className="py-4 text-sm text-muted-foreground">Courses will appear here when published.</p>;
   if (visible.length === 0) {
     return (
