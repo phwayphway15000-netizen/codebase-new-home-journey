@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { COVER_BUCKET, coverObjectPath, coverPathFromUrl } from './course-cover';
 
-const base = () => import.meta.env.VITE_SUPABASE_URL as string;
+const base = () => import.meta.env['VITE_SUPABASE_URL'] as string;
 
 export type CoverUpload = { promise: Promise<{ url: string; path: string }>; cancel: () => void };
 
@@ -16,7 +16,7 @@ export function uploadCover(file: File, onProgress: (pct: number) => void): Cove
     await new Promise<void>((resolve, reject) => {
       xhr.open('POST', `${base()}/storage/v1/object/${COVER_BUCKET}/${path}`);
       xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-      xhr.setRequestHeader('apikey', import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string);
+      xhr.setRequestHeader('apikey', import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] as string);
       xhr.setRequestHeader('Content-Type', file.type);
       xhr.setRequestHeader('x-upsert', 'false');
       xhr.setRequestHeader('cache-control', '31536000');

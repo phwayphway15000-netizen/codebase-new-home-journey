@@ -29,6 +29,6 @@ export function coverObjectPath(type: string, id: string = crypto.randomUUID()):
 export function coverPathFromUrl(url: string, base: string): string | null {
   const prefix = `${base.replace(/\/$/, '')}/storage/v1/object/public/${COVER_BUCKET}/`;
   if (!url.startsWith(prefix)) return null;
-  const path = decodeURIComponent(url.slice(prefix.length).split('?')[0]);
+  const path = decodeURIComponent(url.slice(prefix.length).split("?")[0] ?? "");
   return /^courses\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path) ? path : null;
 }
