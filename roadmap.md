@@ -1,5 +1,13 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Cover interruption resilience — 2026-11-20, preview only
+- [x] Baseline: 218 tests pass / 1 intentional skip. Existing picker has a fixed 44px upload control.
+- [x] Do not implement abandoned-object recovery: random shared paths, admin-wide deletion rights and no transactional reference/ownership guard cannot guarantee safe cleanup across tabs or uncertain saves. No storage, schema or policy changes.
+- [x] Save/discard cleanup now deletes only unused uploads created by that editor, not a persisted initial cover that another course/editor might use.
+- [x] Block editing exits during picture validation; cancel/unmount invalidates late validation/upload callbacks. Add retry for the selected file and a two-minute connection timeout.
+- [x] Final: 224 tests pass / 1 intentional skip; TypeScript passes; automatic build OK. Actual editor mounted in isolated read-only browser fixture and catalog checked at 320/390/768/1280: upload button exactly 44px, no overflow/page errors. Signed-in administrator verification blocked because account-session approval is unavailable. No real uploads/saves or publication.
+- [ ] Abandoned completed objects and ambiguous successful uploads remain retained; reliable cleanup needs separately approved server-side ownership/reference coordination.
+
 ## Playback expiry launch audit — 2026-11-19, preview only
 - [x] Baseline 197 tests pass / 1 skip. Inspect exact 30-second server signing and separate UI access checks; do not equate embed expiry with CDN/media-session expiry.
 - [x] Read-only existing-account authorization denied: automated security check is stale (2026-11-19 09:14 UTC). Do not invoke playback refresh because it persists a check; no records changed.

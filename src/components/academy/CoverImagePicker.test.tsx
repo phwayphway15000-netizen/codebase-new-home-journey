@@ -9,7 +9,7 @@ function setup(value = '') {
   const onUploaded = vi.fn(); const onBusy = vi.fn();
   const view = render(<CoverImagePicker value={value} onUploaded={onUploaded} onBusyChange={onBusy} />);
   const input = view.container.querySelector('input[type=file]') as HTMLInputElement;
-  return { onUploaded, onBusy, input };
+  return { onUploaded, onBusy, input, unmount: view.unmount };
 }
 beforeEach(() => { vi.clearAllMocks(); globalThis.URL.createObjectURL = vi.fn(() => 'blob:x'); globalThis.URL.revokeObjectURL = vi.fn(); m.size.mockResolvedValue({ width: 1200, height: 480 }); });
 
@@ -43,12 +43,44 @@ describe('CoverImagePicker', () => {
     expect(onUploaded).not.toHaveBeenCalled();
   });
   it('cancel stops the upload quietly and keeps the old cover', async () => {
-    let reject!: (e: unknown) => void; const cancel = vi.fn(() => reject(new DOMException('x', 'AbortError')));
+    let reject: ((e: unknown) => void) | undefined; const cancel = vi.fn(() => reject?.(new DOMException('x', 'AbortError')));
     m.upload.mockReturnValue({ promise: new Promise((_, r) => { reject = r; }), cancel });
     const { input, onUploaded } = setup();
     await act(async () => { fireEvent.change(input, { target: { files: [file()] } }); });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Cancel upload/ })); });
     expect(cancel).toHaveBeenCalled(); expect(onUploaded).not.toHaveBeenCalled();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+  it('retries a failed upload using the selected file and preserves the saved cover until success', async () => {
+    m.upload.mockReturnValueOnce({ promise: Promise.reject(new Error('Connection problem')), cancel: vi.fn() })
+      .mockReturnValueOnce({ promise: Promise.resolve({ url: 'https://x/new.png' }), cancel: vi.fn() });
+    const chosen = file(); const { input, onUploaded } = setup('https://x/saved.png');
+    await act(async () => { fireEvent.change(input, { target: { files: [chosen] } }); });
+    expect(screen.getByAltText('Course cover preview')).toHaveAttribute('src', 'https://x/saved.png');
+    expect(onUploaded).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retry upload' })); });
+    expect(m.upload.mock.calls[1]?.[0]).toBe(chosen);
+    expect(onUploaded).toHaveBeenCalledWith('https://x/new.png');
+    expect(screen.queryByRole('button', { name: 'Retry upload' })).toBeNull();
+  });
+  it('cancelling while dimensions load prevents any subsequent upload', async () => {
+    let resolveSize: ((s: { width: number; height: number }) => void) | undefined;
+    m.size.mockReturnValue(new Promise(r => { resolveSize = r; }));
+    const { input, onBusy } = setup();
+    await act(async () => { fireEvent.change(input, { target: { files: [file()] } }); });
+    expect(onBusy).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel upload' }));
+    await act(async () => { resolveSize?.({ width: 1200, height: 480 }); });
+    expect(m.upload).not.toHaveBeenCalled();
+    expect(onBusy).toHaveBeenLastCalledWith(false);
+  });
+  it('unmounting during validation cannot start an upload in a departed editor', async () => {
+    let resolveSize: ((s: { width: number; height: number }) => void) | undefined;
+    m.size.mockReturnValue(new Promise(r => { resolveSize = r; }));
+    const { input, unmount } = setup();
+    await act(async () => { fireEvent.change(input, { target: { files: [file()] } }); });
+    unmount();
+    await act(async () => { resolveSize?.({ width: 1200, height: 480 }); });
+    expect(m.upload).not.toHaveBeenCalled();
   });
 });

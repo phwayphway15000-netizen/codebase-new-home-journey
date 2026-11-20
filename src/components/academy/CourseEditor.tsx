@@ -45,7 +45,7 @@ export function CourseEditor({ initial, onClose, onSave }: {
     setError('');
     if (!review) { setReview(true); return; }
     setBusy(true);
-    try { await onSave(form); const stale = [...uploads.current, initial.thumbnail].filter(u => u && u !== form.thumbnail); uploads.current = []; void removeCovers(stale); onClose(); } catch (e) { setError(courseEditorError(e)); } finally { setBusy(false); }
+    try { await onSave(form); const stale = uploads.current.filter(u => u && u !== form.thumbnail); uploads.current = []; void removeCovers(stale); onClose(); } catch (e) { setError(courseEditorError(e)); } finally { setBusy(false); }
   }
   return <Dialog open onOpenChange={v => { if (!v) close(); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl" onEscapeKeyDown={e => { if (busy || uploading) e.preventDefault(); }}>
     <DialogHeader><DialogTitle>{discard ? 'Discard unsaved changes?' : review ? 'Review course' : initial.id ? 'Edit course' : 'Set up course'}</DialogTitle><DialogDescription>{discard ? 'The saved course will stay unchanged.' : review ? 'Review the details below. Nothing changes until you save.' : 'Course details, pricing and visibility.'}</DialogDescription></DialogHeader>
