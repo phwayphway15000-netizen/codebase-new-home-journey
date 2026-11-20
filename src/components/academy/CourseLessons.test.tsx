@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const calls = vi.hoisted(() => ({ create: vi.fn(), start: vi.fn(), publish: vi.fn(), update: vi.fn() }));
+const calls = vi.hoisted(() => ({ create: vi.fn(), start: vi.fn(), publish: vi.fn(), update: vi.fn(), move: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn, createServerFn: () => { const b: any = { middleware: () => b, inputValidator: () => b, handler: () => b }; return b; } }));
-vi.mock('@/lib/bunny-lessons.functions', () => ({ createLessonUpload: calls.create, resumeLessonUpload: vi.fn(), refreshLessonVideos: vi.fn().mockResolvedValue([]), setLessonPublished: calls.publish, moveLesson: vi.fn(), deleteCourseLesson: vi.fn(), updateLessonDetails: calls.update }));
+vi.mock('@/lib/bunny-lessons.functions', () => ({ createLessonUpload: calls.create, resumeLessonUpload: vi.fn(), refreshLessonVideos: vi.fn().mockResolvedValue([]), setLessonPublished: calls.publish, moveLesson: calls.move, deleteCourseLesson: vi.fn(), updateLessonDetails: calls.update }));
 vi.mock('tus-js-client', () => ({ Upload: class { constructor(public file: File, public opts: any) {} findPreviousUploads = async () => []; resumeFromPreviousUpload() {} start() { calls.start(this.opts); } abort() { return Promise.resolve(); } } }));
 import { CourseLessons } from './CourseLessons';
 
@@ -66,7 +66,52 @@ describe('Add lesson upload form', () => {
     fireEvent.change(screen.getByLabelText('Lesson title'), { target: { value: 'Changed title' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save lesson' }));
     await waitFor(() => expect(calls.update).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save lesson' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Retry save' })).toBeEnabled());
     expect(screen.getByLabelText('Lesson title')).toHaveValue('Changed title');
+  });
+  it('filters title/description and visibility without reindexing or persisting order', () => {
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[{ ...lesson, video_status: 'ready', title: 'First' }, { ...lesson, id: 'l2', title: 'Second', description: 'Audience planning', position: 1, status: 'published', video_status: 'ready' }]} />);
+    fireEvent.change(screen.getByLabelText('Search lessons'), { target: { value: 'audience' } });
+    expect(screen.queryByRole('button', { name: 'Edit First' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Move Second up' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Visibility'), { target: { value: 'draft' } });
+    expect(screen.getByText('No matching lessons')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('button', { name: 'Move Second up' })).toBeEnabled();
+    expect(calls.move).not.toHaveBeenCalled();
+  });
+  it('keeps order controls available after failure and only retries on another explicit action', async () => {
+    calls.move.mockRejectedValueOnce(new Error('Network unavailable')).mockResolvedValue({ ok: true });
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[{ ...lesson, video_status: 'ready', title: 'First' }, { ...lesson, id: 'l2', title: 'Second', position: 1, video_status: 'ready' }]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Second up' }));
+    await screen.findByRole('alert');
+    expect(calls.move).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Second up' }));
+    await waitFor(() => expect(calls.move).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(calls.move).toHaveBeenLastCalledWith({ data: { lessonId: 'l2', direction: 'up' } });
+  });
+  it('preserves unsaved edits on close and retries saving the same details', async () => {
+    calls.update.mockRejectedValueOnce(new Error('Offline')).mockResolvedValue({ ok: true });
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[lesson]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Welcome' }));
+    fireEvent.change(screen.getByLabelText('Lesson title'), { target: { value: 'Updated introduction' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save lesson' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(calls.update).toHaveBeenCalledTimes(2);
+    expect(calls.update).toHaveBeenLastCalledWith({ data: { lessonId: 'l1', title: 'Updated introduction', description: '', autoPublish: true } });
+  });
+  it('discarding typed details never calls persistence', () => {
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[lesson]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Welcome' }));
+    fireEvent.change(screen.getByLabelText('Description (optional)'), { target: { value: 'Unsaved description' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.update).not.toHaveBeenCalled();
   });
 });

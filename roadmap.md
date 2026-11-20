@@ -1,5 +1,11 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Admin lesson discovery and edit recovery — preview only
+- [x] Baseline 231 tests pass / 1 skip; confirm existing ordering/status/upload/confirmation features and missing search/visibility/unsaved protection.
+- [x] Add search/visibility filters with canonical indexes, safe filtered-order disabling, empty matches, larger action targets and guarded edit retry/discard.
+- [x] Focused 13 tests pass; full 237 tests pass / 1 intentional skip. Automatic build OK. Actual CourseLessons mocked browser QA at 320/390/768/1280 passes search/filter/reset, keyboard order action, edit/discard protection and failed-save retry; 44×44px icon targets, no overflow/page errors. No separate TypeScript diagnostic available; managed checks own typechecking.
+- [x] Report `.lovable/admin-lesson-management-review-2026-11-20.md`. No real saves/provider/storage calls, schema/auth/security changes or publication. Next: verified multi-module admin organization, preserving module-scoped ordering; real persistence readback requires separate authorization.
+
 ## Learner navigation and saved progress — 2026-11-20, preview only
 - [x] Baseline 224 tests pass / 1 skip; inspect current student/admin lesson interfaces. Confirm missing learner Previous/Next, course-list completion markers and lesson descriptions.
 - [x] Add ready-curriculum Previous/Next across modules, My courses return link, existing lesson description and saved-only completion summary/markers; preserve authorization, URL selection and video lifecycle. Fix confirmed narrow-screen error-panel overflow.
