@@ -206,3 +206,8 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [ ] Stage 3 — waiting for owner go-ahead
   (Stage 3 student support)
 - [ ] Stage 4 phone admin
+
+## Course cover upload — 2026-11-20, preview
+- [x] Public course-covers storage (5 MB), admin-only writes in courses/, JPG/PNG/WebP; upload with preview/progress/cancel/replace; unsaved uploads removed.
+- [ ] Signed-in admin browser upload test (needs admin preview session).
+- [ ] Next small user-facing slice (not started).

@@ -92,6 +92,13 @@
       "when": 1795057592338,
       "tag": "0012_device_free_playback_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795138475765,
+      "tag": "0013_course_covers_admin_policies",
+      "breakpoints": true
     }
   ]
 }
