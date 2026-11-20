@@ -1,5 +1,10 @@
 # AI Marketing Academy — focused launch roadmap
 
+## Compact lesson cards — preview only
+- [x] Read-only database schema confirms no lesson image field; no existing preview image is delivered to this screen. Use a consistent icon-based video placeholder, not invented imagery or provider URLs.
+- [x] Replace rows with compact container-width card grid and existing edit popup, video status/recovery, safe order arrows and filter behavior; no card dragging.
+- [x] Focused 13 tests pass; full 239 pass / 1 intentional skip; automatic build OK. Mocked actual-component browser QA passes 320/390/768/1280 (1/1/2/4 columns), popup click/Enter, focus trapping/return, clean/dirty Escape, save retry and filter-order safety; no overflow/page errors. No real records/provider/security/publication changes. Real signed-in saves and uploads not repeated.
+
 ## Admin lesson discovery and edit recovery — preview only
 - [x] Baseline 231 tests pass / 1 skip; confirm existing ordering/status/upload/confirmation features and missing search/visibility/unsaved protection.
 - [x] Add search/visibility filters with canonical indexes, safe filtered-order disabling, empty matches, larger action targets and guarded edit retry/discard.

@@ -114,4 +114,21 @@ describe('Add lesson upload form', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(calls.update).not.toHaveBeenCalled();
   });
+  it('opens the correct card editor with video status and closes clean edits without saving', () => {
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[lesson]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Welcome' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText('Lesson title')).toHaveValue('Welcome');
+    expect(screen.getByRole('region', { name: 'Lesson video' })).toHaveTextContent('Processing');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.update).not.toHaveBeenCalled();
+  });
+  it('keeps existing interrupted-video recovery in the card popup', () => {
+    wrap(<CourseLessons courseId="c" courseTitle="Strategy" lessons={[{ ...lesson, video_status: 'unconfigured' }]} />);
+    expect(screen.queryByRole('button', { name: 'Resume upload' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Welcome' }));
+    expect(screen.getByRole('button', { name: 'Resume upload' })).toBeEnabled();
+    expect(calls.create).not.toHaveBeenCalled();
+  });
 });

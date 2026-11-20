@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2, Upload, X, GripVertical } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, Upload, X, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Upload as TusUpload } from 'tus-js-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { statusTone, toneClass, reorderSteps } from '@/lib/lesson-status';
+import { statusTone, toneClass } from '@/lib/lesson-status';
 import { createLessonUpload, deleteCourseLesson, moveLesson, refreshLessonVideos, resumeLessonUpload, setLessonPublished, updateLessonDetails } from '@/lib/bunny-lessons.functions';
 import { needsVideoRefresh, sanitizeTitle, TUS_ENDPOINT, uploadFailure, UPLOAD_RETRY_DELAYS, validateVideoFile } from '@/lib/bunny-upload';
 import { adminLessonRows, type LessonVisibility } from '@/lib/admin-lesson-list';
@@ -45,7 +45,7 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
   const [discardEdit, setDiscardEdit] = useState(false);
   const actionInFlight = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [dragFrom, setDragFrom] = useState<number | null>(null); const [dragOver, setDragOver] = useState<number | null>(null);
+  const editTrigger = useRef<HTMLButtonElement | null>(null);
   const sorted = [...lessons].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
   const rows = adminLessonRows(lessons, search, filter);
   const filtered = !!search.trim() || filter !== 'all';
@@ -103,7 +103,6 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
     const saved = await act(l.id, async () => { const r = await remove({ data: { lessonId: l.id, deleteVideo } }); setTransfers(p => { const n = { ...p }; delete n[l.id]; return n; }); return r; }, 'Lesson deleted'); if (saved) { setDeleting(null); setDeleteVideo(false); }
   }
 
-  async function dropAt(to: number) { const from = dragFrom; setDragFrom(null); setDragOver(null); if (from === null) return; const step = reorderSteps(from, to); const l = sorted[from]; if (!step || !l) return; await act(l.id, async () => { for (let k = 0; k < step.count; k++) await move({ data: { lessonId: l.id, direction: step.direction } }); }, 'Order saved'); }
   function status(l: Lesson) {
     const t = transfers[l.id];
     if (t && t.state !== 'done') return t.state === 'error' ? 'Upload interrupted' : t.state === 'paused' ? `Paused · ${t.progress}%` : `Uploading · ${t.progress}%`;
@@ -114,7 +113,16 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
     return t?.state === 'done' ? 'Processing' : 'Waiting for video';
   }
 
-  return <section aria-label="Course lessons">
+  function videoActions(l: Lesson) {
+    const t = transfers[l.id]; const uploading = t && t.state !== 'done';
+    return <div className="flex flex-wrap gap-2 [&_button]:min-h-11">
+      {t?.state === 'uploading' && <Button size="sm" variant="outline" onClick={() => { void uploads.current.get(l.id)?.abort(); patch(l.id, { state: 'paused' }); }}><X />Pause upload</Button>}
+      {(t?.state === 'paused' || t?.state === 'error') && uploads.current.get(l.id) && <Button size="sm" variant="outline" onClick={() => { patch(l.id, { state: 'uploading', error: undefined }); uploads.current.get(l.id)?.start(); }}><RotateCcw />{t.state === 'error' ? 'Retry' : 'Resume'}</Button>}
+      {!uploading && l.status === 'draft' && (l.video_status === 'unconfigured' || l.video_status === 'error') && t?.state !== 'done' && <Button size="sm" variant="outline" disabled={busy === l.id} onClick={() => { resumeFor.current = l.id; resumeInput.current?.click(); }}><Upload />{l.video_status === 'error' ? 'Upload again' : 'Resume upload'}</Button>}
+    </div>;
+  }
+
+  return <section aria-label="Course lessons" className="@container">
     <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-xl font-semibold">{courseTitle}</h2><p className="mt-1 text-sm text-muted-foreground">{sorted.length} lesson{sorted.length === 1 ? '' : 's'}</p></div><Button onClick={() => setOpen(true)}><Plus />Add lesson</Button></div>
     {sorted.length > 0 && <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
       <label className="min-w-0 text-sm">Search lessons<Input type="search" className="mt-2 h-11" value={search} onChange={e => setSearch(e.target.value)} /></label>
@@ -127,20 +135,18 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
     <input ref={resumeInput} type="file" accept="video/*" className="hidden" onChange={e => { void resumeWith(e.target.files?.[0]); e.target.value = ''; }} />
     {sorted.length === 0 ? <div className="mt-6 border border-dashed p-10 text-center"><p className="font-medium">No lessons yet</p><p className="mt-2 text-sm text-muted-foreground">Add your first lesson and upload its video.</p><Button className="mt-5" onClick={() => setOpen(true)}><Upload />Upload video</Button></div> :
       rows.length === 0 ? <div className="mt-6 border-y py-8"><p className="font-medium">No matching lessons</p><p className="mt-2 text-sm text-muted-foreground">Try another search or clear the filters.</p></div> :
-      <ol aria-label="Lesson list" aria-busy={!!busy} className="mt-6 divide-y border-y">{rows.map(({ lesson: l, index: i }) => { const t = transfers[l.id]; const uploading = t && t.state !== 'done'; return <li key={l.id} draggable={!filtered && !busy && !uploading} onDragStart={() => { if (!filtered) setDragFrom(i); }} onDragOver={e => { if (!filtered && dragFrom !== null) { e.preventDefault(); setDragOver(i); } }} onDragEnd={() => { setDragFrom(null); setDragOver(null); }} onDrop={e => { e.preventDefault(); if (!filtered) void dropAt(i); }} className={`grid min-w-0 gap-3 py-4 xl:grid-cols-[2.5rem_minmax(0,1fr)] xl:items-center ${dragOver === i && dragFrom !== i ? 'bg-surface' : ''} ${dragFrom === i ? 'opacity-50' : ''}`}>
-        <span className="flex items-center gap-1 text-sm text-muted-foreground"><GripVertical aria-hidden className="hidden size-4 cursor-grab md:block" />{i + 1}</span>
-        <div className="min-w-0"><p className="font-medium break-words">{l.title}</p>{l.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{l.description}</p>}<p className="mt-1 text-xs text-muted-foreground">Length {fmt(l.duration_seconds)}</p></div>
-        <div className="min-w-0 text-sm xl:col-span-2"><span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${toneClass[statusTone(status(l))]}`}>{status(l)}</span>{uploading && <div className="mt-2 h-1.5 w-full bg-surface" role="progressbar" aria-valuenow={t.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Upload progress for ${l.title}`}><div className="h-full bg-foreground transition-all" style={{ width: `${t.progress}%` }} /></div>}{t?.error && <p className="mt-1 text-xs text-destructive">{t.error.replaceAll('Bunny', 'The video service')}</p>}</div>
-        <div className="flex flex-wrap gap-2 [&_button]:min-h-11 [&_button]:min-w-11 xl:col-span-2">
-          {t?.state === 'uploading' && <Button size="sm" variant="outline" onClick={() => { void uploads.current.get(l.id)?.abort(); patch(l.id, { state: 'paused' }); }}><X />Pause upload</Button>}
-          {(t?.state === 'paused' || t?.state === 'error') && uploads.current.get(l.id) && <Button size="sm" variant="outline" onClick={() => { patch(l.id, { state: 'uploading', error: undefined }); uploads.current.get(l.id)?.start(); }}><RotateCcw />{t.state === 'error' ? 'Retry' : 'Resume'}</Button>}
-          {!uploading && l.status === 'draft' && (l.video_status === 'unconfigured' || l.video_status === 'error') && t?.state !== 'done' && <Button size="sm" variant="outline" disabled={busy === l.id} onClick={() => { resumeFor.current = l.id; resumeInput.current?.click(); }}><Upload />{l.video_status === 'error' ? 'Upload again' : 'Resume upload'}</Button>}
-          {(l.video_status === 'ready' || l.status === 'published') && <Button size="sm" variant={l.status === 'published' ? 'outline' : 'default'} disabled={busy === l.id} onClick={() => { setActionError(''); setVisibility(l); }}>{l.status === 'published' ? 'Unpublish' : 'Publish'}</Button>}
+      <ol aria-label="Lesson list" aria-busy={!!busy} className="mt-6 grid grid-cols-1 gap-4 @min-[520px]:grid-cols-2 @min-[840px]:grid-cols-3 @min-[1120px]:grid-cols-4">{rows.map(({ lesson: l, index: i }) => <li key={l.id} className="flex min-w-0 flex-col overflow-hidden rounded-md border bg-background">
+        <Button variant="ghost" aria-label={`Edit ${l.title}`} disabled={!!busy} className="h-auto w-full flex-col items-stretch justify-start gap-0 rounded-none p-0 text-left whitespace-normal" onClick={e => { editTrigger.current = e.currentTarget; setActionError(''); setDiscardEdit(false); setEditing(l); }}>
+          <span className="relative flex aspect-video w-full items-center justify-center border-b bg-surface text-muted-foreground"><Play aria-hidden="true" className="size-8"/><span className="absolute bottom-2 left-3 text-xs font-normal">Video lesson</span><span className="absolute right-3 top-2 text-xs font-normal">{i + 1}</span></span>
+          <span className="block w-full p-3"><span className="line-clamp-2 block min-h-12 break-words text-base font-semibold leading-6">{l.title}</span><span className="mt-2 flex flex-wrap items-center gap-2"><span className="rounded-sm border px-1.5 py-0.5 text-xs font-normal">{l.status === 'published' ? 'Published' : 'Draft'}</span><span className={`rounded-sm px-1.5 py-0.5 text-xs ${toneClass[statusTone(status(l))]}`}>{l.video_status === 'ready' ? 'Video ready' : status(l)}</span></span><span className="mt-2 block text-xs font-normal text-muted-foreground">Length {fmt(l.duration_seconds)}</span></span>
+        </Button>
+        <div className="mt-auto flex flex-wrap items-center gap-1 border-t px-2 py-1 [&_button]:min-h-11 [&_button]:min-w-11">
           <Button size="icon" variant="ghost" title="Move lesson up" aria-label={`Move ${l.title} up`} disabled={filtered || i === 0 || !!busy} onClick={() => act(l.id, () => move({ data: { lessonId: l.id, direction: 'up' } }), 'Order saved')}><ArrowUp /></Button>
           <Button size="icon" variant="ghost" title="Move lesson down" aria-label={`Move ${l.title} down`} disabled={filtered || i === sorted.length - 1 || !!busy} onClick={() => act(l.id, () => move({ data: { lessonId: l.id, direction: 'down' } }), 'Order saved')}><ArrowDown /></Button>
-          <Button size="icon" variant="ghost" title="Edit lesson" aria-label={`Edit ${l.title}`} disabled={!!busy} onClick={() => { setActionError(''); setDiscardEdit(false); setEditing(l); }}><Pencil /></Button>
+          {(l.video_status === 'ready' || l.status === 'published') && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => { setActionError(''); setVisibility(l); }}>{l.status === 'published' ? 'Unpublish' : 'Publish'}</Button>}
           <Button size="icon" variant="ghost" title="Delete lesson" aria-label={`Delete ${l.title}`} disabled={!!busy} onClick={() => { setActionError(''); setDeleteVideo(false); setDeleting(l); }}><Trash2 /></Button>
-        </div></li>; })}</ol>}
+        </div>
+      </li>)}</ol>}
 
     {Object.entries(transfers).some(([, t]) => t.state !== 'done') && !open && <div role="status" aria-label="Uploads in progress" className="fixed bottom-20 right-4 z-30 w-72 max-w-[calc(100vw-2rem)] lg:bottom-4 rounded-md border bg-background p-4 shadow-lg"><p className="mb-2 text-sm font-medium">Uploading videos</p>{Object.entries(transfers).filter(([, t]) => t.state !== 'done').map(([id, t]) => <div key={id} className="mt-2 text-xs"><p className="truncate">{sorted.find(l => l.id === id)?.title ?? 'Lesson'} · {t.state === 'uploading' ? `${t.progress}%` : t.state}</p><div className="mt-1 h-1 bg-surface"><div className="h-full bg-foreground" style={{ width: `${t.progress}%` }} /></div></div>)}<p className="mt-3 text-xs text-muted-foreground">Keep this page open. You can keep editing.</p></div>}
     <Dialog open={open} onOpenChange={v => { if (!submitting) setOpen(v); }}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Add lesson</DialogTitle><DialogDescription>Choose your lesson video. Interrupted uploads retry automatically while this page stays open.</DialogDescription></DialogHeader>
@@ -158,8 +164,9 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
         <Button className="w-full" disabled={submitting || !file || !form.title.trim()}><Upload />{submitting ? 'Starting upload…' : 'Upload lesson'}</Button>
       </form></DialogContent></Dialog>
 
-    <Dialog open={!!editing} onOpenChange={v => { if (!v) closeEdit(); }}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Edit lesson</DialogTitle><DialogDescription>Update the lesson details students see.</DialogDescription></DialogHeader>
+    <Dialog open={!!editing} onOpenChange={v => { if (!v) closeEdit(); }}><DialogContent onCloseAutoFocus={e => { e.preventDefault(); editTrigger.current?.focus(); }} className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Edit lesson</DialogTitle><DialogDescription>Update the lesson details students see.</DialogDescription></DialogHeader>
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
+      {editing && <section aria-label="Lesson video" className="border-y py-4"><h3 className="text-sm font-semibold">Lesson video</h3><p role="status" className="my-2 text-sm text-muted-foreground">{status(original ?? editing)}</p>{videoActions(original ?? editing)}{transfers[editing.id]?.error && <p role="alert" className="mt-2 text-sm text-destructive">{transfers[editing.id]?.error?.replaceAll('Bunny', 'The video service')}</p>}</section>}
       {editing && <form className="space-y-4" onSubmit={async e => { e.preventDefault(); const l = editing; const saved = await act(l.id, () => update({ data: { lessonId: l.id, title: l.title, description: l.description, autoPublish: l.auto_publish } }), 'Lesson saved'); if (saved) setEditing(null); }}>
         <label className="block space-y-2 text-sm"><span>Lesson title</span><Input value={editing.title} required maxLength={160} onChange={e => setEditing({ ...editing, title: e.target.value })} /></label>
         <label className="block space-y-2 text-sm"><span>Description (optional)</span><Textarea value={editing.description} maxLength={2000} onChange={e => setEditing({ ...editing, description: e.target.value })} /></label>
