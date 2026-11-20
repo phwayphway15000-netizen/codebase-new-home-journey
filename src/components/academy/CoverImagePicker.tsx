@@ -32,15 +32,15 @@ export function CoverImagePicker({ value, onUploaded, onBusyChange, disabled }: 
   }
   const shown = preview ?? (isUsableImageLink(value) ? value : null);
   return <div className="space-y-3 text-sm">
-    <span className="block">Cover image</span>
+    <span id={`${inputId}-label`} className="block">Cover image</span>
     <div className="overflow-hidden rounded-lg border bg-muted">{shown ? <img src={shown} alt="Course cover preview" className="aspect-[2.5/1] w-full object-cover" /> : <div className="flex aspect-[2.5/1] items-center justify-center text-muted-foreground">No cover yet — the default cover is used</div>}</div>
     {uploading && <div className="space-y-1" aria-live="polite"><Progress value={progress} aria-label="Upload progress" /><p className="text-muted-foreground">Uploading… {progress}%</p></div>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
-    <input ref={input} id={inputId} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={disabled || uploading} onChange={e => choose(e.target.files?.[0])} />
+    <input ref={input} id={inputId} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-labelledby={`${inputId}-label`} aria-describedby={`${inputId}-help`} tabIndex={-1} disabled={disabled || uploading} onChange={e => choose(e.target.files?.[0])} />
     <div className="flex flex-wrap gap-3">
       {uploading ? <Button type="button" variant="outline" className="min-h-11" onClick={() => job.current?.cancel()}><X />Cancel upload</Button>
-        : <Button type="button" variant="outline" className="min-h-11" disabled={disabled} onClick={() => input.current?.click()}>{uploading ? <Loader2 className="animate-spin" /> : <ImageUp />}{shown ? 'Replace cover image' : 'Upload cover image'}</Button>}
+        : <Button type="button" variant="outline" className="min-h-11 h-11" aria-describedby={`${inputId}-help`} disabled={disabled} onClick={() => input.current?.click()}>{uploading ? <Loader2 className="animate-spin" /> : <ImageUp />}{shown ? 'Replace cover image' : 'Upload cover image'}</Button>}
     </div>
-    <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5 MB, at least 600×300 pixels. A wide picture (about 2.5 : 1) looks best.</p>
+    <p id={`${inputId}-help`} className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5 MB, at least 600×300 pixels. A wide picture (about 2.5 : 1) looks best.</p>
   </div>;
 }
