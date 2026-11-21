@@ -13,6 +13,8 @@ import { createLessonUpload, deleteCourseLesson, moveLesson, refreshLessonVideos
 import { needsVideoRefresh, sanitizeTitle, TUS_ENDPOINT, uploadFailure, UPLOAD_RETRY_DELAYS, validateVideoFile } from '@/lib/bunny-upload';
 import { adminLessonRows, type LessonVisibility } from '@/lib/admin-lesson-list';
 import { LessonPoster } from './LessonPoster';
+import { LessonCoverPicker } from './LessonCoverPicker';
+import { saveLessonWithCover } from '@/lib/lesson-cover.functions';
 
 type Lesson = { id: string; module_id: string; title: string; description: string; position: number; status: string; video_status: string; duration_seconds: number; auto_publish: boolean };
 type Creds = Awaited<ReturnType<typeof createLessonUpload>>;
@@ -47,12 +49,17 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
   const actionInFlight = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const editTrigger = useRef<HTMLButtonElement | null>(null);
+  const saveCover = useServerFn(saveLessonWithCover);
+  const [coverChange, setCoverChange] = useState<{ path: string; expected: string | null } | null>(null);
+  const [coverBusy, setCoverBusy] = useState(false);
+  const [coverPending, setCoverPending] = useState(false);
+  const [coverRevision, setCoverRevision] = useState(0);
   const sorted = [...lessons].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
   const rows = adminLessonRows(lessons, search, filter);
   const filtered = !!search.trim() || filter !== 'all';
   const original = lessons.find(l => l.id === editing?.id);
-  const dirty = !!editing && !!original && (editing.title !== original.title || editing.description !== original.description || editing.auto_publish !== original.auto_publish);
-  function closeEdit() { if (busy) return; if (dirty) setDiscardEdit(true); else setEditing(null); }
+  const dirty = coverPending || !!coverChange || (!!editing && !!original && (editing.title !== original.title || editing.description !== original.description || editing.auto_publish !== original.auto_publish));
+  function closeEdit() { if (busy || coverBusy) return; if (dirty) setDiscardEdit(true); else setEditing(null); }
   const patch = (id: string, t: Partial<Transfer>) => setTransfers(p => ({ ...p, [id]: { ...(p[id] ?? { name: '', progress: 0, state: 'uploading' }), ...t } }));
   const active = Object.values(transfers).some(t => t.state === 'uploading');
 
@@ -137,8 +144,8 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
     {sorted.length === 0 ? <div className="mt-6 border border-dashed p-10 text-center"><p className="font-medium">No lessons yet</p><p className="mt-2 text-sm text-muted-foreground">Add your first lesson and upload its video.</p><Button className="mt-5" onClick={() => setOpen(true)}><Upload />Upload video</Button></div> :
       rows.length === 0 ? <div className="mt-6 border-y py-8"><p className="font-medium">No matching lessons</p><p className="mt-2 text-sm text-muted-foreground">Try another search or clear the filters.</p></div> :
       <ol aria-label="Lesson list" aria-busy={!!busy} className="mt-6 grid grid-cols-1 gap-4 @min-[520px]:grid-cols-2 @min-[840px]:grid-cols-3 @min-[1120px]:grid-cols-4">{rows.map(({ lesson: l, index: i }) => <li key={l.id} className="flex min-w-0 flex-col overflow-hidden rounded-md border bg-background">
-        <Button variant="ghost" aria-label={`Edit ${l.title}`} disabled={!!busy} className="h-auto w-full flex-col items-stretch justify-start gap-0 rounded-none p-0 text-left whitespace-normal" onClick={e => { editTrigger.current = e.currentTarget; setActionError(''); setDiscardEdit(false); setEditing(l); }}>
-          <LessonPoster lessonId={l.id} number={i + 1} />
+        <Button variant="ghost" aria-label={`Edit ${l.title}`} disabled={!!busy} className="h-auto w-full flex-col items-stretch justify-start gap-0 rounded-none p-0 text-left whitespace-normal" onClick={e => { editTrigger.current = e.currentTarget; setActionError(''); setDiscardEdit(false); setCoverChange(null); setCoverBusy(false); setCoverPending(false); setEditing(l); }}>
+          <LessonPoster key={`${l.id}:${coverRevision}`} lessonId={l.id} number={i + 1} />
           <span className="block w-full p-3"><span className="line-clamp-2 block min-h-12 break-words text-base font-semibold leading-6">{l.title}</span><span className="mt-2 flex flex-wrap items-center gap-2"><span className="rounded-sm border px-1.5 py-0.5 text-xs font-normal">{l.status === 'published' ? 'Published' : 'Draft'}</span><span className={`rounded-sm px-1.5 py-0.5 text-xs ${toneClass[statusTone(status(l))]}`}>{l.video_status === 'ready' ? 'Video ready' : status(l)}</span></span><span className="mt-2 block text-xs font-normal text-muted-foreground">Length {fmt(l.duration_seconds)}</span></span>
         </Button>
         <div className="mt-auto flex flex-wrap items-center gap-1 border-t px-2 py-1 [&_button]:min-h-11 [&_button]:min-w-11">
@@ -167,14 +174,15 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
 
     <Dialog open={!!editing} onOpenChange={v => { if (!v) closeEdit(); }}><DialogContent onCloseAutoFocus={e => { e.preventDefault(); editTrigger.current?.focus(); }} className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Edit lesson</DialogTitle><DialogDescription>Update the lesson details students see.</DialogDescription></DialogHeader>
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
+      {editing && <LessonCoverPicker key={editing.id} lessonId={editing.id} disabled={!!busy} onChange={setCoverChange} onBusyChange={setCoverBusy} onPendingChange={setCoverPending} />}
       {editing && <section aria-label="Lesson video" className="border-y py-4"><h3 className="text-sm font-semibold">Lesson video</h3><p role="status" className="my-2 text-sm text-muted-foreground">{status(original ?? editing)}</p>{videoActions(original ?? editing)}{transfers[editing.id]?.error && <p role="alert" className="mt-2 text-sm text-destructive">{transfers[editing.id]?.error?.replaceAll('Bunny', 'The video service')}</p>}</section>}
-      {editing && <form className="space-y-4" onSubmit={async e => { e.preventDefault(); const l = editing; const saved = await act(l.id, () => update({ data: { lessonId: l.id, title: l.title, description: l.description, autoPublish: l.auto_publish } }), 'Lesson saved'); if (saved) setEditing(null); }}>
+      {editing && <form className="space-y-4" onSubmit={async e => { e.preventDefault(); if (coverBusy || coverPending) return; const l = editing; const details = { lessonId: l.id, title: l.title, description: l.description, autoPublish: l.auto_publish }; const saved = await act(l.id, () => coverChange ? saveCover({ data: { ...details, coverPath: coverChange.path, expectedPath: coverChange.expected } }) : update({ data: details }), 'Lesson saved'); if (saved) { setCoverChange(null); setCoverRevision(n => n + 1); setEditing(null); } }}>
         <label className="block space-y-2 text-sm"><span>Lesson title</span><Input value={editing.title} required maxLength={160} onChange={e => setEditing({ ...editing, title: e.target.value })} /></label>
         <label className="block space-y-2 text-sm"><span>Description (optional)</span><Textarea value={editing.description} maxLength={2000} onChange={e => setEditing({ ...editing, description: e.target.value })} /></label>
         {editing.status === 'draft' && editing.video_status !== 'ready' && <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={editing.auto_publish} onChange={e => setEditing({ ...editing, auto_publish: e.target.checked })} />Publish automatically when the video is ready</label>}
         {dirty && <p role="status" className="text-sm text-muted-foreground">Unsaved changes</p>}
-        <div className="flex flex-wrap gap-3"><Button className="min-h-11" disabled={!!busy}>{busy ? 'Saving…' : actionError ? 'Retry save' : 'Save lesson'}</Button><Button type="button" variant="outline" className="min-h-11" disabled={!!busy} onClick={closeEdit}>Cancel</Button></div></form>}
-      {discardEdit && <div className="border-t pt-4"><p className="text-sm font-medium">Discard your unsaved lesson changes?</p><div className="mt-3 flex flex-wrap gap-3"><Button variant="outline" className="min-h-11" onClick={() => setDiscardEdit(false)}>Keep editing</Button><Button variant="destructive" className="min-h-11" onClick={() => { setDiscardEdit(false); setEditing(null); }}>Discard changes</Button></div></div>}
+        <div className="flex flex-wrap gap-3"><Button className="min-h-11" disabled={!!busy || coverBusy || coverPending}>{busy ? 'Saving…' : actionError ? 'Retry save' : 'Save lesson'}</Button><Button type="button" variant="outline" className="min-h-11" disabled={!!busy || coverBusy} onClick={closeEdit}>Cancel</Button></div></form>}
+      {discardEdit && <div className="border-t pt-4"><p className="text-sm font-medium">Discard your unsaved lesson changes?</p><div className="mt-3 flex flex-wrap gap-3"><Button variant="outline" className="min-h-11" onClick={() => setDiscardEdit(false)}>Keep editing</Button><Button variant="destructive" className="min-h-11" onClick={() => { setDiscardEdit(false); setCoverChange(null); setEditing(null); }}>Discard changes</Button></div></div>}
     </DialogContent></Dialog>
 
     <Dialog open={!!visibility} onOpenChange={v => { if (!v && !busy) setVisibility(null); }}><DialogContent><DialogHeader><DialogTitle>{visibility?.status === 'published' ? 'Hide lesson from students?' : 'Publish lesson?'}</DialogTitle><DialogDescription>{visibility?.title}. {visibility?.status === 'published' ? 'Students will lose access to this lesson until it is published again. Saved progress is kept.' : 'Students with course access can view this lesson if the course is published. Video protection checks must still pass.'}</DialogDescription></DialogHeader>

@@ -1,7 +1,13 @@
+## Independent private lesson covers — preview implementation
+- [x] Stage reviewed additive SQL in database-proposals/private-lesson-covers.sql; shared backend untouched. Private equivalent mapping avoids exposing cover paths through public lesson reads.
+- [x] Build private lesson-bound upload/replace, atomic guarded save, retry/cancel/discard and saved-custom/provider/placeholder card fallback; uploads disabled until backend activation. No saved/temp deletion.
+- [x] 266 tests pass / 1 intentional skip; automatic build OK. Mocked actual-component 320/390/768/1280 flow passes activation block, local preview, explicit upload/save, focus return and no overflow/page errors. No live writes/publish. Separate manual TypeScript check not run (managed checks own compilation).
+- [ ] Activation blocked on separate approval for shared production backend (field, RPCs, private bucket and policies).
+
 ## Lesson video posters — preview follow-up
 - [x] Added admin-only read-only poster delivery, exact provider image validation, bounded image bytes only, lazy cards and fallback; no playback requests/tokens.
 - [x] 247 tests pass / 1 intentional skip; automatic build OK; mocked 320/390/768/1280 popup Enter/Escape/focus and overflow checks pass. Read-only provider metadata has posters, but 3 sampled images return 403: real cards retain placeholders; no video protection changes. No live writes/publication.
-- [ ] Custom lesson cover upload blocked: no lesson cover field; existing public course bucket accepts courses/ only. Requires approved nullable cover path, dedicated image bucket/policies and save validation.
+- [x] Custom cover code and private mapping/bucket proposal implemented in follow-up below; backend activation remains separately blocked, not enabled.
 
 # AI Marketing Academy — focused launch roadmap
 
