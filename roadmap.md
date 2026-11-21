@@ -1,3 +1,9 @@
+## Remove manual completion — 2026-11-21, preview only
+- [x] Read-only shared-backend audit: 1 existing progress row, 1 manual choice, 0 completed. Trigger changes only completed, not position; no backend change required or authorized.
+- [x] Removed manual client controls/action/tests; retained backend schema/RPC/trigger and isolated compatibility tests. Full shared-backend capability retirement remains separately approval-dependent and out of scope.
+- [x] Replaced completion percentages/markers with watch progress, started counts and saved positions; kept tracking/resume with position-based lesson selection, ignoring historical completion flags.
+- [x] 330 tests pass / 1 intentional skip; managed build OK; mocked 320/390/768/1280 confirms no manual buttons/percentages, saved cursor/reload seek, ended never completes, position retry 44px/keyboard, no overflow/page errors/live writes. Report `.lovable/remove-manual-completion-review-2026-11-21.md`. No backend/account/provider/security/payment/storage changes or publication; real E2E still blocked by missing authorized fixture.
+
 ## Automatic watch-position Phase 2 — 2026-11-21, preview only
 - [x] Review Phase 1 real-E2E: BLOCKED (8 accounts, no verified dedicated fixture, existing 1 progress row untouched). No fixture creation authorized.
 - [x] Verified official Bunny Player.js 0.0.11 event/seek protocol; strict origin/source/context/listener/ready matching, listen before iframe navigation.

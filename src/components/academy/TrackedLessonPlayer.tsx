@@ -41,13 +41,13 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
     const pending = new WatchPositionQueue(initial.current, async position => { await persist.current(position); }, next => { if (alive) setState(next); }, owned);
     queue.current = pending;
     let resumeTimer: ReturnType<typeof setTimeout> | undefined;
-    const readyTimer = setTimeout(() => { if (alive) setNotice('Position tracking is unavailable. Your completion is unchanged.'); }, 15000);
+    const readyTimer = setTimeout(() => { if (alive) setNotice('Position tracking is unavailable.'); }, 15000);
     let bridge: ReturnType<typeof connectBunnyPlayer> | undefined;
     try {
       bridge = connectBunnyPlayer(element, url, {
         ready: (canSeek, canTrack) => {
           clearTimeout(readyTimer); setNotice('');
-          if (!canTrack) setNotice('Position tracking is unavailable. Your completion is unchanged.');
+          if (!canTrack) setNotice('Position tracking is unavailable.');
           const position = initial.current;
           // Finished videos start at the beginning rather than seeking into their end screen.
           if (position > 0 && position < duration - 2) {
@@ -66,7 +66,7 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
           if (name === 'pause' || name === 'ended') void pending.flush();
         },
       });
-    } catch { clearTimeout(readyTimer); setNotice('Position tracking is unavailable. Your completion is unchanged.'); }
+    } catch { clearTimeout(readyTimer); setNotice('Position tracking is unavailable.'); }
     const visibility = () => { if (document.visibilityState === 'hidden') void pending.flush(); };
     const pagehide = () => { void pending.flush(); };
     const online = () => { if (owned()) pending.retry(); };

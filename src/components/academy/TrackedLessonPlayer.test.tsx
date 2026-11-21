@@ -62,5 +62,5 @@ it('unsubscribes on lesson departure and ignores old player events', async () =>
 });
 it('does not seek into a finished video and honestly reports missing tracking support', () => {
   show({ ...props, initialPosition:100 }); act(() => callbacks.ready(false,false));
-  expect(mocks.seek).not.toHaveBeenCalled(); expect(screen.getByText('Position tracking is unavailable. Your completion is unchanged.')).toBeInTheDocument();
+  expect(mocks.seek).not.toHaveBeenCalled(); expect(screen.getByText('Position tracking is unavailable.')).toBeInTheDocument();
 });

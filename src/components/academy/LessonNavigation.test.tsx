@@ -33,17 +33,15 @@ describe('Learner navigation', () => {
     expect(screen.getByRole('button', { name: 'Previous lesson' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next lesson' })).toBeDisabled();
   });
-  it('counts unique saved completions only for lessons in this curriculum', () => {
-    render(<LearningOutline lessons={lessons} selected="second" modules={modules} progress={[{ lesson_id: 'first', completed: true }, { lesson_id: 'first', completed: true }, { lesson_id: 'second', completed: false }, { lesson_id: 'foreign', completed: true }]} onSelect={vi.fn()} />);
-    expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1');
-    expect(screen.getByRole('progressbar')).toHaveAttribute('max', '2');
-    expect(screen.getByRole('button', { name: 'Introduction Completed' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Practice lesson Not completed' })).toHaveAttribute('aria-current', 'true');
+  it('preserves selection with saved positions and historical completion data', () => {
+    render(<LearningOutline lessons={lessons} selected="second" modules={modules} progress={[{ lesson_id: 'first', completed: true, position_seconds: 23 }, { lesson_id: 'second', completed: false }]} onSelect={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Introduction In progress · Saved position 0:23' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Practice lesson Not started' })).toHaveAttribute('aria-current', 'true');
   });
   it('selecting an outline entry delegates only its own lesson ID', () => {
     const select = vi.fn();
     render(<LearningOutline lessons={lessons} selected="first" modules={modules} progress={[]} onSelect={select} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Practice lesson Not completed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Practice lesson Not started' }));
     expect(select).toHaveBeenCalledExactlyOnceWith('second');
   });
 });

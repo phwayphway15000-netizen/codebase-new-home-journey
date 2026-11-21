@@ -1,6 +1,6 @@
 type Module = { id: string; position: number };
 type Lesson = { id: string; module_id: string; position: number; status: string; video_status: string };
-type Progress = { lesson_id: string; completed: boolean; updated_at: string };
+type Progress = { lesson_id: string; position_seconds?: number; updated_at: string };
 
 export function readyLessons<T extends Lesson>(modules: Module[], lessons: T[]): T[] {
   return [...modules].sort((a, b) => a.position - b.position).flatMap(m =>
@@ -10,9 +10,9 @@ export function readyLessons<T extends Lesson>(modules: Module[], lessons: T[]):
 
 export function resumeLesson(lessons: Lesson[], progress: Progress[], requested?: string): string {
   if (requested && lessons.some(l => l.id === requested)) return requested;
-  const unfinished = progress.filter(p => !p.completed && lessons.some(l => l.id === p.lesson_id))
+  const recent = progress.filter(p => (p.position_seconds ?? 0) > 0 && lessons.some(l => l.id === p.lesson_id))
     .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
-  return unfinished?.lesson_id ?? lessons.find(l => !progress.some(p => p.lesson_id === l.id && p.completed))?.id ?? lessons[0]?.id ?? '';
+  return recent?.lesson_id ?? lessons[0]?.id ?? '';
 }
 
 export function playbackFeedback(reason: string): { text: string; retry: boolean; signIn?: boolean } {
