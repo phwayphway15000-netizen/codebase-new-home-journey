@@ -56,4 +56,4 @@ use the editor.
 - New lessons use only the direct upload form; video polling includes stale unconfigured lessons and ready automatic drafts, checks mapping library, and surfaces failures without claiming saved status. Why: reloads and failed security probes must not strand videos or silently misreport readiness.
 - Existing-library assignment uses a locked insert-only draft RPC (same video is a no-op); lesson-specific admin verification probes the exact encrypted mapping without persisting results or issuing player URLs. Why: preserve existing mappings and verify configuration without bypassing student access or publishing.
 - Server-side fetch calls use redirect: 'manual' (never 'error'). Why: Cloudflare Workers reject 'error', which made every live Bunny call fail while the dev server worked.
-- Student lesson covers: caller-scoped RPC returns entitled lesson IDs only; server reads paths with admin client and signs 120s URLs. Why: storage stays admin-only and paths/uploader IDs never reach students.
+- Student covers: entitled-ID RPC, then server-side 120s signing. Why: no paths to students.
