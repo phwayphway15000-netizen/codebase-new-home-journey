@@ -1,3 +1,8 @@
+## Email-only sign-in — 2026-11-21, preview only
+- [x] Read-only audit: 8 Google-only accounts, 0 passwords; provider settings unchanged.
+- [x] Email+password sign-up with emailed code, password sign-in, forgot/reset password; Google UI removed. 368 tests pass / 1 skip; mocked browser 320/390/768/1280.
+- [ ] BLOCKED: custom email sender, enabling email sign-in with code template, real E2E, Google-user password setup, publish and Google cutover — need owner approval/setup. See `.lovable/email-auth-cutover-checklist.md`.
+
 ## Remove manual completion — 2026-11-21, preview only
 - [x] Read-only shared-backend audit: 1 existing progress row, 1 manual choice, 0 completed. Trigger changes only completed, not position; no backend change required or authorized.
 - [x] Removed manual client controls/action/tests; retained backend schema/RPC/trigger and isolated compatibility tests. Full shared-backend capability retirement remains separately approval-dependent and out of scope.

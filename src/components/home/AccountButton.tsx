@@ -24,13 +24,7 @@ export function AccountButton() {
         toast("Signed out", { description: "Your session has been ended." });
         await navigate({ to: "/auth", replace: true });
       } else {
-        const { lovable } = await import("@/integrations/lovable/index");
-        const result = await lovable.auth.signInWithOAuth("google", {
-          redirect_uri: window.location.origin,
-        });
-        if (result.error) {
-          toast("Sign-in was not completed", { description: "Please try Google sign-in again." });
-        }
+        await navigate({ to: "/auth" });
       }
     } catch (error) {
       toast("Account request failed", {
@@ -52,11 +46,10 @@ export function AccountButton() {
       type="button"
       onClick={handleAccount}
       disabled={busy || loading}
-      title="Sign in using Google only"
       aria-busy={busy || loading}
       className="h-auto w-[147px] shrink-0 rounded-[10px] border border-ink bg-ink p-3 text-sm font-normal leading-[21px] text-primary-foreground hover:bg-ink"
     >
-      {busy ? "Please wait…" : user ? "Sign out" : "Google sign in"}
+      {busy ? "Please wait…" : user ? "Sign out" : "Sign in"}
     </Button>
   );
 }

@@ -56,3 +56,5 @@ use the editor.
 - New lessons use only the direct upload form; video polling includes stale unconfigured lessons and ready automatic drafts, checks mapping library, and surfaces failures without claiming saved status. Why: reloads and failed security probes must not strand videos or silently misreport readiness.
 - Existing-library assignment uses a locked insert-only draft RPC (same video is a no-op); lesson-specific admin verification probes the exact encrypted mapping without persisting results or issuing player URLs. Why: preserve existing mappings and verify configuration without bypassing student access or publishing.
 - Server-side fetch calls use redirect: 'manual' (never 'error'). Why: Cloudflare Workers reject 'error', which made every live Bunny call fail while the dev server worked.
+
+- Student/admin sign-in UI is email+password with signup code verification (verifyOtp type signup) and /reset-password recovery; never use passwordless signInWithOtp, and keep the Google provider enabled until existing Google-only users have set passwords. Why: existing accounts must keep the same user ID, roles and enrollments.

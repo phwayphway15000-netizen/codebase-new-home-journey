@@ -1,13 +1,138 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { PageShell } from '@/components/academy/PageShell';
-import { lovable } from '@/integrations/lovable';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { pageHead } from '@/lib/metadata';
 import { oauthReturnPath } from '@/lib/oauth-return-path';
-export const Route=createFileRoute('/auth')({validateSearch:(s:Record<string,unknown>):{next?:string}=>s['next']===undefined?{}:{next:oauthReturnPath(s['next'])},head:()=>pageHead('Sign in','Sign in with Google to access your courses.'),component:AuthPage});
-function AuthPage(){const {user}=useAuth();const {next:destination}=Route.useSearch();const next=destination??'/';const navigate=Route.useNavigate();const [error,setError]=useState('');const [busy,setBusy]=useState(false);useEffect(()=>{if(user)navigate({href:next==='/'?'/dashboard':next,replace:true});},[user,navigate,next]);
-  async function login(){setBusy(true);setError('');try{const callback=new URL('/auth',window.location.origin);callback.searchParams.set('next',next);const r=await lovable.auth.signInWithOAuth('google',{redirect_uri:callback.href});if(r.error)setError('Google sign-in was not completed. Please try again.');}catch{setError('Unable to sign in. Please try again.');}finally{setBusy(false);}}
-  return <PageShell><div className="mx-auto max-w-lg py-16"><p className="text-xs text-muted-foreground">YOUR LEARNING STARTS HERE</p><h1 className="mt-4 text-3xl font-semibold">Welcome to Collin AI Marketing Academy</h1><p className="mt-4 text-muted-foreground">Sign in to your courses, payments, and learning progress.</p><Button onClick={login} disabled={busy} variant="outline" className="mt-8 h-11 gap-2.5 border-google-border bg-google-background px-3 font-medium text-google-foreground"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px]"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>{busy?'Please wait…':'Continue with Google'}</Button>{error&&<p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}<p className="mt-8 text-sm text-muted-foreground"><Link to="/">Back to courses</Link></p></div></PageShell>;
+import { confirmError, emailError, friendlyAuthError, normalizeEmail, otpError, passwordError, PASSWORD_MIN, RESEND_COOLDOWN_SECONDS } from '@/lib/email-auth';
+
+type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'forgot-sent';
+const MODES: Mode[] = ['signin', 'signup', 'forgot'];
+type Search = { next?: string; mode?: Mode };
+
+export const Route = createFileRoute('/auth')({
+  validateSearch: (s: Record<string, unknown>): Search => {
+    const out: Search = {};
+    if (s['next'] !== undefined) out.next = oauthReturnPath(s['next']);
+    if (typeof s['mode'] === 'string' && (MODES as string[]).includes(s['mode'])) out.mode = s['mode'] as Mode;
+    return out;
+  },
+  head: () => pageHead('Sign in', 'Sign in or create your Collin AI Marketing Academy account with your email.'),
+  component: AuthPage,
+});
+
+function useCooldown() {
+  const [left, setLeft] = useState(0);
+  useEffect(() => { if (left <= 0) return; const t = setTimeout(() => setLeft(l => l - 1), 1000); return () => clearTimeout(t); }, [left]);
+  return [left, () => setLeft(RESEND_COOLDOWN_SECONDS)] as const;
+}
+
+function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string | null | undefined; hint?: string; children: ReactNode }) {
+  return <div className="space-y-1.5"><Label htmlFor={id}>{label}</Label>{children}{hint && !error && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}{error && <p id={`${id}-error`} className="text-xs text-destructive">{error}</p>}</div>;
+}
+
+export function AuthPage() {
+  const { user } = useAuth();
+  const search = Route.useSearch();
+  const next = search.next ?? '/';
+  const navigate = Route.useNavigate();
+  const [mode, setMode] = useState<Mode>(search.mode ?? 'signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [code, setCode] = useState('');
+  const [touched, setTouched] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [cooldown, startCooldown] = useCooldown();
+
+  useEffect(() => { if (user) navigate({ href: next === '/' ? '/dashboard' : next, replace: true }); }, [user, navigate, next]);
+
+  function go(m: Mode) { setMode(m); setError(''); setNotice(''); setTouched(false); setPassword(''); setConfirm(''); setCode(''); }
+
+  const eErr = touched ? emailError(email) : null;
+  const pErr = touched && mode === 'signup' ? passwordError(password) : touched && mode === 'signin' && !password ? 'Enter your password.' : null;
+  const cErr = touched && mode === 'signup' ? confirmError(password, confirm) : null;
+  const oErr = touched && mode === 'verify' ? otpError(code) : null;
+
+  async function run(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(''); setNotice(''); try { await fn(); } catch { setError('Network problem. Check your connection and try again.'); } finally { setBusy(false); } }
+
+  function onSignIn(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email) || !password) return; void run(async () => {
+    const { error: err } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+    if (err) { setError(friendlyAuthError(err, 'signin')); if (err.code === 'email_not_confirmed') setNotice('verify-offer'); }
+  }); }
+
+  function onSignUp(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email) || passwordError(password) || confirmError(password, confirm)) return; void run(async () => {
+    const { error: err } = await supabase.auth.signUp({ email: normalizeEmail(email), password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
+    if (err) { setError(friendlyAuthError(err, 'signup')); return; }
+    // Existing addresses return an obfuscated response: same next step, no account disclosure.
+    setMode('verify'); setTouched(false); setPassword(''); setConfirm(''); startCooldown();
+  }); }
+
+  function onVerify(e: FormEvent) { e.preventDefault(); setTouched(true); if (otpError(code)) return; void run(async () => {
+    const { error: err } = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'signup' });
+    if (err) setError(friendlyAuthError(err, 'verify'));
+  }); }
+
+  function resend() { if (cooldown > 0 || emailError(email)) return; void run(async () => {
+    const { error: err } = await supabase.auth.resend({ type: 'signup', email: normalizeEmail(email), options: { emailRedirectTo: `${window.location.origin}/auth` } });
+    if (err) { setError(friendlyAuthError(err, 'resend')); return; }
+    startCooldown(); setNotice('If this email is waiting for verification, a new code is on its way.');
+  }); }
+
+  function onForgot(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email)) return; void run(async () => {
+    const { error: err } = await supabase.auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo: `${window.location.origin}/reset-password` });
+    if (err && (err.status === 429 || err.code?.startsWith('over_'))) { setError(friendlyAuthError(err, 'reset')); return; }
+    setMode('forgot-sent'); startCooldown();
+  }); }
+
+  const title = { signin: 'Sign in', signup: 'Create your account', verify: 'Check your email', forgot: 'Reset your password', 'forgot-sent': 'Check your email' }[mode];
+  const emailInput = <Field id="email" label="Email" error={eErr}><Input id="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!eErr} aria-describedby={eErr ? 'email-error' : undefined} className="h-11" /></Field>;
+  const submit = (label: string) => <Button type="submit" disabled={busy} aria-busy={busy} className="h-11 w-full">{busy ? 'Please wait…' : label}</Button>;
+  const link = (label: string, m: Mode) => <button type="button" onClick={() => go(m)} className="min-h-11 text-sm underline underline-offset-4">{label}</button>;
+
+  return <PageShell><div className="mx-auto w-full max-w-md py-12 sm:py-16">
+    <p className="text-xs text-muted-foreground">YOUR LEARNING STARTS HERE</p>
+    <h1 className="mt-3 text-2xl font-semibold sm:text-3xl">{title}</h1>
+    {mode === 'signin' && <form noValidate onSubmit={onSignIn} className="mt-8 space-y-4">
+      {emailInput}
+      <Field id="password" label="Password" error={pErr}><Input id="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} className="h-11" /></Field>
+      {submit('Sign in')}
+      <div className="flex flex-wrap justify-between gap-2">{link('Forgot password?', 'forgot')}{link('Create an account', 'signup')}</div>
+      <p className="text-xs text-muted-foreground">Used Google before? Choose “Forgot password?” with the same email to set a password. Your courses stay on your account.</p>
+    </form>}
+    {mode === 'signup' && <form noValidate onSubmit={onSignUp} className="mt-8 space-y-4">
+      {emailInput}
+      <Field id="new-password" label="Password" error={pErr} hint={`At least ${PASSWORD_MIN} characters, with a letter and a number.`}><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} aria-describedby={pErr ? 'new-password-error' : 'new-password-hint'} className="h-11" /></Field>
+      <Field id="confirm-password" label="Confirm password" error={cErr}><Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} aria-invalid={!!cErr} className="h-11" /></Field>
+      {submit('Create account')}
+      <p className="text-sm">Already have an account? {link('Sign in', 'signin')}</p>
+    </form>}
+    {mode === 'verify' && <form noValidate onSubmit={onVerify} className="mt-6 space-y-4">
+      <p className="text-sm text-muted-foreground">If this email can be registered, we sent a verification code to <span className="font-medium text-foreground">{normalizeEmail(email)}</span>. The code expires after a short time.</p>
+      <Field id="otp" label="Verification code" error={oErr}><Input id="otp" autoComplete="one-time-code" inputMode="numeric" maxLength={8} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} aria-invalid={!!oErr} className="h-11 tracking-[0.3em]" /></Field>
+      {submit('Verify email')}
+      <div className="flex flex-wrap items-center justify-between gap-2"><Button type="button" variant="outline" className="h-11" disabled={busy || cooldown > 0} onClick={resend}>{cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}</Button>{link('Use a different email', 'signup')}</div>
+      <p className="text-xs text-muted-foreground">Already registered? {link('Sign in', 'signin')} or {link('reset your password', 'forgot')}.</p>
+    </form>}
+    {mode === 'forgot' && <form noValidate onSubmit={onForgot} className="mt-8 space-y-4">
+      <p className="text-sm text-muted-foreground">Enter your account email. We will send a link to choose a new password.</p>
+      {emailInput}{submit('Send reset link')}{link('Back to sign in', 'signin')}
+    </form>}
+    {mode === 'forgot-sent' && <div className="mt-6 space-y-4">
+      <p className="text-sm text-muted-foreground">If an account exists for <span className="font-medium text-foreground">{normalizeEmail(email)}</span>, a password reset link is on its way. The link expires after a short time; open it on this device.</p>
+      <Button type="button" variant="outline" className="h-11" disabled={busy || cooldown > 0} onClick={() => go('forgot')}>{cooldown > 0 ? `Send again in ${cooldown}s` : 'Send again'}</Button>
+      <div>{link('Back to sign in', 'signin')}</div>
+    </div>}
+    <div aria-live="polite" className="mt-4 space-y-2">
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {notice === 'verify-offer' ? <Button type="button" variant="outline" className="h-11" onClick={() => { setMode('verify'); setError(''); setNotice(''); resend(); }}>Send verification code</Button> : notice && <p className="text-sm text-muted-foreground">{notice}</p>}
+    </div>
+    <p className="mt-8 text-sm text-muted-foreground"><Link to="/">Back to courses</Link></p>
+  </div></PageShell>;
 }

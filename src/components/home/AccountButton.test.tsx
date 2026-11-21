@@ -12,13 +12,12 @@ vi.mock('@/integrations/lovable/index', () => {
 });
 import { AccountButton } from './AccountButton';
 beforeEach(() => { vi.clearAllMocks(); mocks.user = null; });
-it('defers the optional Google SDK until sign-in and retains the same-origin redirect', async () => {
-  mocks.oauth.mockResolvedValue({ error: null });
+it('signed-out visitors go to the email sign-in page, never Google', async () => {
   render(<AccountButton />);
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: '/auth' }));
+  expect(mocks.oauth).not.toHaveBeenCalled();
   expect(mocks.loaded).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Google sign in' }));
-  await waitFor(() => expect(mocks.oauth).toHaveBeenCalledWith('google', { redirect_uri: window.location.origin }));
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Google sign in' })).not.toBeDisabled());
 });
 it('signed-in visitors can sign out from the homepage, clearing cached data first', async () => {
   mocks.user = { id: 'u1' };

@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { scrollToSection } from "./scroll";
 
 const steps = [
-  ["01", "Sign in with Google", "Use your Google account to enter the academy."],
+  ["01", "Sign in with your email", "Create an account with your email and a password."],
   ["02", "Complete manual payment", "Follow the official payment instructions."],
   ["03", "Redeem a code", "Use your approved code to unlock learning."],
   ["04", "Learn at your pace", "Track your progress and resume where you left off."],
