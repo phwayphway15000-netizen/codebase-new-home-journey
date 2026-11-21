@@ -47,3 +47,16 @@ it('cancels an in-flight upload and ignores a late successful result', async () 
   fireEvent.click(await screen.findByRole('button', { name: 'Cancel cover upload' })); resolve?.({ path: 'late-path' });
   await waitFor(() => expect(mocks.cancel).toHaveBeenCalled()); expect(p.onChange).not.toHaveBeenCalledWith({ path: 'late-path', expected: 'saved-path' });
 });
+it('clears stale readiness when retrying fails, so a previously configured picker cannot upload', async () => {
+  render(<LessonCoverPicker {...props()} />);
+  await screen.findByRole('button', { name: 'Replace cover photo' });
+  fireEvent.error(screen.getByAltText('Lesson cover preview'));
+  mocks.info.mockRejectedValueOnce(new Error('Unavailable'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry cover details' }));
+  await waitFor(() => expect(mocks.info).toHaveBeenCalledTimes(2));
+  await screen.findByRole('alert');
+  expect(screen.getByRole('button', { name: 'Choose cover photo' })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Lesson cover photo file'), { target: { files: [new File(['x'], 'cover.jpg', { type: 'image/jpeg' })] } });
+  expect(mocks.upload).not.toHaveBeenCalled();
+  expect(mocks.size).not.toHaveBeenCalled();
+});

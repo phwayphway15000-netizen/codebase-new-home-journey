@@ -22,6 +22,7 @@ describe('private lesson covers', () => {
     expect(validLessonCover(path, other, user)).toBe(false);
     expect(validLessonCover(path, lesson, other)).toBe(false);
     expect(validLessonCover('https://example.test/photo.jpg', lesson)).toBe(false);
+    expect(validLessonCover(`${path}\n`, lesson, user)).toBe(false);
   });
   it('fails closed when the staged backend has not been activated', async () => {
     const f = fixture(); f.rpc.mockImplementation(name => name === 'has_role' ? { data: true, error: null } : { data: null, error: { code: 'PGRST202' } });
@@ -54,10 +55,46 @@ describe('private lesson covers', () => {
   it('stages a private 5 MB admin-bound immutable object rule, not public bucket writes or deletion', () => {
     const sql = readFileSync('database-proposals/private-lesson-covers.sql', 'utf8');
     expect(sql).toContain('CREATE TABLE public.lesson_cover_paths'); expect(sql).toContain('cover_path text'); expect(sql).toContain('5242880');
-    expect(sql).toContain('GRANT SELECT, INSERT, UPDATE ON public.lesson_cover_paths TO authenticated');
+    expect(sql).toContain('GRANT SELECT ON public.lesson_cover_paths TO authenticated');
+    expect(sql).not.toMatch(/GRANT[^;]*(INSERT|UPDATE|DELETE)[^;]*TO authenticated/);
     expect(sql).toContain('ENABLE ROW LEVEL SECURITY');
-    expect(sql).toContain("metadata->>'mimetype' IN ('image/jpeg','image/png','image/webp')");
+    expect(sql).toContain("o.metadata->>'mimetype'='image/jpeg'");
     expect(sql).toContain("public.has_role(auth.uid(),'admin')"); expect(sql).toContain('FOR UPDATE');
     expect(sql).not.toMatch(/CREATE POLICY[^;]+FOR (DELETE|UPDATE)/); expect(sql).not.toMatch(/INSERT INTO storage.buckets/);
+  });
+  it('routes bucket readiness through an admin-checked definer, not inaccessible caller bucket rows', () => {
+    const sql = readFileSync('database-proposals/private-lesson-covers.sql', 'utf8');
+    const helper = sql.split('CREATE FUNCTION public.lms_lesson_covers_configured()')[1]?.split('$$;')[0];
+    expect(helper).toContain('STABLE SECURITY DEFINER');
+    expect(helper).toContain("public.has_role(auth.uid(),'admin') AND EXISTS");
+    const insert = sql.split('CREATE POLICY lesson_covers_admin_insert')[1]?.split(';')[0];
+    expect(insert).toContain('public.lms_lesson_covers_configured()');
+    expect(insert).not.toContain('FROM storage.buckets');
+    expect(insert).not.toContain("metadata->>'size'");
+  });
+  it('keeps mapping writes behind the admin-checked locked save with null validation', () => {
+    const sql = readFileSync('database-proposals/private-lesson-covers.sql', 'utf8');
+    const save = sql.split('CREATE FUNCTION public.lms_admin_save_lesson_cover')[1]?.split('END $$;')[0];
+    expect(save).toContain('SECURITY DEFINER');
+    expect(save).toContain("public.has_role(auth.uid(),'admin')");
+    expect(save).toContain('p_title IS NULL OR p_description IS NULL OR p_auto_publish IS NULL');
+    expect(save).toContain('WHERE id=p_lesson FOR UPDATE');
+    expect(sql).toContain('NEW.lesson_id IS DISTINCT FROM OLD.lesson_id');
+    expect(save).toContain('current_path IS DISTINCT FROM p_expected');
+  });
+  it('rejects saved cross-lesson paths before creating a signed link', async () => {
+    const f = fixture();
+    f.rpc.mockImplementation(name => name === 'has_role' ? { data: true, error: null } : { data: { configured: true, path: lessonCoverPath(other, user, 'image/png') }, error: null });
+    await expect(call(getLessonCoverInfo, { lessonId: lesson }, f.context)).rejects.toThrow('Cover details');
+    expect(f.signed).not.toHaveBeenCalled();
+  });
+  it('does not treat missing configuration or permission errors as usable cover access', async () => {
+    const f = fixture();
+    f.rpc.mockImplementation(name => name === 'has_role' ? { data: true, error: null } : { data: { configured: false, path }, error: null });
+    expect(await call(getLessonCoverInfo, { lessonId: lesson }, f.context)).toEqual({ configured: false, path, url: null });
+    expect(f.signed).not.toHaveBeenCalled();
+    f.rpc.mockImplementation(name => name === 'has_role' ? { data: true, error: null } : { data: null, error: { code: '42501' } });
+    await expect(call(getLessonCoverInfo, { lessonId: lesson }, f.context)).rejects.toThrow('Please retry');
+    expect(f.signed).not.toHaveBeenCalled();
   });
 });

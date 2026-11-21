@@ -19,7 +19,7 @@ export function LessonCoverPicker({ lessonId, disabled, onChange, onBusyChange, 
   const [checking, setChecking] = useState(false); const job = useRef<ReturnType<typeof uploadLessonCover> | null>(null);
   const generation = useRef(0); const occupied = useRef(false);
   useEffect(() => {
-    let stopped = false; setLoading(true); setError('');
+    let stopped = false; setLoading(true); setInfo(null); setError('');
     void load({ data: { lessonId } }).then(r => { if (!stopped) setInfo(r); }).catch(() => { if (!stopped) setError('Cover details could not be loaded. Please retry.'); }).finally(() => { if (!stopped) setLoading(false); });
     return () => { stopped = true; };
   }, [load, lessonId, reload]);

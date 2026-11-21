@@ -1,3 +1,10 @@
+## Private lesson-cover activation audit — 2026-11-21
+- [x] Baseline: 266 tests pass / 1 intentional skip; read-only live inspection confirms mapping/RPCs/bucket absent and existing bucket-scoped policies do not overlap.
+- [x] Harden staged SQL: remove preflight completed-size predicate, bounded bucket readiness definer, mapping writes only via locked save, null/extension checks; clear stale picker readiness and reject trailing-newline paths. No SQL/storage/live writes.
+- [x] Document exact activation/rollback and isolated draft/external staging constraints in database-proposals/README.md; MIME API configuration not exposed by bucket tools is a named activation prerequisite. Report .lovable/private-lesson-cover-activation-audit-2026-11-21.md.
+- [x] 271 tests pass / 1 intentional skip; PostgreSQL SQL and PL/pgSQL syntax parsing passes without execution; managed build OK. Mocked actual-component browser flow passes 320/390/768/1280 with zero page errors/overflow and focus return.
+- [ ] BLOCKED: shared-backend activation requires separate explicit approval plus supported trusted MIME configuration; real upload/save/concurrency QA needs separate controlled-write approval or verified isolated environment. No migration applied, bucket created, live upload/save or publication.
+
 ## Independent private lesson covers — preview implementation
 - [x] Stage reviewed additive SQL in database-proposals/private-lesson-covers.sql; shared backend untouched. Private equivalent mapping avoids exposing cover paths through public lesson reads.
 - [x] Build private lesson-bound upload/replace, atomic guarded save, retry/cancel/discard and saved-custom/provider/placeholder card fallback; uploads disabled until backend activation. No saved/temp deletion.
