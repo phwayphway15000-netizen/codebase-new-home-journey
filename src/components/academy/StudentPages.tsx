@@ -24,6 +24,7 @@ import { StudentLessonCover, useStudentLessonCovers } from './StudentLessonCover
 import { LessonCompletion } from './LessonCompletion';
 import { courseProgress } from '@/lib/course-progress';
 import { useStudentProgressRefresh } from '@/hooks/use-student-progress-refresh';
+import { TrackedLessonPlayer } from './TrackedLessonPlayer';
 
 function NextLessonCover({courseId,lessonId}:{courseId:string;lessonId:string}){const covers=useStudentLessonCovers(courseId,true);const url=covers.get(lessonId);return url?<StudentLessonCover url={url} className="mb-4 aspect-video w-full max-w-60 rounded-md"/>:null;}
 
@@ -96,7 +97,7 @@ export function LearningPage({slug,lessonId,onSelect}:{slug:string;lessonId?:str
     <Button asChild variant="outline" className="mb-6 min-h-11"><Link to="/my-courses"><BookOpen/>My courses</Link></Button>
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
       <section className="min-w-0">
-        {active&&current?.url?<iframe title="Protected course lesson" src={current.url} className="aspect-video w-full border-0" allow="fullscreen; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:
+        {active&&current?.url&&lesson&&s.profile?<TrackedLessonPlayer key={`${s.profile.id}:${lesson.id}:${current.url}`} url={current.url} lessonId={lesson.id} userId={s.profile.id} duration={lesson.duration_seconds} initialPosition={progress?.position_seconds??0}/>:
           <div className="flex min-h-64 w-full flex-col items-center justify-center bg-hero px-5 py-8 text-center text-hero-foreground md:aspect-video" role="status">
             <Play className="mb-5 size-10"/>
             <h2 className="text-xl font-semibold">{!active?'Course access is not active':!selected?'Lessons coming soon':current?.error?'Unable to play this lesson':'Loading your lesson…'}</h2>

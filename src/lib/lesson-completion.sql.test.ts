@@ -75,6 +75,33 @@ describe('actual completion SQL in isolated PostgreSQL (no Cloud writes)', () =>
     await db.query('SELECT lms_save_progress_v2($1,20,false)', [lesson]);
     expect((await rows())[0]).toMatchObject({ completed: true, position_seconds: 20 });
   });
+  it('Phase 2 positions never auto-complete an untouched lesson, even at the end', async () => {
+    await db.query('SELECT lms_save_progress_v2($1,100,false)', [lesson]);
+    expect((await rows())[0]).toMatchObject({ completed: false, manual_completed: null, position_seconds: 100 });
+  });
+  it.each([true, false])('Phase 2 position saves preserve manual %s through multiple events', async value => {
+    await choose(value);
+    for (const position of [10, 90, 100]) await db.query('SELECT lms_save_progress_v2($1,$2,false)', [lesson, position]);
+    expect((await rows())[0]).toMatchObject({ completed: value, manual_completed: value, position_seconds: 100 });
+  });
+  it.each([
+    ['revoked', 'revoked_at=now()'],
+    ['expired', "expires_at=now()-interval '1 second'"],
+    ['future enrollment', "starts_at=now()+interval '1 day'"],
+  ])('Phase 2 position RPC refuses %s without changing existing progress', async (_label, update) => {
+    await choose(false);
+    await db.exec(`UPDATE enrollments SET ${update}`);
+    await expect(db.query('SELECT lms_save_progress_v2($1,20,false)', [lesson])).rejects.toThrow('Active course access required');
+    expect((await rows())[0]).toMatchObject({ position_seconds: 0, completed: false, manual_completed: false });
+  });
+  it('Phase 2 position RPC refuses unrelated callers and signed-out identity', async () => {
+    await choose(true);
+    await db.query("SELECT set_config('test.uid',$1,false)", [other]);
+    await expect(db.query('SELECT lms_save_progress_v2($1,20,false)', [lesson])).rejects.toThrow('Active course access required');
+    await db.query("SELECT set_config('test.uid','',false)");
+    await expect(db.query('SELECT lms_save_progress_v2($1,20,false)', [lesson])).rejects.toThrow('Sign in again');
+    expect((await rows())[0]).toMatchObject({ user_id: user, position_seconds: 0, completed: true });
+  });
   it('denies signed-out identity without inserting progress', async () => {
     await db.query("SELECT set_config('test.uid','',false)");
     await expect(choose(true)).rejects.toThrow('Sign in again');

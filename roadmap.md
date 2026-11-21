@@ -1,3 +1,10 @@
+## Automatic watch-position Phase 2 — 2026-11-21, preview only
+- [x] Review Phase 1 real-E2E: BLOCKED (8 accounts, no verified dedicated fixture, existing 1 progress row untouched). No fixture creation authorized.
+- [x] Verified official Bunny Player.js 0.0.11 event/seek protocol; strict origin/source/context/listener/ready matching, listen before iframe navigation.
+- [x] Implemented separate position-only authenticated action using existing RPC with completed=false, throttled serialized queue, ready-based resume, honest missing-support notices and account/lesson response guards. No migration or existing backend modification.
+- [x] 340 tests pass / 1 intentional skip; build OK. Actual learner/student-course mocked browser checks at 320/390/768/1280: resume 23s after reload, manual true/false priority at ended, matching 0/2 percentages, keyboard retry, 44px button, no overflow/page errors/real network writes. Report `.lovable/watch-position-phase2-review-2026-11-21.md`.
+- [ ] BLOCKED: real enrolled video events/seek, cross-browser persistence and provider behavior after signed-link expiry require a separately approved verified dedicated test fixture. Existing 1 progress row untouched; no publication/provider/security/auth/storage/payment changes.
+
 ## Manual lesson completion Phase 1 — 2026-11-21
 - [x] Applied 0016_manual_lesson_completion to shared backend: authenticated enrollment/content-locked RPC, nullable manual override and BEFORE progress trigger. Existing save/playback RPC definitions and RLS unchanged; readback confirms 0 progress rows.
 - [x] Added acknowledged complete/incomplete controls, saving/error/retry, per-lesson pending/double-click protection, account/timestamp-safe cache updates, common published-ready counts/percent and re-entry/visibility refresh.

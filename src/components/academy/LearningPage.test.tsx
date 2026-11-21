@@ -1,13 +1,15 @@
 import { act, render, waitFor, cleanup, screen, fireEvent } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const mocks=vi.hoisted(()=>({learning:vi.fn(),student:{enrollments:[{course_id:'c',expires_at:'2099-01-01',revoked_at:null}],progress:[]},academy:{courses:[{id:'c',slug:'strategy',title:'Strategy'}],modules:[{id:'m',course_id:'c',position:0,title:'Module'}],lessons:[{id:'l1',module_id:'m',position:0,status:'published',video_status:'ready',title:'First'},{id:'l2',module_id:'m',position:1,status:'published',video_status:'ready',title:'Second'}],settings:[]}}));
+const mocks=vi.hoisted(()=>({learning:vi.fn(),student:{profile:{id:'student'},enrollments:[{course_id:'c',expires_at:'2099-01-01',revoked_at:null}],progress:[]},academy:{courses:[{id:'c',slug:'strategy',title:'Strategy'}],modules:[{id:'m',course_id:'c',position:0,title:'Module'}],lessons:[{id:'l1',module_id:'m',position:0,status:'published',video_status:'ready',title:'First'},{id:'l2',module_id:'m',position:1,status:'published',video_status:'ready',title:'Second'}],settings:[]}}));
+vi.mock('./TrackedLessonPlayer',()=>({TrackedLessonPlayer:({url}:{url:string})=><iframe title="Protected course lesson" src={url}/>}));
+vi.mock('./LessonCompletion',()=>({LessonCompletion:()=>null}));
 vi.mock('@/lib/lms.functions',()=>({redeemCode:vi.fn(),submitOrder:vi.fn(),getPublicAcademy:vi.fn(),getStudent:vi.fn(),getAdmin:vi.fn()}));
 vi.mock('@/lib/student-lesson-cover.functions',()=>({getStudentLessonCovers:vi.fn()}));
 vi.mock('@/lib/lesson-completion.functions',()=>({setLessonCompletion:vi.fn()}));
 vi.mock('@/lib/bunny.functions',()=>({getLessonPlayback:mocks.learning}));
 vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn}));
-vi.mock('@tanstack/react-query',()=>({queryOptions:(q:unknown)=>q,useSuspenseQuery:(q:{queryKey:string[]})=>({data:q.queryKey[0]==='student'?mocks.student:mocks.academy}),useQueryClient:vi.fn(),useQuery:()=>({data:[]})}));
+vi.mock('@tanstack/react-query',()=>({queryOptions:(q:unknown)=>q,useSuspenseQuery:(q:{queryKey:string[]})=>({data:q.queryKey[0]==='student'?mocks.student:mocks.academy}),useQueryClient:()=>({invalidateQueries:()=>Promise.resolve()}),useQuery:()=>({data:[]})}));
 vi.mock('@tanstack/react-router',()=>({Link:({children}:{children:React.ReactNode})=><a>{children}</a>}));
 vi.mock('./Workspace',()=>({Workspace:({children}:{children:React.ReactNode})=><main>{children}</main>,EmptyState:vi.fn(),Stat:vi.fn()}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{}}));
