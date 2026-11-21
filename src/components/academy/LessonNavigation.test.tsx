@@ -38,12 +38,12 @@ describe('Learner navigation', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1');
     expect(screen.getByRole('progressbar')).toHaveAttribute('max', '2');
     expect(screen.getByRole('button', { name: 'Introduction Completed' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Practice lesson' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: 'Practice lesson Not completed' })).toHaveAttribute('aria-current', 'true');
   });
   it('selecting an outline entry delegates only its own lesson ID', () => {
     const select = vi.fn();
     render(<LearningOutline lessons={lessons} selected="first" modules={modules} progress={[]} onSelect={select} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Practice lesson' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Practice lesson Not completed' }));
     expect(select).toHaveBeenCalledExactlyOnceWith('second');
   });
 });

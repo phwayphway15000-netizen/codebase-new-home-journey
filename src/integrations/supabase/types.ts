@@ -319,6 +319,7 @@ export type Database = {
         Row: {
           completed: boolean
           lesson_id: string
+          manual_completed: boolean | null
           position_seconds: number
           updated_at: string
           user_id: string
@@ -326,6 +327,7 @@ export type Database = {
         Insert: {
           completed?: boolean
           lesson_id: string
+          manual_completed?: boolean | null
           position_seconds?: number
           updated_at?: string
           user_id: string
@@ -333,6 +335,7 @@ export type Database = {
         Update: {
           completed?: boolean
           lesson_id?: string
+          manual_completed?: boolean | null
           position_seconds?: number
           updated_at?: string
           user_id?: string
@@ -785,6 +788,15 @@ export type Database = {
       lms_save_progress_v2: {
         Args: { p_completed: boolean; p_lesson: string; p_position: number }
         Returns: undefined
+      }
+      lms_set_lesson_completion: {
+        Args: { p_completed: boolean; p_lesson: string }
+        Returns: {
+          completed: boolean
+          lesson_id: string
+          position_seconds: number
+          updated_at: string
+        }[]
       }
       lms_student_cover_lessons: {
         Args: { p_course: string }

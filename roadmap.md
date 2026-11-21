@@ -1,3 +1,9 @@
+## Manual lesson completion Phase 1 — 2026-11-21
+- [x] Applied 0016_manual_lesson_completion to shared backend: authenticated enrollment/content-locked RPC, nullable manual override and BEFORE progress trigger. Existing save/playback RPC definitions and RLS unchanged; readback confirms 0 progress rows.
+- [x] Added acknowledged complete/incomplete controls, saving/error/retry, per-lesson pending/double-click protection, account/timestamp-safe cache updates, common published-ready counts/percent and re-entry/visibility refresh.
+- [x] Baseline 277 tests; final 310 pass / 1 intentional skip, including 17 executable isolated PostgreSQL tests and 9 real-Query mocked completion tests. Managed build OK; no separate manual TS/build run under harness restriction. Mocked actual screens pass 320/390/768/1280, keyboard, reload, retry, switch, My Courses consistency, 44px targets; no overflow/page errors/network writes.
+- [x] Report .lovable/manual-completion-phase1-review-2026-11-21.md. No publication, live progress/upload/playback writes or automatic tracking/seeking. Real two-device persistence and simultaneous revocation race remain unverified without separate controlled-write approval.
+
 ## Approved shared-backend activation attempt — 2026-11-21
 - [x] Explicit shared-backend schema/bucket approval received; real uploads/saves and publication remain unauthorized.
 - [x] Reinspect proposal, live schema/buckets/policies and supported Storage tools; PostgreSQL parser accepts 19 statements / 4 function definitions without execution.

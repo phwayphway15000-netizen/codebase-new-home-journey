@@ -113,6 +113,13 @@
       "when": 1795228963019,
       "tag": "0015_student_lesson_cover_entitlement",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795230746942,
+      "tag": "0016_manual_lesson_completion",
+      "breakpoints": true
     }
   ]
 }
