@@ -3,7 +3,9 @@ export const COMPANY = {
   brand: 'CC One',
   email: 'cc@myanants.com',
   address: 'No. 134, Khayay Pin Lane, Kaba Aye 9 Ward, Mayangone Township, Yangon, Myanmar',
-  copyright: `© ${new Date().getFullYear()} Collin Consulting. All rights reserved.`,
+  // Editorial content, not a runtime clock: Workers may expose epoch time at
+  // module evaluation, while browsers expose the current year during hydration.
+  copyright: '© 2026 Collin Consulting. All rights reserved.',
 };
 export const INSTRUCTOR = {
   name: 'Aung Paing (Collin)',

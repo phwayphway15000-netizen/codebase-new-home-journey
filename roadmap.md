@@ -1,3 +1,8 @@
+## Handover hydration remediation — 2026-11-21, preview only
+- [x] Reproduce live auth/reset mismatch at 320/390/768/1280: server copyright 1970 versus browser 2026; replace module-time clock with explicit editorial content.
+- [x] Two clock-independent regressions pass; full suite 373 passed / 1 skipped on rerun (initial unrelated cover-upload test failed under load); preview build OK. Auth/reset at 320/390/768/1280 have no console/page errors. Public release still reproduces mismatch; no publication or account writes.
+- [ ] Google-user transition requires separate approval: temporary legacy Google access, same-account owner-controlled recovery, verified password login before retiring Google. Eight existing accounts still lack passwords; real email E2E needs designated inbox and explicit send/account-write approval.
+
 ## Authentication email templates — 2026-11-21, preview only
 - [x] Scaffold all six managed templates; apply Academy branding, signup code and secure recovery link. No publication, email sends or auth-provider changes.
 - [ ] Activation/delivery verification waits on sender DNS verification and separately authorized publication/email sign-in activation.
