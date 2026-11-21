@@ -1,9 +1,17 @@
+## Owner-authorized shared test-site broadcast E2E — 2026-11-22
+- [x] Published notifications confirmed; baseline 10 accounts/4 enrollments/2 admins/1 existing notice/0 receipts. All are owner-confirmed test accounts.
+- [x] Two disposable confirmed unenrolled students created through Admin Auth without emails; actual browser password login HTTP 200. Existing identities/roles untouched.
+- [x] Real API receipt isolation passes (A insert 201, B read empty/forge 403); student announcement write 403. Retained two QA IDs and one receipt; no deletions.
+- [x] Real populated bell fails at 320/390/768/1280 in published and preview: DB timezone-offset expiry rejected by client datetime schema; login popup absent. 34 isolated/mock tests pass but do not substitute for failed E2E.
+- [ ] Admin compose/publish, realtime, expiry/archive and full read/relogin/tab E2E blocked: need explicit approval for one new disposable QA admin via trusted allowlist/trigger and localized preview timestamp remediation.
+- [x] Report `.lovable/broadcast-real-e2e-2026-11-22.md`; original accounts 10, enrollments 4, admins 2, announcements 1, legacy progress 1, watch stats 0 preserved; total accounts now 12/QA receipts 1. Migration 0018 intact; no publish.
+
 ## In-app announcement center — preview only
 - [x] Inspect auth/provider remounts, role checks and shared schema (no announcement tables; 10 accounts, 4 enrollments, 2 admin roles).
 - [x] Isolated tests pass; managed additive 0018 applied: central announcements/self-only receipts/admin RLS, no broadcasts or receipt writes; 10 accounts/4 enrollments/2 admin roles preserved.
 - [x] Admin compose/preview/publish/archive/history, bell/read states, and session-scoped reauthentication popup with cross-tab deduplication implemented.
 - [x] 409 tests passed / 1 intentional skip; preview build OK; 320/390/768/1280 mocked browser interactions pass with no overflow/page errors. Report: .lovable/announcements-preview-review.md. No frontend publication.
-- [ ] Real populated multi-account/realtime E2E blocked by no authorized isolated broadcast fixture; Web Locks/storage unavailable means bell-only fallback. Production release remains separately approval-dependent.
+- [ ] Real populated multi-account/realtime E2E: owner now authorizes existing shared test backend; access to a genuine administrator login remains to be established. Web Locks/storage unavailable means bell-only fallback.
 
 ## Owner-authorized logo email test — 2026-11-21, preview only
 - [x] Verify active sender; scaffold official app-email registry/helper/authorized preview and faithfully rasterize the approved public SVG logo to PNG.
