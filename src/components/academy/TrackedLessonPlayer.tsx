@@ -5,7 +5,8 @@ import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { connectBunnyPlayer } from '@/lib/bunny-player-bridge';
 import { WatchPositionQueue, type WatchSaveState } from '@/lib/watch-position-queue';
-import { saveWatchPosition } from '@/lib/watch-position.functions';
+import { saveWatchPosition, recordWatchSegment } from '@/lib/watch-position.functions';
+import { SegmentTracker } from '@/lib/watch-segments';
 import { studentQuery } from '@/lib/lms-query';
 
 type Props = { url: string; lessonId: string; userId: string; duration: number; initialPosition: number };
@@ -16,6 +17,8 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
   const initial = useRef(initialPosition);
   const cache = useQueryClient();
   const save = useServerFn(saveWatchPosition);
+  const report = useServerFn(recordWatchSegment);
+  const reportRef = useRef(report); reportRef.current = report;
   const [state, setState] = useState<WatchSaveState>('idle');
   const [notice, setNotice] = useState('');
   const mutation = useMutation({
@@ -43,6 +46,22 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
     let resumeTimer: ReturnType<typeof setTimeout> | undefined;
     const readyTimer = setTimeout(() => { if (alive) setNotice('Position tracking is unavailable.'); }, 15000);
     let bridge: ReturnType<typeof connectBunnyPlayer> | undefined;
+    // Segments are sent in order; failures are dropped (fail closed, never inflate coverage).
+    let chain = Promise.resolve();
+    const tracker = new SegmentTracker(segment => {
+      chain = chain.then(async () => {
+        if (!alive || !owned()) return;
+        try {
+          const r = await reportRef.current({ data: { lessonId, from: segment.from, to: Math.min(segment.to, duration + 1), ended: segment.ended } });
+          cache.setQueryData(studentQuery.queryKey, previous => {
+            if (!previous || previous.profile?.id !== userId) return previous;
+            const old = previous.watchStats.find(w => w.lesson_id === lessonId);
+            const completed_at = old?.completed_at ?? (r.completed ? new Date().toISOString() : null);
+            return { ...previous, watchStats: [...previous.watchStats.filter(w => w.lesson_id !== lessonId), { lesson_id: lessonId, watched_seconds: r.watchedSeconds, completed_at, updated_at: new Date().toISOString() }] };
+          });
+        } catch { /* not counted */ }
+      });
+    });
     try {
       bridge = connectBunnyPlayer(element, url, {
         ready: (canSeek, canTrack) => {
@@ -62,7 +81,11 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
             if (resumeTarget !== null) { if (Math.abs(seconds - resumeTarget) > 3) return; resumeTarget = null; if (resumeTimer) clearTimeout(resumeTimer); }
             pending.observe(Math.min(seconds, duration));
           }
-          // Use the last actual observed cursor. ended is NOT a completion signal.
+          if (name === 'play') tracker.play(seconds);
+          else if (name === 'timeupdate' && seconds !== undefined) tracker.time(seconds);
+          else if (name === 'pause') tracker.pause();
+          else if (name === 'ended') tracker.ended(seconds);
+          // Position cursor only; completion is decided server-side from verified segments.
           if (name === 'pause' || name === 'ended') void pending.flush();
         },
       });
@@ -72,7 +95,7 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
     const online = () => { if (owned()) pending.retry(); };
     document.addEventListener('visibilitychange', visibility); window.addEventListener('pagehide', pagehide); window.addEventListener('online', online);
     return () => {
-      alive = false; clearTimeout(readyTimer); if (resumeTimer) clearTimeout(resumeTimer);
+      tracker.pause(); alive = false; clearTimeout(readyTimer); if (resumeTimer) clearTimeout(resumeTimer);
       bridge?.destroy(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', pagehide); window.removeEventListener('online', online);
       pending.close(owned()); queue.current = null;
     };

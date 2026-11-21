@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PlayerCallbacks } from '@/lib/bunny-player-bridge';
-const mocks = vi.hoisted(() => ({ save: vi.fn(), connect: vi.fn(), seek: vi.fn(), destroy: vi.fn() }));
-vi.mock('@/lib/watch-position.functions', () => ({ saveWatchPosition: mocks.save }));
+const mocks = vi.hoisted(() => ({ save: vi.fn(), report: vi.fn(), connect: vi.fn(), seek: vi.fn(), destroy: vi.fn() }));
+vi.mock('@/lib/watch-position.functions', () => ({ saveWatchPosition: mocks.save, recordWatchSegment: mocks.report }));
 vi.mock('@/lib/bunny-player-bridge', () => ({ connectBunnyPlayer: mocks.connect }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock('@/lib/lms-query', () => ({ studentQuery: { queryKey: ['student'] } }));
@@ -14,9 +14,10 @@ const row = (position: number) => ({ user_id: 'test', lesson_id: 'lesson1', posi
 beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks();
   mocks.connect.mockImplementation((_frame: unknown, _url: string, cb: PlayerCallbacks) => { callbacks = cb; return { seek: mocks.seek, destroy: mocks.destroy }; });
+  mocks.report.mockResolvedValue({ lessonId: 'lesson1', watchedSeconds: 0, completed: false });
   mocks.save.mockImplementation(async ({ data }: { data: { position: number } }) => row(data.position));
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  client.setQueryData(['student'], { profile: { id: 'test' }, progress: [row(20)] });
+  client.setQueryData(['student'], { profile: { id: 'test' }, progress: [row(20)], watchStats: [] });
 });
 afterEach(() => { cleanup(); client.clear(); vi.useRealTimers(); });
 function show(values = props) { return render(<QueryClientProvider client={client}><TrackedLessonPlayer {...values}/></QueryClientProvider>); }
@@ -63,4 +64,23 @@ it('unsubscribes on lesson departure and ignores old player events', async () =>
 it('does not seek into a finished video and honestly reports missing tracking support', () => {
   show({ ...props, initialPosition:100 }); act(() => callbacks.ready(false,false));
   expect(mocks.seek).not.toHaveBeenCalled(); expect(screen.getByText('Position tracking is unavailable.')).toBeInTheDocument();
+});
+const sent = () => mocks.report.mock.calls.map(c => c[0].data);
+it('reports forward watched segments and a seek to the end never forms one segment', async () => {
+  show({ ...props, initialPosition: 0 }); act(() => callbacks.ready(true, true));
+  await event('play', 0); await event('timeupdate', 1); await event('timeupdate', 2); await event('timeupdate', 95); await event('timeupdate', 96); await event('ended');
+  const segs = sent().filter(d => d.to > d.from || d.ended);
+  expect(segs).toEqual([{ lessonId: 'lesson1', from: 0, to: 2, ended: false }, { lessonId: 'lesson1', from: 95, to: 96, ended: true }]);
+});
+it('marks the lesson completed only when the server says so', async () => {
+  mocks.report.mockResolvedValue({ lessonId: 'lesson1', watchedSeconds: 92, completed: true });
+  show({ ...props, initialPosition: 0 }); act(() => callbacks.ready(true, true));
+  await event('play', 98); await event('timeupdate', 99); await event('ended');
+  expect(client.getQueryData<{ watchStats: { completed_at: string | null }[] }>(['student'])?.watchStats[0]?.completed_at).toBeTruthy();
+});
+it('ignores time updates while paused and stops reporting after lesson switch', async () => {
+  const view = show({ ...props, initialPosition: 0 }); act(() => callbacks.ready(true, true));
+  await event('play', 0); await event('timeupdate', 2); await event('pause'); const n = mocks.report.mock.calls.length;
+  await event('timeupdate', 3); await event('timeupdate', 50); expect(mocks.report.mock.calls.length).toBe(n);
+  view.unmount(); await event('play', 0); expect(mocks.report.mock.calls.length).toBe(n);
 });

@@ -357,6 +357,51 @@ export type Database = {
           },
         ]
       }
+      lesson_watch_stats: {
+        Row: {
+          completed_at: string | null
+          last_report_at: string | null
+          lesson_id: string
+          updated_at: string
+          user_id: string
+          watched: unknown
+          watched_seconds: number
+        }
+        Insert: {
+          completed_at?: string | null
+          last_report_at?: string | null
+          lesson_id: string
+          updated_at?: string
+          user_id: string
+          watched?: unknown
+          watched_seconds?: number
+        }
+        Update: {
+          completed_at?: string | null
+          last_report_at?: string | null
+          lesson_id?: string
+          updated_at?: string
+          user_id?: string
+          watched?: unknown
+          watched_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_watch_stats_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_watch_stats_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           auto_publish: boolean
@@ -686,6 +731,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      lms_admin_course_progress: {
+        Args: {
+          p_course: string
+          p_limit: number
+          p_offset: number
+          p_search: string
+        }
+        Returns: {
+          completed: number
+          display_name: string
+          email: string
+          last_activity: string
+          student_id: string
+          total: number
+          total_count: number
+        }[]
+      }
       lms_admin_create_upload_lesson: {
         Args: {
           p_auto_publish: boolean
@@ -726,6 +788,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      lms_admin_student_lesson_progress: {
+        Args: { p_course: string; p_student: string }
+        Returns: {
+          completed_at: string
+          duration_seconds: number
+          last_activity: string
+          lesson_id: string
+          lesson_position: number
+          module_position: number
+          position_seconds: number
+          title: string
+          watched_seconds: number
+        }[]
+      }
       lms_bunny_playback_mapping: {
         Args: { p_hash: string; p_lesson: string }
         Returns: {
@@ -753,6 +829,20 @@ export type Database = {
       lms_manage_access: {
         Args: { p_expires: string; p_id: string; p_revoke: boolean }
         Returns: undefined
+      }
+      lms_record_watch_segment: {
+        Args: {
+          p_ended: boolean
+          p_from: number
+          p_lesson: string
+          p_to: number
+        }
+        Returns: {
+          accepted: boolean
+          completed: boolean
+          duration_seconds: number
+          watched_seconds: number
+        }[]
       }
       lms_redeem: { Args: { p_hash: string }; Returns: string }
       lms_register_device: {

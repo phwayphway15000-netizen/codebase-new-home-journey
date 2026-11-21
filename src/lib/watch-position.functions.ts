@@ -26,3 +26,14 @@ export const saveWatchPosition = createServerFn({ method: 'POST' })
     if (row.error || !row.data) throw new Error('Your saved position could not be confirmed. Please try again.');
     return row.data;
   });
+// Phase 3: forward watched segment; the database re-validates timing, access and coverage.
+export const recordWatchSegment = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ lessonId: z.string().uuid(), from: z.number().min(0).max(86400), to: z.number().min(0).max(86400), ended: z.boolean() }).strict())
+  .handler(async ({ data, context }) => {
+    setResponseHeader('Cache-Control', 'private, no-store');
+    const r = await context.supabase.rpc('lms_record_watch_segment', { p_lesson: data.lessonId, p_from: data.from, p_to: data.to, p_ended: data.ended });
+    if (r.error || !r.data?.[0]) throw new Error('Watch progress could not be saved.');
+    const row = r.data[0];
+    return { lessonId: data.lessonId, watchedSeconds: row.watched_seconds, completed: row.completed };
+  });

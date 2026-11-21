@@ -284,5 +284,7 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - Blocked on: owner policy decisions (threshold, max speed, legacy manual completions, sticky completion, admin page size) and separate approval for the additive shared-backend migration; real E2E needs an approved test account.
 - [x] Policy approved: 90% unique forward watch + ended; legacy manual not counted.
 - [x] Staged additive database design + 14 isolated tests; segment tracker + status/percent helpers + 7 tests.
-- [ ] BLOCKED on approval to apply the additive database change to the shared backend; then wire player segment reporting, student Not Started/In Progress/Completed + course %, admin Progress tab (paginated, drilldown), responsive QA.
+- [x] Owner approved; additive migration 0017 applied to shared backend (0 watch rows; legacy progress row untouched).
+- [x] Player segment reporting, student Not Started/In Progress/Completed + course %, admin Student progress (25/page, search, drilldown). 356 tests pass.
+- [ ] Not done: browser responsive QA at 320/390/768/1280 for the new screens.
 - [ ] BLOCKED: real E2E needs an approved dedicated test student/course.

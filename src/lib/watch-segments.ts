@@ -23,6 +23,7 @@ export class SegmentTracker {
   }
 }
 
+export type WatchStat = { lesson_id: string; watched_seconds: number; completed_at: string | null; updated_at?: string };
 export type LessonStatus = 'not_started' | 'in_progress' | 'completed';
 export function lessonStatus(stats?: { completed_at: string | null; watched_seconds: number } | null, position = 0): LessonStatus {
   if (stats?.completed_at) return 'completed';
