@@ -127,6 +127,13 @@
       "when": 1795236648383,
       "tag": "0017_phase3_auto_lesson_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795256522320,
+      "tag": "0018_in_app_announcements",
+      "breakpoints": true
     }
   ]
 }

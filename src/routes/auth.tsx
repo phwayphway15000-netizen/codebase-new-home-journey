@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { pageHead } from '@/lib/metadata';
 import { oauthReturnPath } from '@/lib/oauth-return-path';
+import { beginAnnouncementLogin, cancelAnnouncementLogin } from '@/lib/announcement-login';
 import { confirmError, emailError, friendlyAuthError, normalizeEmail, otpError, passwordError, PASSWORD_MIN, RESEND_COOLDOWN_SECONDS } from '@/lib/email-auth';
 
 type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'forgot-sent';
@@ -60,11 +61,12 @@ export function AuthPage() {
   const cErr = touched && mode === 'signup' ? confirmError(password, confirm) : null;
   const oErr = touched && mode === 'verify' ? otpError(code) : null;
 
-  async function run(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(''); setNotice(''); try { await fn(); } catch { setError('Network problem. Check your connection and try again.'); } finally { setBusy(false); } }
+  async function run(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(''); setNotice(''); try { await fn(); } catch { cancelAnnouncementLogin(); setError('Network problem. Check your connection and try again.'); } finally { setBusy(false); } }
 
   function onSignIn(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email) || !password) return; void run(async () => {
+    beginAnnouncementLogin();
     const { error: err } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
-    if (err) { setError(friendlyAuthError(err, 'signin')); if (err.code === 'email_not_confirmed') setNotice('verify-offer'); }
+    if (err) { cancelAnnouncementLogin(); setError(friendlyAuthError(err, 'signin')); if (err.code === 'email_not_confirmed') setNotice('verify-offer'); }
   }); }
 
   function onSignUp(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email) || passwordError(password) || confirmError(password, confirm)) return; void run(async () => {
@@ -75,8 +77,9 @@ export function AuthPage() {
   }); }
 
   function onVerify(e: FormEvent) { e.preventDefault(); setTouched(true); if (otpError(code)) return; void run(async () => {
+    beginAnnouncementLogin();
     const { error: err } = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'signup' });
-    if (err) setError(friendlyAuthError(err, 'verify'));
+    if (err) { cancelAnnouncementLogin(); setError(friendlyAuthError(err, 'verify')); }
   }); }
 
   function resend() { if (cooldown > 0 || emailError(email)) return; void run(async () => {

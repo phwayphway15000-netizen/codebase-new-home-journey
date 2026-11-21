@@ -18,6 +18,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { prepareIdentityCache } from "@/lib/auth-cache";
 import interFont from "@/assets/inter-latin.woff2.asset.json";
+import { NotificationProvider } from '@/components/academy/NotificationCenter';
 
 function NotFoundComponent() {
   return (
@@ -141,7 +142,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider key={childRouteId}><Outlet /></AuthProvider>
+      <AuthProvider key={childRouteId}><NotificationProvider><Outlet /></NotificationProvider></AuthProvider>
       <Toaster />
     </QueryClientProvider>
   );

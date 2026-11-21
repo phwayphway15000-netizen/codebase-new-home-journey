@@ -1,3 +1,10 @@
+## In-app announcement center — preview only
+- [x] Inspect auth/provider remounts, role checks and shared schema (no announcement tables; 10 accounts, 4 enrollments, 2 admin roles).
+- [x] Isolated tests pass; managed additive 0018 applied: central announcements/self-only receipts/admin RLS, no broadcasts or receipt writes; 10 accounts/4 enrollments/2 admin roles preserved.
+- [x] Admin compose/preview/publish/archive/history, bell/read states, and session-scoped reauthentication popup with cross-tab deduplication implemented.
+- [x] 409 tests passed / 1 intentional skip; preview build OK; 320/390/768/1280 mocked browser interactions pass with no overflow/page errors. Report: .lovable/announcements-preview-review.md. No frontend publication.
+- [ ] Real populated multi-account/realtime E2E blocked by no authorized isolated broadcast fixture; Web Locks/storage unavailable means bell-only fallback. Production release remains separately approval-dependent.
+
 ## Owner-authorized logo email test — 2026-11-21, preview only
 - [x] Verify active sender; scaffold official app-email registry/helper/authorized preview and faithfully rasterize the approved public SVG logo to PNG.
 - [x] Prepare fixed-recipient delivery-test template with requested subject/message and managed plain-text rendering; no auth-template behavior changes or app send endpoint.

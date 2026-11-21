@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { AccountButton } from "./AccountButton";
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/academy-logo.svg.asset.json";
+import { NotificationBell } from '@/components/academy/NotificationCenter';
 
 const items = [["Home", "/"], ["All courses", "/courses"], ["How it works", "/how-it-works"], ["About", "/about"]] as const;
 
@@ -24,6 +25,7 @@ export function NavigationSection() {
           </Button>
         ))}
       </div>
+      <NotificationBell />
       <AccountButton />
     </nav>
   );

@@ -30,6 +30,7 @@ import { Route as AuthenticatedRedeemRouteImport } from './routes/_authenticated
 import { Route as CoursesSlugRouteImport } from './routes/courses_.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin.announcements'
 import { Route as AuthenticatedAdminCmsRouteImport } from './routes/_authenticated/admin.cms'
 import { Route as AuthenticatedAdminCodesRouteImport } from './routes/_authenticated/admin.codes'
 import { Route as AuthenticatedAdminCoursesRouteImport } from './routes/_authenticated/admin.courses'
@@ -147,6 +148,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAnnouncementsRoute =
+  AuthenticatedAdminAnnouncementsRouteImport.update({
+    id: '/announcements',
+    path: '/announcements',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminCmsRoute = AuthenticatedAdminCmsRouteImport.update({
   id: '/cms',
   path: '/cms',
@@ -228,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/redeem': typeof AuthenticatedRedeemRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/cms': typeof AuthenticatedAdminCmsRoute
   '/admin/codes': typeof AuthenticatedAdminCodesRoute
   '/admin/courses': typeof AuthenticatedAdminCoursesRoute
@@ -260,6 +268,7 @@ export interface FileRoutesByTo {
   '/redeem': typeof AuthenticatedRedeemRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/cms': typeof AuthenticatedAdminCmsRoute
   '/admin/codes': typeof AuthenticatedAdminCodesRoute
   '/admin/courses': typeof AuthenticatedAdminCoursesRoute
@@ -295,6 +304,7 @@ export interface FileRoutesById {
   '/_authenticated/redeem': typeof AuthenticatedRedeemRoute
   '/courses_/$slug': typeof CoursesSlugRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/_authenticated/admin/cms': typeof AuthenticatedAdminCmsRoute
   '/_authenticated/admin/codes': typeof AuthenticatedAdminCodesRoute
   '/_authenticated/admin/courses': typeof AuthenticatedAdminCoursesRoute
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/redeem'
     | '/courses/$slug'
     | '/.lovable/oauth/consent'
+    | '/admin/announcements'
     | '/admin/cms'
     | '/admin/codes'
     | '/admin/courses'
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/redeem'
     | '/courses/$slug'
     | '/.lovable/oauth/consent'
+    | '/admin/announcements'
     | '/admin/cms'
     | '/admin/codes'
     | '/admin/courses'
@@ -396,6 +408,7 @@ export interface FileRouteTypes {
     | '/_authenticated/redeem'
     | '/courses_/$slug'
     | '/.lovable/oauth/consent'
+    | '/_authenticated/admin/announcements'
     | '/_authenticated/admin/cms'
     | '/_authenticated/admin/codes'
     | '/_authenticated/admin/courses'
@@ -580,6 +593,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/announcements': {
+      id: '/_authenticated/admin/announcements'
+      path: '/announcements'
+      fullPath: '/admin/announcements'
+      preLoaderRoute: typeof AuthenticatedAdminAnnouncementsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/cms': {
       id: '/_authenticated/admin/cms'
       path: '/cms'
@@ -661,6 +681,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAnnouncementsRoute: typeof AuthenticatedAdminAnnouncementsRoute
   AuthenticatedAdminCmsRoute: typeof AuthenticatedAdminCmsRoute
   AuthenticatedAdminCodesRoute: typeof AuthenticatedAdminCodesRoute
   AuthenticatedAdminCoursesRoute: typeof AuthenticatedAdminCoursesRoute
@@ -671,6 +692,7 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAnnouncementsRoute: AuthenticatedAdminAnnouncementsRoute,
   AuthenticatedAdminCmsRoute: AuthenticatedAdminCmsRoute,
   AuthenticatedAdminCodesRoute: AuthenticatedAdminCodesRoute,
   AuthenticatedAdminCoursesRoute: AuthenticatedAdminCoursesRoute,

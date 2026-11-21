@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { prepareIdentityCache } from '@/lib/auth-cache';
+import { observeAnnouncementAuth } from '@/lib/announcement-login';
 
 const AuthContext = createContext<{ user: User | null; loading: boolean }>({ user: null, loading: true });
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     }
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      observeAnnouncementAuth(event, session);
       authEventSeen = true;
       // Leave the auth callback before doing asynchronous query/router work.
       queueMicrotask(() => applySession(session?.user ?? null, event));
