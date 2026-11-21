@@ -2,6 +2,9 @@
 
 Audited 2026-11-21. Main preview and published app share the hosted backend. This is a proposal directory, not a managed migration directory. No SQL was executed, bucket created, policy changed, or real file uploaded during this audit. Upload remains disabled.
 
+### Approved activation attempt — 2026-11-21 01:18 UTC
+Explicit owner approval for the shared-backend additive schema and private bucket has now been received. Read-only reinspection confirms all proposed mapping/RPCs and the bucket are still absent; existing policies remain bucket-scoped. SQL parsing again passes 19 statements and four function definitions without execution. Activation **stopped before any backend write** because the exposed Storage create/update/global-limit tools cannot set `allowedMimeTypes`, and no supported local Lovable CLI was available. Do not weaken the exact readiness check or use bucket SQL/privileged browser code. No migration, bucket or policies were applied; no types regenerated or Upload/Replace enabled. A supported trusted MIME configuration capability is required to resume; shared-backend approval itself is no longer outstanding. Real upload/save QA and publication remain separately unauthorized. Previous 271-pass/one-skip test and responsive results remain prior-run evidence, not newly rerun activation proof.
+
 ## Design and dependencies
 - `public.lesson_cover_paths(lesson_id, cover_path)` is the private equivalent of a lesson cover field; public `lessons SELECT *` remains unchanged. Only admins can read references; students and anonymous callers cannot read paths/uploader identities.
 - Existing dependencies: `public.lessons(id uuid)` and its admin policy, `public.has_role(uuid, app_role)` with authenticated EXECUTE, the existing `admin` enum, `auth.uid()`, Storage tables and `storage.foldername`. Read-only inspection confirmed them. No profile, auth, payment, video mapping or enrollment schema changes are needed.
