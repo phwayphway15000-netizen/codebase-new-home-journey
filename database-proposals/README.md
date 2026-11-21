@@ -45,3 +45,7 @@ Suggested owner wording:
 
 ## QA readiness boundary
 Unit/component mocks and static SQL parsing can validate contracts and guard structure; they cannot prove SQL role execution, Storage version behavior, real signed-image delivery, deployment-only behavior or transactional races. Those remain blocked until isolated activation or explicitly approved shared activation and controlled write QA.
+# Phase 3 automatic completion + admin progress — STAGED, NOT APPLIED (2026-11-21)
+File: `phase3-auto-completion.sql`. Additive only: new `lesson_watch_stats` table (owner/admin read, no direct writes) and three functions: `lms_record_watch_segment` (caller-owned, active enrollment + published ready lesson, forward segments <= 20s backed by real elapsed server time, unique-second merge, sticky completion at >= 90% coverage AND ended near the end) and admin-only paginated `lms_admin_course_progress` / `lms_admin_student_lesson_progress`. Nothing existing is altered: `lesson_progress`, `manual_completed`, the Phase 1 trigger, `lms_save_progress_v2`, playback RPCs. Legacy manual completions are kept but not counted.
+Verified in isolated PostgreSQL only (`src/lib/phase3-auto-completion.sql.test.ts`, 14 tests). Production compatibility: the live app never calls these objects, so applying them has no effect on it.
+Activation needs explicit approval to apply to the shared backend. Rollback: revoke EXECUTE on the three functions and stop calling them; retain the table (no drops).

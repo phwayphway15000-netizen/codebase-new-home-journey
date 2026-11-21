@@ -279,6 +279,10 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [ ] Signed-in admin browser upload test (needs admin preview session).
 - [ ] Next small user-facing slice (not started).
 
-## Phase 3 (designed, NOT started): automatic completion + admin progress
+## Phase 3: automatic completion + admin progress
 - Design: .lovable/plan/phase-3-plan-automatic-lesson-completion-admin-learning-prog-2026-11-21.md
 - Blocked on: owner policy decisions (threshold, max speed, legacy manual completions, sticky completion, admin page size) and separate approval for the additive shared-backend migration; real E2E needs an approved test account.
+- [x] Policy approved: 90% unique forward watch + ended; legacy manual not counted.
+- [x] Staged additive database design + 14 isolated tests; segment tracker + status/percent helpers + 7 tests.
+- [ ] BLOCKED on approval to apply the additive database change to the shared backend; then wire player segment reporting, student Not Started/In Progress/Completed + course %, admin Progress tab (paginated, drilldown), responsive QA.
+- [ ] BLOCKED: real E2E needs an approved dedicated test student/course.
