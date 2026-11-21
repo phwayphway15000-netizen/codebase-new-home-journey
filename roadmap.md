@@ -1,3 +1,9 @@
+## Owner-authorized logo email test — 2026-11-21, preview only
+- [x] Verify active sender; scaffold official app-email registry/helper/authorized preview and faithfully rasterize the approved public SVG logo to PNG.
+- [x] Prepare fixed-recipient delivery-test template with requested subject/message and managed plain-text rendering; no auth-template behavior changes or app send endpoint.
+- [x] Managed preview POST returns ready/200; unauthenticated preview returns 401. Public PNG HTTPS returns 200/image/png; logo loads at 320/390/768/1280 with no overflow/page errors. 375 tests passed / 1 skipped; preview build OK.
+- [ ] Actual send requires More → Emails → App emails → Send test; no supported agent send tool is available. No publication authorized.
+
 ## Handover hydration remediation — 2026-11-21, preview only
 - [x] Reproduce live auth/reset mismatch at 320/390/768/1280: server copyright 1970 versus browser 2026; replace module-time clock with explicit editorial content.
 - [x] Two clock-independent regressions pass; full suite 373 passed / 1 skipped on rerun (initial unrelated cover-upload test failed under load); preview build OK. Auth/reset at 320/390/768/1280 have no console/page errors. Public release still reproduces mismatch; no publication or account writes.
