@@ -278,3 +278,7 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [x] Public course-covers storage (5 MB), admin-only writes in courses/, JPG/PNG/WebP; upload with preview/progress/cancel/replace; unsaved uploads removed.
 - [ ] Signed-in admin browser upload test (needs admin preview session).
 - [ ] Next small user-facing slice (not started).
+
+## Phase 3 (designed, NOT started): automatic completion + admin progress
+- Design: .lovable/plan/phase-3-plan-automatic-lesson-completion-admin-learning-prog-2026-11-21.md
+- Blocked on: owner policy decisions (threshold, max speed, legacy manual completions, sticky completion, admin page size) and separate approval for the additive shared-backend migration; real E2E needs an approved test account.
