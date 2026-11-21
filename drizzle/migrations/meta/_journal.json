@@ -106,6 +106,13 @@
       "when": 1795228260794,
       "tag": "0014_private_lesson_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795228963019,
+      "tag": "0015_student_lesson_cover_entitlement",
+      "breakpoints": true
     }
   ]
 }

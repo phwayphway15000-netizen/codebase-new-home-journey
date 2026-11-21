@@ -786,6 +786,10 @@ export type Database = {
         Args: { p_completed: boolean; p_lesson: string; p_position: number }
         Returns: undefined
       }
+      lms_student_cover_lessons: {
+        Args: { p_course: string }
+        Returns: string[]
+      }
       lms_submit_order: {
         Args: { p_course: string; p_receipt: string; p_reference: string }
         Returns: string

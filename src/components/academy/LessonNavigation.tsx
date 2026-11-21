@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { StudentLessonCover } from './StudentLessonCover';
 
 type Lesson = { id: string; module_id: string; title: string };
 type Module = { id: string; title: string; position: number };
@@ -20,7 +21,7 @@ export function LessonNavigation({ lessons, selected, onSelect }: Props) {
   </nav>;
 }
 
-export function LearningOutline({ lessons, selected, onSelect, modules, progress }: Props & { modules: Module[]; progress: Progress[] }) {
+export function LearningOutline({ lessons, selected, onSelect, modules, progress, covers }: Props & { modules: Module[]; progress: Progress[]; covers?: Map<string, string> }) {
   const completed = new Set(progress.filter(p => p.completed).map(p => p.lesson_id));
   const count = lessons.filter(l => completed.has(l.id)).length;
   return <aside aria-label="Course lessons">
@@ -35,7 +36,7 @@ export function LearningOutline({ lessons, selected, onSelect, modules, progress
         <h3 className="mb-3 break-words text-xs uppercase text-muted-foreground">{m.title}</h3>
         <ol className="space-y-1">{rows.map(l => <li key={l.id}>
           <Button aria-current={selected === l.id ? 'true' : undefined} variant={selected === l.id ? 'secondary' : 'ghost'} className="h-auto min-h-11 w-full justify-start whitespace-normal py-3 text-left" onClick={() => onSelect(l.id)}>
-            {completed.has(l.id) ? <CheckCircle2 aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
+            {covers?.has(l.id) ? <StudentLessonCover url={covers.get(l.id)} className="aspect-video w-14 shrink-0 rounded-sm" /> : completed.has(l.id) ? <CheckCircle2 aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
             <span className="min-w-0 break-words">{l.title}{completed.has(l.id) && <span className="mt-1 block text-xs font-normal text-muted-foreground">Completed</span>}</span>
           </Button>
         </li>)}</ol>
