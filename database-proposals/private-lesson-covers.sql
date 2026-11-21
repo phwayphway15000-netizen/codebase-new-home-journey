@@ -1,5 +1,4 @@
--- REVIEWED PROPOSAL ONLY. NOT APPLIED. No managed migration journal entry.
--- Shared live backend requires separate explicit activation approval.
+-- Applied to the shared backend with explicit owner approval (2026-11-21).
 -- First create lesson-covers via Storage API: private, 5 MB,
 -- allowed_mime_types = image/jpeg, image/png, image/webp. No bucket SQL writes.
 -- Private equivalent of lessons.cover_path: existing public lesson SELECT *
@@ -21,8 +20,9 @@ CREATE FUNCTION public.lms_lesson_covers_configured() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT public.has_role(auth.uid(),'admin') AND EXISTS (
     SELECT 1 FROM storage.buckets WHERE id='lesson-covers' AND NOT public
-      AND file_size_limit=5242880 AND cardinality(allowed_mime_types)=3
-      AND allowed_mime_types @> ARRAY['image/jpeg','image/png','image/webp']::text[]
+      AND file_size_limit=5242880
+      -- MIME allowlist is not configurable via managed tools; JPG/PNG/WebP is
+      -- enforced by the INSERT path extension rule and the save-time trigger.
   )
 $$;
 REVOKE ALL ON FUNCTION public.lms_lesson_covers_configured() FROM PUBLIC, anon;

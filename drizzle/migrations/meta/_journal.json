@@ -99,6 +99,13 @@
       "when": 1795138475765,
       "tag": "0013_course_covers_admin_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795228260794,
+      "tag": "0014_private_lesson_covers",
+      "breakpoints": true
     }
   ]
 }

@@ -292,6 +292,29 @@ export type Database = {
           },
         ]
       }
+      lesson_cover_paths: {
+        Row: {
+          cover_path: string | null
+          lesson_id: string
+        }
+        Insert: {
+          cover_path?: string | null
+          lesson_id: string
+        }
+        Update: {
+          cover_path?: string | null
+          lesson_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_cover_paths_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: true
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_progress: {
         Row: {
           completed: boolean
@@ -678,6 +701,7 @@ export type Database = {
         Args: { p_lesson: string }
         Returns: undefined
       }
+      lms_admin_lesson_cover_info: { Args: { p_lesson: string }; Returns: Json }
       lms_admin_map_draft_video: {
         Args: {
           p_duration: number
@@ -687,6 +711,17 @@ export type Database = {
           p_library: string
         }
         Returns: string
+      }
+      lms_admin_save_lesson_cover: {
+        Args: {
+          p_auto_publish: boolean
+          p_cover: string
+          p_description: string
+          p_expected: string
+          p_lesson: string
+          p_title: string
+        }
+        Returns: undefined
       }
       lms_bunny_playback_mapping: {
         Args: { p_hash: string; p_lesson: string }
@@ -704,6 +739,7 @@ export type Database = {
         }
         Returns: string
       }
+      lms_lesson_covers_configured: { Args: never; Returns: boolean }
       lms_lesson_playback_mapping_v2: {
         Args: { p_lesson: string }
         Returns: {
