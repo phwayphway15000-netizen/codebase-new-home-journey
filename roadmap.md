@@ -1,3 +1,7 @@
+## Authentication email templates — 2026-11-21, preview only
+- [x] Scaffold all six managed templates; apply Academy branding, signup code and secure recovery link. No publication, email sends or auth-provider changes.
+- [ ] Activation/delivery verification waits on sender DNS verification and separately authorized publication/email sign-in activation.
+
 ## Email-only sign-in — 2026-11-21, preview only
 - [x] Read-only audit: 8 Google-only accounts, 0 passwords; provider settings unchanged.
 - [x] Email+password sign-up with emailed code, password sign-in, forgot/reset password; Google UI removed. 368 tests pass / 1 skip; mocked browser 320/390/768/1280.

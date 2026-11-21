@@ -58,3 +58,4 @@ use the editor.
 - Server-side fetch calls use redirect: 'manual' (never 'error'). Why: Cloudflare Workers reject 'error', which made every live Bunny call fail while the dev server worked.
 
 - Student/admin sign-in UI is email+password with signup code verification (verifyOtp type signup) and /reset-password recovery; never use passwordless signInWithOtp, and keep the Google provider enabled until existing Google-only users have set passwords. Why: existing accounts must keep the same user ID, roles and enrollments.
+- Auth emails use the managed scaffold handler with all six action types; signup renders the provider token, recovery preserves its secure URL, and shared email-safe brand tokens mirror the app. Why: code verification must match the signup UI without hand-rolling delivery or verification.

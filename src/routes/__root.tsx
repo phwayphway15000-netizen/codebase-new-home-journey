@@ -80,7 +80,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
+    if (location.pathname.startsWith('/lovable/')) return;
     // Browser-only: establish ownership before any child loader starts fetching.
     // SSR keeps its request-local client and never reads a browser session.
     if (typeof window === "undefined") return;
