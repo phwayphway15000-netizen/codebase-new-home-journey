@@ -5,17 +5,27 @@ const MAX_STEP = 3; // seconds between consecutive timeupdates during normal pla
 const MAX_SEGMENT = 15;
 
 export class SegmentTracker {
-  private start: number | null = null; private last: number | null = null; private playing = false;
+  private start: number | null = null; private last: number | null = null; private playing = false; private known: number | null = null; private endSent = false;
   constructor(private emit: (s: Segment) => void) {}
-  play(at?: number) { this.playing = true; if (at !== undefined) { this.close(false); this.start = this.last = at; this.emit({ from: at, to: at, ended: false }); } }
+  play(at?: number) { this.playing = true; this.endSent = false; if (at !== undefined) this.known = at; if (at !== undefined) { this.close(false); this.start = this.last = at; this.emit({ from: at, to: at, ended: false }); } }
   time(at: number) {
     if (!this.playing || !Number.isFinite(at) || at < 0) return;
+    this.known = at;
     if (this.last === null || at < this.last || at - this.last > MAX_STEP) { this.close(false); this.start = this.last = at; this.emit({ from: at, to: at, ended: false }); return; }
-    this.last = at;
+    this.last = at; this.known = at;
     if (this.start !== null && this.last - this.start >= MAX_SEGMENT) this.close(false), this.start = this.last;
   }
   pause() { this.close(false); this.playing = false; this.start = this.last = null; }
-  ended(at?: number) { if (at !== undefined) this.time(at); this.close(true); this.playing = false; this.start = this.last = null; }
+  // Players often fire pause before ended, and the bridge reports ended once without and once with a time.
+  // Always deliver exactly one zero-length ended marker at the real playhead; the server alone decides completion
+  // from already-verified unique coverage, so this never adds watched seconds.
+  ended(at?: number) {
+    if (at !== undefined && this.playing) this.time(at);
+    if (this.endSent) return;
+    if (this.start !== null && this.last !== null) { this.close(true); this.endSent = true; }
+    else { const pos = at ?? this.known; if (pos !== null) { this.emit({ from: pos, to: pos, ended: true }); this.endSent = true; } }
+    if (this.endSent) { this.playing = false; this.start = this.last = null; }
+  }
   private close(ended: boolean) {
     if (this.start === null || this.last === null) return;
     if (this.last > this.start || ended) this.emit({ from: this.start, to: this.last, ended });

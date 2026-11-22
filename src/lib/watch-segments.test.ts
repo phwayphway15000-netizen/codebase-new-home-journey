@@ -30,4 +30,13 @@ describe('status and percent', () => {
   it('percent counts only auto-completed eligible lessons', () => {
     expect(courseCompletion(['a', 'b', 'c'], [{ lesson_id: 'a', completed_at: 'x' }, { lesson_id: 'z', completed_at: 'x' }, { lesson_id: 'b', completed_at: null }])).toEqual({ done: 1, total: 3, percent: 33 });
   });
+  it('pause before ended still delivers one ended marker at the playhead', () => {
+    expect(run(t => { t.play(0); for (let s = 1; s <= 30; s++) t.time(s); t.pause(); t.ended(); t.ended(30); })).toEqual([{ from: 0, to: 15, ended: false }, { from: 15, to: 30, ended: false }, { from: 30, to: 30, ended: true }]);
+  });
+  it('ended without time and no prior position waits for the timed ended', () => {
+    expect(run(t => { t.ended(); t.ended(162); t.ended(162); })).toEqual([{ from: 162, to: 162, ended: true }]);
+  });
+  it('replay after ended can end again', () => {
+    expect(run(t => { t.play(28); t.time(30); t.ended(30); t.play(0); t.time(2); t.ended(2); }).filter(s => s.ended).length).toBe(2);
+  });
 });

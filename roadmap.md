@@ -372,3 +372,6 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [x] Player segment reporting, student Not Started/In Progress/Completed + course %, admin Student progress (25/page, search, drilldown). 356 tests pass.
 - [ ] Not done: browser responsive QA at 320/390/768/1280 for the new screens.
 - [ ] BLOCKED: real E2E needs an approved dedicated test student/course.
+
+- [x] Fix lesson completion ended signal (preview)
+- [ ] Owner: approve 30/30 backfill, publish, QA E2E creds, Bunny allowlist
