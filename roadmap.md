@@ -1,3 +1,9 @@
+## Approved two-identity live lesson-progress E2E — 2026-11-22
+- [x] Verify exact confirmed QA student/admin, roles, two active student enrollments and preservation baselines.
+- [x] Reset only the two approved temporary passwords once (HTTP 200 each); same-session genuine live form sign-ins and 26/26 final browser checks pass: target-only natural 30s EOF, Bunny iframe 200/custom Referer, timed ended report 200, student/admin 1/5=20%, responsive screenshots.
+- [x] Read-only RLS/admin RPC denial and actual admin RPC 1/5; final counts 13/3/4/3/2/1, other-11 Auth/other watch/other legacy/enrollment/role fingerprints unchanged. 470 tests/1 skipped; build succeeded. Report `.lovable/lesson-progress-authenticated-e2e-2026-11-22.md`; no backfill/code/provider/publication changes.
+- [x] Caveat: two Bunny infrastructure DNS console failures, not playback/403 failures; zero-console-errors requirement is FAIL. First incomplete-to-completed live transition and longer videos remain outside authorized target scope.
+
 ## Post-release tracking/backfill verification — 2026-11-22
 - [x] Confirm b1f2efc release on custom domain via public hardened player bundle and current supported publication state; Lovable root redirects to custom domain; hosted preview build succeeded with no diagnostics.
 - [x] Independently read canonical 30/30 completion and SQL-derived admin/student 1/5=20%; owner other-watch and legacy hashes match; counts 13/4/2/1, no writes or re-backfill.
