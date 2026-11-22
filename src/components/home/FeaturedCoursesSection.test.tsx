@@ -1,0 +1,10 @@
+import {render,cleanup} from '@testing-library/react';
+import {afterEach,expect,it,vi} from 'vitest';
+const m=vi.hoisted(()=>({courses:[] as {is_featured:boolean}[]}));
+vi.mock('@/lib/public-academy-query',()=>({academyQuery:{}}));
+vi.mock('@tanstack/react-query',()=>({useSuspenseQuery:()=>({data:{courses:m.courses}})}));
+vi.mock('@tanstack/react-router',()=>({Link:({children}:{children:React.ReactNode})=><a>{children}</a>}));
+vi.mock('./CourseCatalogSection',()=>({CourseCatalogSection:()=>null}));
+import {FeaturedCoursesSection} from './FeaturedCoursesSection';
+afterEach(cleanup);
+it('hides the entire featured section when zero flags are on',()=>{m.courses=[{is_featured:false}];const {container}=render(<FeaturedCoursesSection/>);expect(container.childElementCount).toBe(0);});

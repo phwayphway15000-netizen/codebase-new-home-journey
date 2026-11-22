@@ -1,0 +1,23 @@
+import {render,screen,cleanup} from '@testing-library/react';
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
+import {afterEach,expect,it,vi} from 'vitest';
+const m=vi.hoisted(()=>({courses:[{id:'strategy',title:'AI Marketing Strategy',is_featured:true,price_mmk:75000,access_days:30,status:'published',price_approved:true},{id:'creation',title:'AI Content Creation',is_featured:true,price_mmk:55000,access_days:60,status:'published',price_approved:true},{id:'coding',title:'AI Coding',is_featured:false,price_mmk:50000,access_days:30,status:'published',price_approved:true}]}));
+vi.mock('@tanstack/react-query',async()=>({...await vi.importActual('@tanstack/react-query'),useSuspenseQuery:()=>({data:{courses:m.courses,modules:[],lessons:[]}})}));
+vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn,createServerFn:()=>{const b={middleware:()=>b,inputValidator:()=>b,handler:()=>vi.fn()};return b;}}));
+vi.mock('@/lib/lms-query',()=>({adminQuery:{}}));
+vi.mock('@/lib/lms.functions',()=>({saveCourse:vi.fn(),reviewOrder:vi.fn(),issueCode:vi.fn(),revokeCode:vi.fn(),reissueCode:vi.fn(),getReceipt:vi.fn(),manageAccess:vi.fn(),saveCms:vi.fn(),saveSetting:vi.fn()}));
+vi.mock('@/lib/course-featured.functions',()=>({setCourseFeatured:vi.fn()}));
+vi.mock('@/lib/bunny.functions',()=>({getStreamingReadiness:vi.fn()}));
+vi.mock('./Workspace',()=>({Workspace:({children}:{children:React.ReactNode})=><main>{children}</main>,Stat:()=>null,EmptyState:()=>null}));
+vi.mock('./CourseLessons',()=>({CourseLessons:()=>null}));
+vi.mock('./AdminCourseProgress',()=>({AdminCourseProgress:()=>null}));
+vi.mock('./BunnyConnection',()=>({BunnyConnection:()=>null}));
+vi.mock('./BunnySecurity',()=>({BunnySecurity:()=>null}));
+vi.mock('./CourseEditor',()=>({CourseEditor:()=>null}));
+import {AdminCourses} from './AdminPages';
+afterEach(cleanup);
+it('admin course management exposes one control per course with the approved initial state',()=>{
+ render(<QueryClientProvider client={new QueryClient()}><AdminCourses/></QueryClientProvider>);
+ expect(screen.getAllByRole('switch')).toHaveLength(3);
+ for(const course of m.courses)expect(screen.getByRole('switch',{name:`Featured on homepage: ${course.title}`})).toHaveAttribute('aria-checked',String(course.is_featured));
+});

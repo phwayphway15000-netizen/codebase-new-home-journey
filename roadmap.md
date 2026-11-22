@@ -1,3 +1,9 @@
+## Admin-controlled homepage featured courses — 2026-11-22
+- [x] Added default-off featured flag with initial Strategy/Creation on and Coding off; existing public/admin RLS retained unchanged.
+- [x] Admin-only immediate-save switches, role-checked single-field mutation and admin/academy cache invalidation; homepage flag-only unlimited selection, whole-section empty hiding; progressive loading retained.
+- [x] 442 tests pass/1 skipped, build OK; real public preview at four widths confirms exact approved set, admin screen initial state and toggle/errors covered by component/server tests; final database states verified, no publication.
+- [ ] BLOCKED: authenticated admin browser save/readback unavailable: own-account session mint found no matching account; no other identity selected/reset/created. Existing protected hard-navigation to auth emits hydration recovery (outside feature scope), while homepage checks are clean. See `.lovable/admin-featured-courses-2026-11-22.md`.
+
 ## Approved catalogue content cleanup — 2026-11-22
 - [x] Updated one AI Coding course (cover/description), two section titles and seven specified lesson titles in place; every other course/lesson field and encrypted video mapping fingerprint unchanged.
 - [x] Real catalogue/three detail pages verified at 320/390/768/1280 (16 checks), cover decoded, no overflow/page errors; 11 existing image/catalogue tests pass, build OK. Exact record log: `.lovable/catalogue-cleanup-2026-11-22.md`. No publishing; shared content changes can already appear on current site.

@@ -208,6 +208,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_featured: boolean
           price_approved: boolean
           price_mmk: number | null
           slug: string
@@ -221,6 +222,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_featured?: boolean
           price_approved?: boolean
           price_mmk?: number | null
           slug: string
@@ -234,6 +236,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_featured?: boolean
           price_approved?: boolean
           price_mmk?: number | null
           slug?: string

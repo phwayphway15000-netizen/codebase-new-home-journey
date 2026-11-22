@@ -134,6 +134,13 @@
       "when": 1795256522320,
       "tag": "0018_in_app_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795327073508,
+      "tag": "0019_course_homepage_featured",
+      "breakpoints": true
     }
   ]
 }

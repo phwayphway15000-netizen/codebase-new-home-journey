@@ -31,6 +31,6 @@ export function filterCourses(query: string, filter: string) {
   );
 }
 
-export function featuredCourses<T extends { status: string }>(available: readonly T[]): T[] {
-  return available.filter(course => course.status === 'published').slice(0, 2);
+export function featuredCourses<T extends { is_featured: boolean }>(available: readonly T[]): T[] {
+  return available.filter(course => course.is_featured === true);
 }

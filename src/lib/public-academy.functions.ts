@@ -18,7 +18,7 @@ export const getPublicAcademy = createServerFn({ method: 'GET' }).handler(async 
   // One shared read, parallel requests, public RLS remains the authority.
   // Lesson upload/provider-only fields never belong in a public payload.
   const [courses, modules, lessons, settings, cms] = await Promise.all([
-    db.from('courses').select('id,title,slug,description,category,thumbnail,price_mmk,price_approved,access_days,status,created_at').order('created_at'),
+    db.from('courses').select('id,title,slug,description,category,thumbnail,price_mmk,price_approved,access_days,status,created_at,is_featured').order('created_at'),
     db.from('modules').select('id,course_id,title,position').order('position'),
     db.from('lessons').select('id,module_id,title,description,position,duration_seconds,status,video_status').order('position'),
     db.from('academy_settings').select('key,value,published'),

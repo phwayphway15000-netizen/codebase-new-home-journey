@@ -14,16 +14,19 @@ describe("course filters", () => {
 });
 
 describe('featured live courses', () => {
-  it('limits published courses to two in existing order without changing the catalog', () => {
-    const available = [{id:'draft',status:'draft'},{id:'a',status:'published'},{id:'b',status:'published'},{id:'c',status:'published'}];
+  it('uses only the flag in existing order without changing the catalog', () => {
+    const available = [{id:'draft',is_featured:false},{id:'a',is_featured:true},{id:'b',is_featured:true},{id:'c',is_featured:false}];
     expect(featuredCourses(available).map(c => c.id)).toEqual(['a','b']);
     expect(available).toHaveLength(4);
   });
-  it('shows one when only one published course is available', () => {
-    expect(featuredCourses([{id:'a',status:'published'},{id:'draft',status:'draft'}]).map(c => c.id)).toEqual(['a']);
+  it('has no maximum featured count', () => {
+    expect(featuredCourses([{id:'a',is_featured:true},{id:'b',is_featured:true},{id:'c',is_featured:true}]).map(c => c.id)).toEqual(['a','b','c']);
   });
   it('never fills an empty or unpublished catalog with invented courses', () => {
     expect(featuredCourses([])).toEqual([]);
-    expect(featuredCourses([{status:'draft'}])).toEqual([]);
+    expect(featuredCourses([{is_featured:false}])).toEqual([]);
+  });
+  it('starts with Strategy and Creation selected, Coding not selected',()=>{
+    expect(featuredCourses([{title:'AI Marketing Strategy',is_featured:true},{title:'AI Content Creation',is_featured:true},{title:'AI Coding',is_featured:false}]).map(c=>c.title)).toEqual(['AI Marketing Strategy','AI Content Creation']);
   });
 });
