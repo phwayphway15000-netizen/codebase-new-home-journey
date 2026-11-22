@@ -5,7 +5,7 @@ import { sanitizeTitle, titleSchema, validateVideoFile, videoState, evaluateProb
 import { uploadSignature, signedEmbed } from './bunny-video.server';
 
 vi.mock('@tanstack/react-start', () => ({ createServerFn: () => { const b = { middleware: () => b, inputValidator: () => b, handler: (fn: unknown) => fn }; return b; } }));
-vi.mock('@tanstack/react-start/server', () => ({ setResponseHeader: vi.fn(), getRequestHeader: vi.fn() }));
+vi.mock('@tanstack/react-start/server', () => ({ setResponseStatus: vi.fn(), setResponseHeader: vi.fn(), getRequestHeader: vi.fn() }));
 vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth: {} }));
 const sql = readFileSync('drizzle/migrations/0010_simple_lesson_video_upload.sql', 'utf8');
 const guid = '32d140e2-e4f4-4eec-9d53-20371e9be607';
@@ -87,7 +87,7 @@ describe('admin-only upload functions', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const db = { rpc: vi.fn().mockResolvedValue({ data: false, error: null }), from: vi.fn() };
     for (const fn of [mod.createLessonUpload, mod.resumeLessonUpload, mod.refreshLessonVideos, mod.setLessonPublished, mod.moveLesson, mod.deleteCourseLesson, mod.updateLessonDetails, mod.runVideoSecurityCheck]) {
-      await expect((fn as unknown as (a: unknown) => Promise<unknown>)({ data: {}, context: { userId: 'student', supabase: db } })).rejects.toThrow('Admin access required');
+      await expect((fn as unknown as (a: unknown) => Promise<unknown>)({ data: {}, context: { userId: 'student', supabase: db } })).rejects.toThrow('Permission denied');
     }
     expect(db.rpc).toHaveBeenCalledTimes(8); expect(db.from).not.toHaveBeenCalled(); expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -97,7 +97,7 @@ describe('admin-only upload functions', () => {
     const encrypted = await encryptGuid(guid, 'tok');
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const chain: any = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: { encrypted_video: encrypted, upload_expires_at: new Date(2_000_000_000_000).toISOString() }, error: null }) };
-    const db = { rpc: vi.fn(async (name: string) => name === 'has_role' ? { data: true, error: null } : { data: [{ lesson_id: 'l1', created: false }], error: null }), from: vi.fn(() => chain) };
+    const db = { rpc: vi.fn(async (name: string) => name === 'lms_has_permission' ? { data: true, error: null } : { data: [{ lesson_id: 'l1', created: false }], error: null }), from: vi.fn(() => chain) };
     const { createLessonUpload } = await import('./bunny-lessons.functions');
     const r: any = await (createLessonUpload as unknown as (a: unknown) => Promise<unknown>)({ data: { courseId: 'c', title: 'T', description: '', position: null, requestId: 'r', autoPublish: true, file: { name: 'a.mp4', size: 5, type: 'video/mp4' } }, context: { userId: 'admin', supabase: db } });
     expect(r.videoId).toBe(guid); expect(r.fresh).toBe(false); expect(r.expirationTime).toBe(2_000_000_000);

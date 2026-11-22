@@ -4,11 +4,8 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { descriptionSchema, fileSchema, replaceableStatus, titleSchema, UPLOAD_WINDOW_SECONDS, videoFileType, videoState } from './bunny-upload';
 
-type Db = { rpc: (name: 'has_role', args: { _user_id: string; _role: 'admin' }) => PromiseLike<{ data: unknown; error: unknown }> };
-async function requireAdmin(db: Db, userId: string) {
-  const role = await db.rpc('has_role', { _user_id: userId, _role: 'admin' });
-  if (role.error || !role.data) throw new Error('Admin access required');
-  setResponseHeader('Cache-Control', 'private, no-store');
+async function requireAdmin(db: unknown, userId: string, permission: 'lessons.manage'|'security.manage' = 'lessons.manage') {
+  await (await import('./permissions.server')).requirePermission(db,userId,permission);
 }
 const server = () => import('./bunny-video.server');
 type Creds = { lessonId: string; videoId: string; libraryId: string; expirationTime: number; signature: string; filetype: string; title: string; fresh: boolean };
@@ -171,7 +168,7 @@ export const deleteCourseLesson = createServerFn({ method: 'POST' }).middleware(
 
 export const runVideoSecurityCheck = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireAdmin(context.supabase, context.userId);
+    await requireAdmin(context.supabase, context.userId, 'security.manage');
     const origin = getRequestHeader('origin') ?? null;
     const { probeSecurity, recordProbe } = await server();
     const result = await probeSecurity(origin);

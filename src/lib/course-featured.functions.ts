@@ -6,8 +6,7 @@ export const setCourseFeatured = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ courseId: z.string().uuid(), featured: z.boolean() }).strict())
   .handler(async ({ data, context }) => {
-    const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
-    if (role.error || !role.data) throw new Error('Admin access required');
+    await (await import('./permissions.server')).requirePermission(context.supabase,context.userId,'courses.manage');
     const result = await context.supabase.from('courses').update({ is_featured: data.featured })
       .eq('id', data.courseId).select('id,is_featured').single();
     if (result.error || !result.data) throw new Error('Featured selection could not be saved. Try again.');

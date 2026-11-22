@@ -1,0 +1,68 @@
+{
+  "rpcPermissions": {
+    "lms_admin_course_progress": "progress.view",
+    "lms_admin_student_lesson_progress": "progress.view",
+    "lms_admin_create_upload_lesson": "lessons.manage",
+    "lms_admin_delete_lesson": "lessons.manage",
+    "lms_admin_map_draft_video": "lessons.manage",
+    "bunny_mapping_draft_only": "lessons.manage",
+    "lms_admin_lesson_cover_info": "courses.view",
+    "lms_admin_save_lesson_cover": "lessons.manage",
+    "lms_lesson_covers_configured": "lessons.manage",
+    "lms_validate_lesson_cover": "lessons.manage",
+    "lms_issue_code": "enrollments.manage",
+    "lms_manage_access": "enrollments.manage",
+    "lms_reissue_code": "enrollments.manage",
+    "lms_revoke_code": "enrollments.manage",
+    "lms_review_order": "payments.review",
+    "lms_revoke_device": "security.manage"
+  },
+  "policyPermissions": {
+    "orders_read": "orders.view",
+    "enrollments_read": "students.view",
+    "devices_read": "security.manage",
+    "progress_read": "progress.view",
+    "watch_stats_read": "progress.view",
+    "profiles_admin_read": "students.view",
+    "audit_admin": "reports.view",
+    "announcements_read": "announcements.manage",
+    "announcements_insert": "announcements.manage",
+    "announcements_update": "announcements.manage",
+    "receipts_read": "orders.view",
+    "course_covers_admin_read": "courses.view",
+    "course_covers_admin_insert": "courses.manage",
+    "course_covers_admin_update": "courses.manage",
+    "course_covers_admin_delete": "courses.manage",
+    "lesson_cover_paths_admin": "courses.view",
+    "lesson_covers_admin_read": "courses.view",
+    "lesson_covers_admin_insert": "lessons.manage",
+    "courses_admin": [
+      "courses.view",
+      "courses.manage"
+    ],
+    "modules_admin": [
+      "courses.view",
+      "lessons.manage"
+    ],
+    "lessons_admin": [
+      "courses.view",
+      "lessons.manage"
+    ],
+    "cms_admin": [
+      "cms.manage",
+      "cms.manage"
+    ],
+    "settings_admin": [
+      "security.manage",
+      "security.manage"
+    ],
+    "bunny_mapping_admin": [
+      "courses.view",
+      "lessons.manage"
+    ],
+    "bunny_security_admin": [
+      "security.manage",
+      "security.manage"
+    ]
+  }
+}

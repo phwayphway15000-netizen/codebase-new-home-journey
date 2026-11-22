@@ -8,8 +8,7 @@ export const getLessonPoster = createServerFn({ method: 'POST' }).middleware([re
   .handler(async ({ data, context }) => {
     setResponseHeader('Cache-Control', 'private, no-store');
     const db = context.supabase;
-    const role = await db.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
-    if (role.error || role.data !== true) throw new Error('Admin access required');
+    await (await import('./permissions.server')).requirePermission(context.supabase,context.userId,'courses.view');
     // RLS-scoped mapping; do not issue playback or refresh/persist provider checks.
     const mapping = await db.from('lesson_bunny_videos').select('encrypted_video,library_id').eq('lesson_id', data.lessonId).maybeSingle();
     if (mapping.error || !mapping.data) return { image: null };

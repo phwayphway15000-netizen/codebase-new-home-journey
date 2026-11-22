@@ -8,17 +8,14 @@ import { z } from 'zod';
 
 const guid = z.string().uuid();
 const mappingInput = z.object({ lessonId: z.string().uuid(), videoGuid: guid, acknowledged: z.literal(true) });
-const guard = async (db: { rpc: (name: 'has_role', args: { _user_id: string; _role: 'admin' }) => PromiseLike<{ data: unknown; error: unknown }> }, userId: string) => {
-  const role = await db.rpc('has_role', { _user_id: userId, _role: 'admin' });
-  if (role.error || !role.data) throw new Error('Admin access required');
-  setResponseHeader('Cache-Control', 'private, no-store');
+const guard = async (db: unknown, userId: string, permission: 'lessons.manage'|'security.manage' = 'security.manage') => {
+  await (await import('./permissions.server')).requirePermission(db,userId,permission);
 };
 
 export const getBunnyHealth = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
-    if (role.error || !role.data) throw new Error('Admin access required');
+    await guard(context.supabase,context.userId);
     setResponseHeader('Cache-Control', 'private, no-store');
     const { inspectBunnyHealth } = await import('./bunny-health.server');
     return inspectBunnyHealth(process.env);
@@ -62,7 +59,7 @@ export const getStreamingReadiness = createServerFn({ method: 'POST' }).middlewa
 export const listBunnyVideos = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ page: z.number().int().min(1).max(100).default(1) }))
   .handler(async ({ data, context }) => {
-    await guard(context.supabase, context.userId);
+    await guard(context.supabase, context.userId, 'lessons.manage');
     const { libraryRequest, bunnyConfig, safeVideo } = await import('./bunny-video.server');
     const raw = await libraryRequest(`?page=${data.page}&itemsPerPage=25`);
     if (!raw || typeof raw !== 'object' || !('items' in raw) || !Array.isArray(raw.items)) throw new Error('Video list unavailable');
@@ -79,7 +76,7 @@ export const listBunnyVideos = createServerFn({ method: 'POST' }).middleware([re
 
 export const mapBunnyVideo = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(mappingInput)
   .handler(async ({ data, context }) => {
-    await guard(context.supabase, context.userId);
+    await guard(context.supabase, context.userId, 'lessons.manage');
     const lesson = await context.supabase.from('lessons').select('id,module_id,status').eq('id', data.lessonId).single();
     if (lesson.error || lesson.data.status !== 'draft') throw new Error('Choose an existing draft lesson');
     const { libraryRequest, bunnyConfig, safeVideo, encryptGuid, sha256 } = await import('./bunny-video.server');
@@ -94,7 +91,7 @@ export const mapBunnyVideo = createServerFn({ method: 'POST' }).middleware([requ
 export const verifyDraftVideo = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ lessonId: z.string().uuid() }))
   .handler(async ({ data, context }) => {
-    await guard(context.supabase, context.userId);
+    await guard(context.supabase, context.userId, 'lessons.manage');
     const lesson = await context.supabase.from('lessons').select('id,title,status').eq('id', data.lessonId).single();
     if (lesson.error) throw new Error('Choose an existing lesson');
     const mapping = await context.supabase.from('lesson_bunny_videos').select('encrypted_video,library_id').eq('lesson_id', data.lessonId).single();

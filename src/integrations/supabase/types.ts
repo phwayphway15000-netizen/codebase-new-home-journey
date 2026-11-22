@@ -766,6 +766,144 @@ export type Database = {
           },
         ]
       }
+      team_access_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          grantee_id: string
+          id: string
+          new_active: boolean | null
+          new_grants: string[]
+          old_active: boolean | null
+          old_grants: string[]
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          grantee_id: string
+          id?: string
+          new_active?: boolean | null
+          new_grants: string[]
+          old_active?: boolean | null
+          old_grants: string[]
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          grantee_id?: string
+          id?: string
+          new_active?: boolean | null
+          new_grants?: string[]
+          old_active?: boolean | null
+          old_grants?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_access_audit_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_access_audit_grantee_id_fkey"
+            columns: ["grantee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_access_config: {
+        Row: {
+          enabled: boolean
+          id: boolean
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+        }
+        Relationships: []
+      }
+      team_staff: {
+        Row: {
+          active: boolean
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          active?: boolean
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          active?: boolean
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_staff_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_staff_permissions: {
+        Row: {
+          permission: string
+          user_id: string
+        }
+        Insert: {
+          permission: string
+          user_id: string
+        }
+        Update: {
+          permission?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_staff_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      team_super_admins: {
+        Row: {
+          user_id: string
+        }
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_super_admins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -796,6 +934,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      lms_access_snapshot: { Args: never; Returns: Json }
       lms_admin_course_progress: {
         Args: {
           p_course: string
@@ -875,6 +1014,8 @@ export type Database = {
           library_id: string
         }[]
       }
+      lms_has_permission: { Args: { p_permission: string }; Returns: boolean }
+      lms_is_super_admin: { Args: never; Returns: boolean }
       lms_issue_code: {
         Args: {
           p_course: string
@@ -961,6 +1102,21 @@ export type Database = {
       lms_submit_order: {
         Args: { p_course: string; p_receipt: string; p_reference: string }
         Returns: string
+      }
+      lms_team_directory: {
+        Args: { p_page: number; p_search: string }
+        Returns: Json
+      }
+      lms_team_enabled: { Args: never; Returns: boolean }
+      lms_team_find_account: { Args: { p_email: string }; Returns: Json }
+      lms_team_save: {
+        Args: {
+          p_active: boolean
+          p_expected_version: number
+          p_permissions: string[]
+          p_user: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

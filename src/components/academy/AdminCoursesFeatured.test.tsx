@@ -2,7 +2,7 @@ import {render,screen,cleanup,fireEvent,waitFor} from '@testing-library/react';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 const m=vi.hoisted(()=>({save:vi.fn(),courses:[{id:'11d019f1-cca8-49c2-97d1-baac20efd108',created_at:'2026-11-13T04:19:13.581318Z',title:'AI Marketing Strategy',is_featured:true,price_mmk:75000,access_days:30,status:'published',price_approved:true},{id:'b2a907b0-353a-445e-b172-253a3dba04b4',created_at:'2026-11-13T04:19:13.581318Z',title:'AI Content Creation',is_featured:true,price_mmk:55000,access_days:60,status:'published',price_approved:true},{id:'7830d122-3788-4497-b86a-cc5e3f32aca3',created_at:'2026-11-13T23:13:11Z',title:'AI Coding',is_featured:false,price_mmk:50000,access_days:30,status:'published',price_approved:true}]}));
-vi.mock('@tanstack/react-query',async()=>({...await vi.importActual('@tanstack/react-query'),useSuspenseQuery:()=>({data:{courses:m.courses,modules:[],lessons:[]}})}));
+vi.mock('@tanstack/react-query',async()=>({...await vi.importActual('@tanstack/react-query'),useSuspenseQuery:()=>({data:{access:{configured:true,active:true,superAdmin:true,staff:false,permissions:[],version:0},courses:m.courses,modules:[],lessons:[]}})}));
 vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn,createServerFn:()=>{const b={middleware:()=>b,inputValidator:()=>b,handler:()=>vi.fn()};return b;}}));
 vi.mock('@/lib/lms-query',()=>({adminQuery:{}}));
 vi.mock('@/lib/lms.functions',()=>({saveCourse:vi.fn(),reviewOrder:vi.fn(),issueCode:vi.fn(),revokeCode:vi.fn(),reissueCode:vi.fn(),getReceipt:vi.fn(),manageAccess:vi.fn(),saveCms:vi.fn(),saveSetting:vi.fn()}));

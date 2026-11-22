@@ -29,7 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Roles live in `public.user_roles` and are granted only by the `handle_new_user` auth trigger (student by default; admin via server-only `admin_emails` or a claimed `legacy_users` row) — never from client data. Why: prevents privilege escalation.
+- Team access uses protected memberships, transactional grants and shared permission guards; legacy roles stay effective only before approved cutover. Why: shared live access must not break during rollout.
 - Users imported from the previous Replit app go into server-only `public.legacy_users` and are linked to a Cloud account on first verified Google sign-in by email. Why: keeps original IDs/roles without trusting the client.
 - LMS operations use authenticated TanStack server functions and transactional database functions for approval, redemption, device registration, and progress; RLS scopes reads and admin writes. Why: concurrency and permission rules must survive direct API calls.
 - Playback and progress authorize via *_v2 RPCs: signed-in identity, active enrollment, published ready lesson, fresh automated video check; device RPCs stay only as deprecated rollback. Why: owner approved device-free access; Google sign-in does not stop sharing.

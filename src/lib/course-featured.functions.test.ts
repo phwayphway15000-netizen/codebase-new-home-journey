@@ -1,3 +1,4 @@
+vi.mock('@tanstack/react-start/server', () => ({ setResponseHeader: vi.fn(), setResponseStatus: vi.fn() }));
 import { beforeEach, expect, it, vi } from 'vitest';
 const m=vi.hoisted(()=>({middleware:vi.fn(),validator:vi.fn()}));
 vi.mock('@tanstack/react-start',()=>({createServerFn:()=>{const b={middleware:(v:unknown)=>{m.middleware(v);return b;},inputValidator:(v:unknown)=>{m.validator(v);return b;},handler:(fn:unknown)=>fn};return b;}}));
@@ -14,7 +15,7 @@ it('requires authenticated middleware and rejects arbitrary account/course field
 });
 it.each([false,true])('saves only the featured flag (%s) for the exact course through caller RLS',async featured=>{
   single.mockResolvedValue({data:{id:courseId,is_featured:featured},error:null});expect(await run({data:{courseId,featured},context:{userId:'admin',supabase:{rpc,from}}})).toEqual({id:courseId,is_featured:featured});
-  expect(rpc).toHaveBeenCalledWith('has_role',{_user_id:'admin',_role:'admin'});expect(update).toHaveBeenCalledExactlyOnceWith({is_featured:featured});expect(eq).toHaveBeenCalledWith('id',courseId);
+  expect(rpc).toHaveBeenCalledWith('lms_has_permission',{p_permission:'courses.manage'});expect(update).toHaveBeenCalledExactlyOnceWith({is_featured:featured});expect(eq).toHaveBeenCalledWith('id',courseId);
 });
-it.each([{data:false,error:null},{data:null,error:{message:'denied'}}])('denies non-admin or failed role checks before writes',async role=>{rpc.mockResolvedValue(role);await expect(run({data:{courseId,featured:true},context:{userId:'student',supabase:{rpc,from}}})).rejects.toThrow('Admin access required');expect(from).not.toHaveBeenCalled();});
+it.each([{data:false,error:null},{data:null,error:{message:'denied'}}])('denies non-admin or failed role checks before writes',async role=>{rpc.mockResolvedValue(role);await expect(run({data:{courseId,featured:true},context:{userId:'student',supabase:{rpc,from}}})).rejects.toThrow('Permission denied');expect(from).not.toHaveBeenCalled();});
 it('does not claim success on a failed write',async()=>{single.mockResolvedValue({data:null,error:{message:'private'}});await expect(run({data:{courseId,featured:true},context:{userId:'admin',supabase:{rpc,from}}})).rejects.toThrow('could not be saved');});

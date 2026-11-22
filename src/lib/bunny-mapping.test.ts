@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ probe: vi.fn(), rpc: vi.fn(), provider: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ createServerFn: () => { const b = { middleware: () => b, inputValidator: () => b, handler: (f: unknown) => f }; return b; } }));
-vi.mock('@tanstack/react-start/server', () => ({ setResponseHeader: vi.fn(), getRequestHeader: () => 'http://localhost:8080' }));
+vi.mock('@tanstack/react-start/server', () => ({ setResponseStatus: vi.fn(), setResponseHeader: vi.fn(), getRequestHeader: () => 'http://localhost:8080' }));
 vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth: {} }));
 vi.mock('./bunny-video.server', () => ({ bunnyConfig: () => ({ library: '759', token: 'fixture' }), decryptGuid: async () => 'owned-video', encryptGuid: async () => 'cipher', sha256: async () => 'fingerprint', probeSecurity: mocks.probe, libraryRequest: mocks.provider, safeVideo: (v: unknown) => v }));
 import { mapBunnyVideo, verifyDraftVideo } from './bunny.functions';
 
 function fixture(admin = true, status = 'draft', library = '759') {
   const writes = vi.fn();
-  const db = { rpc: (name: string, args: unknown) => name === 'has_role' ? Promise.resolve({ data: admin, error: null }) : mocks.rpc(name, args), from: (table: string) => {
+  const db = { rpc: (name: string, args: unknown) => name === 'lms_has_permission' ? Promise.resolve({ data: admin, error: null }) : mocks.rpc(name, args), from: (table: string) => {
     const data = table === 'lessons' ? { id: 'lesson', title: 'Owned draft', status } : { encrypted_video: 'original-cipher', library_id: library };
     const chain = { select: () => chain, eq: () => chain, single: async () => ({ data, error: null }), update: writes, upsert: writes, delete: writes };
     return chain;
@@ -31,7 +31,7 @@ describe('preserving draft mapping and read-only verification', () => {
     expect(mocks.probe).toHaveBeenCalledWith('http://localhost:8080', 'owned-video'); expect(r.passed).toBe(true); expect(r.siteAllowed).toBe(false); expect(r).not.toHaveProperty('url'); expect(f.writes).not.toHaveBeenCalled(); expect(mocks.rpc).not.toHaveBeenCalled();
   });
   it('rejects nonadmins before any provider request', async () => {
-    await expect(run(verifyDraftVideo, fixture(false).db, { lessonId: 'lesson' })).rejects.toThrow('Admin access required'); expect(mocks.probe).not.toHaveBeenCalled();
+    await expect(run(verifyDraftVideo, fixture(false).db, { lessonId: 'lesson' })).rejects.toThrow('Permission denied'); expect(mocks.probe).not.toHaveBeenCalled();
   });
   it('verifies published lessons read-only but never permits mapping changes to them', async () => {
     const f = fixture(true, 'published');

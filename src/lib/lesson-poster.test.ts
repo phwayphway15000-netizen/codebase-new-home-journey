@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { posterUrl, readPoster } from './lesson-poster.server';
 const provider = vi.hoisted(() => ({ request: vi.fn(), read: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ createServerFn: () => { const b = { middleware: () => b, inputValidator: () => b, handler: (f: unknown) => f }; return b; } }));
-vi.mock('@tanstack/react-start/server', () => ({ setResponseHeader: vi.fn() }));
+vi.mock('@tanstack/react-start/server', () => ({ setResponseStatus: vi.fn(), setResponseHeader: vi.fn() }));
 vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth: {} }));
 vi.mock('./bunny-video.server', () => ({ bunnyConfig: () => ({ library: '759', token: 'secret' }), decryptGuid: async () => 'video-guid', guidPattern: /^video-guid$/, libraryRequest: provider.request, safeVideo: () => ({ guid: 'video-guid', ready: true }) }));
 import { getLessonPoster } from './lesson-poster.functions';
@@ -18,7 +18,7 @@ describe('private admin video posters', () => {
     for (const url of ['https://evil.test/video-guid/thumbnail.jpg', raw.thumbnailUrl + '?token=private', 'https://vz-fixture.b-cdn.net/video-guid/playlist.m3u8', 'https://vz-fixture.b-cdn.net/other/thumbnail.jpg', 'http://vz-fixture.b-cdn.net/video-guid/thumbnail.jpg']) expect(posterUrl({ ...raw, thumbnailUrl: url }, 'video-guid')).toBeNull();
   });
   it('denies students before any provider call', async () => {
-    await expect(run(false)).rejects.toThrow('Admin access required'); expect(provider.request).not.toHaveBeenCalled();
+    await expect(run(false)).rejects.toThrow('Permission denied'); expect(provider.request).not.toHaveBeenCalled();
   });
   it('does not fetch a mapping from another library', async () => {
     expect(await run(true, '999')).toEqual({ image: null }); expect(provider.request).not.toHaveBeenCalled();

@@ -1,3 +1,4 @@
+import { can } from '@/lib/permissions';
 import { useConfirm } from './useConfirm';
 import { friendlyAdminError } from '@/lib/admin-todo';
 import { useState } from 'react';
@@ -43,7 +44,7 @@ export function AdminStudents() {
       <SheetHeader><SheetTitle>{student.display_name || 'Student'}</SheetTitle><SheetDescription className="break-all">{student.email}</SheetDescription></SheetHeader>
       <h3 className="mt-6 font-medium">Course access</h3>
       {enrollments.map(e => { const on = hasActiveAccess(e); return <div key={e.id} className="mt-3 border-t pt-3"><div className="flex items-center justify-between gap-2"><p className="font-medium">{course(e.course_id)}</p>{chip(on, on ? 'Active' : e.revoked_at ? 'Revoked' : 'Ended')}</div><p className="mt-1 text-sm text-muted-foreground">Until {date(e.expires_at)}</p>
-        <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={() => setAccess(e.id, extendExpiry(e.expires_at, 15))}>+15 days</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setAccess(e.id, extendExpiry(e.expires_at, 30))}>+30 days</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => { setEdit(e.id); setExpires(e.expires_at.slice(0, 10)); }}>Set date</Button>{on && <Button size="sm" variant="destructive" disabled={busy} onClick={() => revoke(e.id)}>Revoke</Button>}</div></div>; })}
+        {can(data.access,'enrollments.manage')&&<div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={() => setAccess(e.id, extendExpiry(e.expires_at, 15))}>+15 days</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setAccess(e.id, extendExpiry(e.expires_at, 30))}>+30 days</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => { setEdit(e.id); setExpires(e.expires_at.slice(0, 10)); }}>Set date</Button>{on && <Button size="sm" variant="destructive" disabled={busy} onClick={() => revoke(e.id)}>Revoke</Button>}</div>}</div>; })}
       {enrollments.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No enrollments.</p>}
       <h3 className="mt-7 font-medium">Payments</h3>
       {orders.map(o => <div key={o.id} className="mt-3 flex justify-between gap-3 border-t pt-3 text-sm"><span>{course(o.course_id)} · {o.amount_mmk.toLocaleString()} MMK<br /><span className="text-xs text-muted-foreground">{date(o.created_at)} · {o.reference}</span></span>{chip(o.status === 'approved', o.status)}</div>)}

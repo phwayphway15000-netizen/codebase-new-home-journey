@@ -7,6 +7,7 @@ vi.mock('@tanstack/react-start', () => ({
     return builder;
   },
 }));
+vi.mock('@tanstack/react-start/server', () => ({ setResponseHeader: vi.fn(), setResponseStatus: vi.fn() }));
 vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth: {} }));
 const privileged = vi.hoisted(() => ({ from: vi.fn() }));
 vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: privileged }));
@@ -22,20 +23,20 @@ function readClient(rows: Record<string, unknown[]>) {
     chain.maybeSingle = chain.single;
     return chain;
   });
-  return { from, rpc: vi.fn() };
+  return { from, rpc: vi.fn().mockResolvedValue({data:{configured:true,active:true,superAdmin:false,staff:false,permissions:[],version:0},error:null}) };
 }
 
 describe('protected handler contracts with mock clients', () => {
   beforeEach(() => { vi.clearAllMocks(); });
   it('denies student admin reads before any table or privileged client access', async () => {
-    const db = readClient({}); db.rpc.mockResolvedValue({ data: false, error: null });
-    await expect(handler(getAdmin)({ context: { supabase: db, userId: 'student' } })).rejects.toThrow('Admin access required');
+    const db = readClient({}); db.rpc.mockResolvedValue({ data: {configured:true,active:true,superAdmin:false,staff:false,permissions:[],version:0}, error: null });
+    await expect(handler(getAdmin)({ context: { supabase: db, userId: 'student' } })).rejects.toThrow('Permission denied');
     expect(db.from).not.toHaveBeenCalled(); expect(privileged.from).not.toHaveBeenCalled();
-    expect(db.rpc).toHaveBeenCalledWith('has_role', { _user_id: 'student', _role: 'admin' });
+    expect(db.rpc).toHaveBeenCalledWith('lms_access_snapshot');
   });
   it('fails closed on role lookup errors even if a truthy result is returned', async () => {
     const db = readClient({}); db.rpc.mockResolvedValue({ data: true, error: { message: 'unavailable' } });
-    await expect(handler(getAdmin)({ context: { supabase: db, userId: 'student' } })).rejects.toThrow('Admin access required');
+    await expect(handler(getAdmin)({ context: { supabase: db, userId: 'student' } })).rejects.toThrow('Permission denied');
     expect(privileged.from).not.toHaveBeenCalled();
   });
   it('rejects missing device session before hashing or calling the database', async () => {

@@ -141,6 +141,13 @@
       "when": 1795327073508,
       "tag": "0019_course_homepage_featured",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795349888580,
+      "tag": "0020_team_access_disabled_preparation",
+      "breakpoints": true
     }
   ]
 }
