@@ -1,3 +1,9 @@
+## Approved three-identity realtime run — 2026-11-22 00:45 UTC
+- [x] Verified 13 users/3 admins/4 enrollments/2 notices/3 receipts, exact confirmed QA identities, zero QA enrollments; other-10 timestamp fingerprint matches owner baseline.
+- [x] Reset only three approved QA passwords once (HTTP 200 each); final real three-context run 82/82 PASS for UI/JWT/roles, QA-only realtime/read/privacy/session/responsive/archive. Retests reused credentials.
+- [x] Genuine archive refresh bug fixed in preview with empty broadcast hints and bounded authenticated refetch, no RLS/schema changes. 424 tests passed/1 skipped; build OK.
+- [x] Final 13 users/3 admins/4 enrollments/2 notices/5 receipts; other-10 timestamp, roles and enrollment fingerprints unchanged; Drinks untouched; QA archived/retained. Report `.lovable/three-identity-realtime-e2e-2026-11-22.md`; no frontend release/email/new accounts/deletion.
+
 ## Targeted QA-admin reset / student realtime preflight — 2026-11-22 00:40 UTC
 - [x] Correct source `c319dc3`, exact confirmed QA admin/admin role, A/B student roles/zero enrollments and nonsecret other-user snapshot checked; counts remain 13 users/3 admins/4 enrollments/2 notices/3 receipts.
 - [ ] BLOCKED: A/B protected temporary password file absent after sandbox reset; owner requires stop before Auth mutations. No QA-admin reset, A/B reset, real browser E2E or QA-notice republish performed.
@@ -7,7 +13,7 @@
 - [x] Validate exact A/B confirmed student IDs, zero enrollments, counts and non-QA identity/enrollment/role fingerprints before writes.
 - [x] Reset only A/B once with official server-side Admin Auth, HTTP 200 each; random credentials protected 0600 in ephemeral context.
 - [x] Genuine A/B UI login/read/isolation/RLS/relogin/reload/refresh/focus/routes/two-tab deduplication and 320/390/768/1280 popup/bell/dashboard QA pass; 28 focused tests pass, preview build OK.
-- [ ] Student realtime requires retained QA-admin password; absent after sandbox reset, no admin reset or impersonation authorized.
+- [x] Student realtime subsequently completed under three-account single-run approval; see current run/report. Earlier missing-password blocker is historical.
 - [x] Final readback/report: 13 accounts/4 enrollments/3 admins/2 notices/3 receipts. Roles/enrollments unchanged; no frontend publication/email/new accounts/deletion. Report `.lovable/qa-student-password-e2e-2026-11-22.md`.
 - [ ] Strict non-QA auth preservation cannot be certified: 11-account non-secret fingerprint changed, one existing account updated_at advanced during testing; no non-QA Admin Auth write issued, cause unverified.
 

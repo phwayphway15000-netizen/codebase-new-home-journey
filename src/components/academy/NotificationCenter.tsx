@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getAnnouncements, readAnnouncement } from '@/lib/announcements.functions';
 import { announcementSchema, isActiveAnnouncement, isUnread, latestAnnouncement, type Announcement } from '@/lib/announcements';
 import { claimAnnouncementLogin, pendingAnnouncementLogin, receiveAnnouncementLogin, sessionIdentity } from '@/lib/announcement-login';
+import { subscribeAnnouncementRefresh } from '@/lib/announcement-refresh';
 
 const feedSchema = z.object({ total: z.number(), unread: z.number(), rows: z.array(announcementSchema.extend({ id: z.string(), created_at: z.string(), updated_at: z.string(), published_at: z.string().nullable(), read_at: z.string().nullable().optional() })) });
 const CenterContext = createContext<{ unread: number; open: () => void } | null>(null);
@@ -33,10 +34,20 @@ export function NotificationProvider({ children, popupEnabled = true }: { childr
   useEffect(() => {
     if (!user) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const refresh = () => { clearTimeout(timer); timer = setTimeout(() => { void cache.invalidateQueries({ queryKey: ['announcements', user.id] }); }, 250); };
+    let lastRefresh = 0;
+    const refresh = () => {
+      if (timer !== undefined) return;
+      timer = setTimeout(() => {
+        timer = undefined; lastRefresh = Date.now();
+        void cache.invalidateQueries({ queryKey: ['announcements', user.id] });
+      }, Math.max(250, lastRefresh + 2000 - Date.now()));
+    };
+    // RLS intentionally hides archived rows, so their postgres UPDATE events
+    // cannot reach students. A data-free hint prompts the same protected read.
+    const leaveRefresh = subscribeAnnouncementRefresh(refresh);
     const channel = supabase.channel(`academy-notifications-${user.id}-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, refresh).subscribe();
-    return () => { clearTimeout(timer); void supabase.removeChannel(channel); };
+    return () => { leaveRefresh(); clearTimeout(timer); void supabase.removeChannel(channel); };
   }, [user?.id, cache]);
 
   useEffect(() => {

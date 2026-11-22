@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Workspace } from './Workspace';
 import { AnnouncementMessage } from './NotificationCenter';
 import { useConfirm } from './useConfirm';
+import { notifyAnnouncementRefresh } from '@/lib/announcement-refresh';
 
 const empty:AnnouncementDraft={title:'',content:'',severity:'info',status:'draft',expires_at:null};
 export function AdminAnnouncements() {
@@ -41,13 +42,13 @@ export function AdminAnnouncements() {
   async function persist(status:AnnouncementDraft['status']) {
     if(busy)return;const values=prepared(status);if(!values)return;
     setBusy(true);setError('');
-    try{await save({data:values});await refresh();setForm(null);setPreview(false);setDirty(false);setNotice(status==='published'?'Broadcast published.': 'Draft saved.');}
+    try{await save({data:values});void notifyAnnouncementRefresh();await refresh();setForm(null);setPreview(false);setDirty(false);setNotice(status==='published'?'Broadcast published.': 'Draft saved.');}
     catch(e){setError(e instanceof Error?e.message:'The announcement was not saved. Please try again.');}
     finally{setBusy(false);}
   }
   async function changeStatus(a:Announcement,status:'draft'|'archived') {
     if(busy||!await ask({title:status==='draft'?'Unpublish this broadcast?':'Archive this announcement?',description:'It will disappear from student notifications. Existing read history is preserved.',confirm:status==='draft'?'Unpublish':'Archive'}))return;
-    setBusy(true);setError('');try{await save({data:{id:a.id,title:a.title,content:a.content,severity:a.severity,expires_at:a.expires_at,status}});await refresh();setNotice(status==='draft'?'Broadcast unpublished.':'Announcement archived.');}catch(e){setError(e instanceof Error?e.message:'The change was not saved.');}finally{setBusy(false);}
+    setBusy(true);setError('');try{await save({data:{id:a.id,title:a.title,content:a.content,severity:a.severity,expires_at:a.expires_at,status}});void notifyAnnouncementRefresh();await refresh();setNotice(status==='draft'?'Broadcast unpublished.':'Announcement archived.');}catch(e){setError(e instanceof Error?e.message:'The change was not saved.');}finally{setBusy(false);}
   }
   const previewData=form?{...form,id:form.id??'preview',expires_at:expiry&&!Number.isNaN(new Date(expiry).getTime())?new Date(expiry).toISOString():null,published_at:new Date().toISOString(),created_at:new Date().toISOString(),updated_at:new Date().toISOString()}:null;
   return <Workspace admin title="Announcements" subtitle="Academy updates for every registered account.">{confirmDialog}

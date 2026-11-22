@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from '@supabase/supabase-js';
-const mock=vi.hoisted(()=>({ user:{id:'student'} as {id:string}|null,load:vi.fn(),read:vi.fn(),session:null as Session|null }));
+const mock=vi.hoisted(()=>({ user:{id:'student'} as {id:string}|null,load:vi.fn(),read:vi.fn(),session:null as Session|null,refreshHint:null as (()=>void)|null }));
+vi.mock('@/lib/announcement-refresh',()=>({subscribeAnnouncementRefresh:(callback:()=>void)=>{mock.refreshHint=callback;return()=>{mock.refreshHint=null;};}}));
 vi.mock('@/hooks/use-auth',()=>({useAuth:()=>({user:mock.user,loading:false})}));
 vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn}));
 vi.mock('@/lib/announcements.functions',()=>({getAnnouncements:(a:unknown)=>mock.load(a),readAnnouncement:(a:unknown)=>mock.read(a)}));
@@ -15,6 +16,17 @@ function login(id:string){mock.session={user:{id:'student'},access_token:`header
 function mount(){const client=new QueryClient({defaultOptions:{queries:{retry:false}}});return render(<QueryClientProvider client={client}><NotificationProvider><NotificationBell/></NotificationProvider></QueryClientProvider>);}
 beforeEach(()=>{window.history.replaceState({},'', '/dashboard');localStorage.clear();observeAnnouncementAuth('SIGNED_OUT',null);mock.user={id:'student'};mock.load.mockReset().mockResolvedValue({rows:[a],total:1,unread:0});mock.read.mockReset().mockResolvedValue({ok:true});Object.defineProperty(navigator,'locks',{configurable:true,value:{request:async(_name:string,fn:()=>boolean)=>fn()}});});
 describe('notification behavior, all data mocked',()=>{
+  it('archive hint removes stale content through an authenticated refetch without opening a popup',async()=>{
+    mount();fireEvent.click(await screen.findByRole('button',{name:'Notifications'}));
+    await screen.findByRole('heading',{name:'Update'});
+    await waitFor(()=>expect(mock.load).toHaveBeenCalledTimes(2));
+    mock.load.mockClear();
+    mock.load.mockResolvedValue({rows:[],total:0,unread:0});
+    await act(async()=>{mock.refreshHint?.();});
+    await waitFor(()=>expect(screen.queryByRole('heading',{name:'Update'})).toBeNull());
+    expect(mock.load).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  });
   it('departing auth tree does not consume login claim before protected tree mounts',async()=>{
     login('transition');
     const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
