@@ -1,3 +1,8 @@
+## Production Bunny 403 diagnosis — 2026-11-22
+- [x] Read-only verification of current check, five ready/published Strategy lessons, eight mappings; correlate published playback requests and inspect published iframe policy; 65 playback regressions pass, existing build OK.
+- [x] Report evidence, likely production-domain allowlist cause, safe exact-host Bunny steps and preserved 30-second/security behavior in `.lovable/production-bunny-403-diagnosis-2026-11-22.md`; no code/data/provider changes or publication.
+- [ ] BLOCKED: fresh exact-origin probes and signed-in response/iframe inspection need an authorized existing admin/enrolled session; own-account mint has no matching account, explicit QA-admin session approval is unavailable. Neither live origin allowance nor exact provider rejection cause is confirmed.
+
 ## Three approved preview improvements — 2026-11-22
 - [x] A: original rendering fails tied-date refetch interaction; created_at+ID order fixes apparent neighboring toggle changes; first/second isolated saves pass, course-bound IDs; final Strategy/Creation ON, Coding OFF.
 - [x] B: recent unfinished lesson Continue learning card, visual completion, protected printable certificates derived only from existing completion stats; selection/access/certificate tests.
