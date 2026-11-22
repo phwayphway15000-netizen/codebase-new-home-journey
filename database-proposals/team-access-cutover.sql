@@ -365,5 +365,7 @@ DROP POLICY IF EXISTS announcements_update ON public.announcements;
 CREATE POLICY announcements_update ON public.announcements FOR UPDATE TO authenticated USING (public.lms_has_permission('announcements.manage')) WITH CHECK (public.lms_has_permission('announcements.manage'));
 
 -- Grant only safe code metadata, never hash/plaintext; direct reads re-evaluate caller grants.
+-- Live preflight 2026-11-22: anon/authenticated hold table-level SELECT (incl. code_hash); remove it before column grants.
+REVOKE SELECT ON public.redeem_codes FROM anon, authenticated;
 GRANT SELECT(id,course_id,order_id,assigned_to,expires_at,redeemed_by,redeemed_at,revoked_at,created_at) ON public.redeem_codes TO authenticated;
 CREATE POLICY codes_metadata_read ON public.redeem_codes FOR SELECT TO authenticated USING(public.lms_has_permission('enrollments.manage'));

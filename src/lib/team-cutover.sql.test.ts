@@ -11,6 +11,7 @@ beforeAll(async()=>{
  for(const f of readdirSync('drizzle/migrations').filter(f=>f.endsWith('.sql')&&f<'0020').sort()) await db.exec(readFileSync('drizzle/migrations/'+f,'utf8'));
  await db.exec(readFileSync('database-proposals/team-access-preparation.sql','utf8'));
  await db.exec(`INSERT INTO auth.users(id,email,email_confirmed_at) VALUES('${super1}','thawzinaung107@gmail.com',now()),('${super2}','collin@myanants.com',now()),('${staff}','staff@example.test',now()),('${other}','other@example.test',now()); INSERT INTO user_roles(user_id,role) VALUES('${staff}','admin'),('${other}','admin');INSERT INTO team_super_admins VALUES('${super1}'),('${super2}'); INSERT INTO team_access_config VALUES(true,false);`);
+ await db.exec('GRANT SELECT ON public.redeem_codes TO anon, authenticated'); // mirror live preflight table-level grant
  await db.exec(readFileSync('database-proposals/team-access-cutover.sql','utf8'));
  await db.exec('UPDATE team_access_config SET enabled=true;');await as(super1);
 },30000);
