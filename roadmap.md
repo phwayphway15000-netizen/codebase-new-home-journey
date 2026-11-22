@@ -394,3 +394,4 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [x] Fix lesson completion ended signal (preview)
 - [x] Owner separately performed single 30/30 canonical backfill and published b1f2efc; read-only release/data verification completed 2026-11-22 (see post-release report).
 - [ ] BLOCKED: genuine approved enrolled/admin sessions for real playback/progress E2E and exact-origin Bunny diagnosis remain unavailable; no resets or allowlist edits authorized in verify-only follow-up.
+- [x] Team Access Stage A (0021), B (publish verified), C (activated 2026-11-22). Open: genuine owner sign-in check of /admin and /admin/team.
