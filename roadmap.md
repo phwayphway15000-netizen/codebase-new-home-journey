@@ -1,3 +1,10 @@
+## Three approved preview improvements — 2026-11-22
+- [x] A: original rendering fails tied-date refetch interaction; created_at+ID order fixes apparent neighboring toggle changes; first/second isolated saves pass, course-bound IDs; final Strategy/Creation ON, Coding OFF.
+- [x] B: recent unfinished lesson Continue learning card, visual completion, protected printable certificates derived only from existing completion stats; selection/access/certificate tests.
+- [x] C: six cropped actual-interface screenshots, short Burmese guide captions and help links, optional validated admin guide-video setting (no URL/row created), plain Burmese auth/payment validation/errors.
+- [x] 460 tests pass/1 skipped, build OK; 390/1280 genuine public pages plus explicitly isolated in-memory actual student component checks, no records submitted, no publication. Report `.lovable/three-improvements-2026-11-22.md`.
+- [ ] BLOCKED: authenticated admin/student E2E unavailable (specific QA session approval unavailable). OTP/recovery and payment guidance lack screenshots of completed live steps; no emails/payments/enrollments/progress created to stage them. Owner video URL awaited; player correctly hidden.
+
 ## Admin-controlled homepage featured courses — 2026-11-22
 - [x] Added default-off featured flag with initial Strategy/Creation on and Coding off; existing public/admin RLS retained unchanged.
 - [x] Admin-only immediate-save switches, role-checked single-field mutation and admin/academy cache invalidation; homepage flag-only unlimited selection, whole-section empty hiding; progressive loading retained.

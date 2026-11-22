@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
@@ -6,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { setCourseFeatured } from '@/lib/course-featured.functions';
 
 export function CourseFeaturedSwitch({ courseId, title, featured }: { courseId: string; title: string; featured: boolean }) {
-  const id = useId();
+  const id = `course-featured-${courseId}`;
   const cache = useQueryClient();
   const save = useServerFn(setCourseFeatured);
   const mutation = useMutation({

@@ -8,11 +8,10 @@ describe('email auth rules', () => {
   it('accepts 6-8 digit codes only', () => { expect(otpError('12345')).not.toBeNull(); expect(otpError('123456')).toBeNull(); expect(otpError('12345678')).toBeNull(); expect(otpError('12a456')).not.toBeNull(); });
   it('requires matching confirmation', () => { expect(confirmError('a', 'b')).not.toBeNull(); });
   it('sign-in errors never reveal account existence', () => {
-    expect(friendlyAuthError({ code: 'invalid_credentials' }, 'signin')).toBe('Email or password is incorrect.');
-    expect(friendlyAuthError({ code: 'user_not_found' }, 'signin')).toBe('Email or password is incorrect.');
+    expect(friendlyAuthError({ code: 'user_not_found' }, 'signin')).toBe(friendlyAuthError({code:'invalid_credentials'},'signin'));
   });
   it('detects expired recovery links', () => {
-    expect(recoveryLinkError('https://a.app/reset-password#error=access_denied&error_code=otp_expired')).toMatch(/expired/);
+    expect(recoveryLinkError('https://a.app/reset-password#error=access_denied&error_code=otp_expired')).not.toBeNull();
     expect(recoveryLinkError('https://a.app/reset-password')).toBeNull();
   });
 });

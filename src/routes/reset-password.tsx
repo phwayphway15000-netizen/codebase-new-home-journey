@@ -33,7 +33,7 @@ export function ResetPasswordPage() {
     const t = setTimeout(async () => {
       const { data: s } = await supabase.auth.getSession();
       setState(cur => cur !== 'checking' ? cur : s.session ? 'ready' : 'invalid');
-      setLinkError(l => l || 'This reset link is invalid or has already been used. Request a new one.');
+      setLinkError(l => l || 'ဒီလင့်ခ်ကို သုံးမရတော့ပါ။ လင့်ခ်အသစ် ပြန်တောင်းပါ။');
     }, 1200);
     return () => { clearTimeout(t); data.subscription.unsubscribe(); };
   }, []);
@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
       if (err) { setError(friendlyAuthError(err, 'update')); return; }
       setState('done');
       setTimeout(() => navigate({ to: '/dashboard', replace: true }), 1500);
-    } catch { setError('Network problem. Check your connection and try again.'); } finally { setBusy(false); }
+    } catch { setError('အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။'); } finally { setBusy(false); }
   }
 
   return <PageShell><div className="mx-auto w-full max-w-md py-12 sm:py-16">

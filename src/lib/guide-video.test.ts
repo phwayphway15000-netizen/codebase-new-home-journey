@@ -1,0 +1,4 @@
+import {expect,it} from 'vitest';
+import {guideVideo} from './guide-video';
+it('accepts HTTPS MP4 and exact Bunny public guide embeds',()=>{expect(guideVideo('https://example.com/guide.mp4')?.kind).toBe('mp4');expect(guideVideo('https://iframe.mediadelivery.net/embed/123/55555555-5555-4555-8555-555555555555')?.kind).toBe('bunny');});
+it('hides empty and unsafe/unknown media',()=>{for(const v of ['',null,'javascript:alert(1)','http://example.com/a.mp4','https://other.com/embed/video','https://user:pass@example.com/a.mp4','https://iframe.mediadelivery.net/embed/123/55555555-5555-4555-8555-555555555555?token=secret'])expect(guideVideo(v)).toBeNull();});

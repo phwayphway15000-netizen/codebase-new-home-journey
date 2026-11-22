@@ -1,0 +1,13 @@
+import {render,screen,cleanup} from '@testing-library/react';
+import {afterEach,expect,it,vi} from 'vitest';
+const m=vi.hoisted(()=>({stats:[] as {lesson_id:string;completed_at:string|null}[],enrolled:true}));
+vi.mock('@/lib/lms-query',()=>({studentQuery:{queryKey:['student']},academyQuery:{queryKey:['academy']}}));
+vi.mock('@tanstack/react-query',()=>({useSuspenseQuery:(q:{queryKey:string[]})=>({data:q.queryKey[0]==='student'?{profile:{display_name:'Preview student',email:'preview'},enrollments:m.enrolled?[{course_id:'c',revoked_at:null}]:[],watchStats:m.stats}:{courses:[{id:'c',title:'Course',slug:'course'}],modules:[{id:'m',course_id:'c',position:0}],lessons:[{id:'l',module_id:'m',position:0,status:'published',video_status:'ready'}]}})}));
+vi.mock('@tanstack/react-router',()=>({createFileRoute:()=> (options:object)=>({...options,useParams:()=>({slug:'course'})}),Link:({children}:{children:React.ReactNode})=><a>{children}</a>}));
+vi.mock('@/components/academy/Workspace',()=>({Workspace:({children}:{children:React.ReactNode})=><div>{children}</div>}));
+import {Route} from './certificate.$slug';
+const Component=Route.options?.component??(Route as unknown as {component:React.ComponentType}).component;
+afterEach(cleanup);
+it('no printable certificate without 100 percent completion',()=>{m.enrolled=true;m.stats=[];if(!Component)throw new Error('component missing');render(<Component/>);expect(screen.queryByRole('button',{name:'Print / Save as PDF'})).toBeNull();});
+it('100 percent caller-enrolled completion enables printing',()=>{m.enrolled=true;m.stats=[{lesson_id:'l',completed_at:'2026-11-22'}];if(!Component)throw new Error('component missing');render(<Component/>);expect(screen.getByRole('button',{name:'Print / Save as PDF'})).toBeEnabled();});
+it('completion for an unenrolled caller never grants a certificate view',()=>{m.enrolled=false;m.stats=[{lesson_id:'l',completed_at:'2026-11-22'}];if(!Component)throw new Error('component missing');render(<Component/>);expect(screen.queryByRole('button',{name:'Print / Save as PDF'})).toBeNull();});

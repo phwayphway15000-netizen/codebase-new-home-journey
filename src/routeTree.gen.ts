@@ -37,6 +37,7 @@ import { Route as AuthenticatedAdminCoursesRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminStudentsRouteImport } from './routes/_authenticated/admin.students'
+import { Route as AuthenticatedCertificateSlugRouteImport } from './routes/_authenticated/certificate.$slug'
 import { Route as AuthenticatedLearnSlugRouteImport } from './routes/_authenticated/learn.$slug'
 import { Route as ApiPublicHealthzRouteImport } from './routes/api/public/healthz'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -188,6 +189,12 @@ const AuthenticatedAdminStudentsRoute =
     path: '/students',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedCertificateSlugRoute =
+  AuthenticatedCertificateSlugRouteImport.update({
+    id: '/certificate/$slug',
+    path: '/certificate/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLearnSlugRoute = AuthenticatedLearnSlugRouteImport.update({
   id: '/learn/$slug',
   path: '/learn/$slug',
@@ -242,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/students': typeof AuthenticatedAdminStudentsRoute
+  '/certificate/$slug': typeof AuthenticatedCertificateSlugRoute
   '/learn/$slug': typeof AuthenticatedLearnSlugRoute
   '/api/public/healthz': typeof ApiPublicHealthzRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -275,6 +283,7 @@ export interface FileRoutesByTo {
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/students': typeof AuthenticatedAdminStudentsRoute
+  '/certificate/$slug': typeof AuthenticatedCertificateSlugRoute
   '/learn/$slug': typeof AuthenticatedLearnSlugRoute
   '/api/public/healthz': typeof ApiPublicHealthzRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -311,6 +320,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/students': typeof AuthenticatedAdminStudentsRoute
+  '/_authenticated/certificate/$slug': typeof AuthenticatedCertificateSlugRoute
   '/_authenticated/learn/$slug': typeof AuthenticatedLearnSlugRoute
   '/api/public/healthz': typeof ApiPublicHealthzRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -347,6 +357,7 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/students'
+    | '/certificate/$slug'
     | '/learn/$slug'
     | '/api/public/healthz'
     | '/admin/'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/students'
+    | '/certificate/$slug'
     | '/learn/$slug'
     | '/api/public/healthz'
     | '/admin'
@@ -415,6 +427,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/students'
+    | '/_authenticated/certificate/$slug'
     | '/_authenticated/learn/$slug'
     | '/api/public/healthz'
     | '/_authenticated/admin/'
@@ -642,6 +655,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/certificate/$slug': {
+      id: '/_authenticated/certificate/$slug'
+      path: '/certificate/$slug'
+      fullPath: '/certificate/$slug'
+      preLoaderRoute: typeof AuthenticatedCertificateSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/learn/$slug': {
       id: '/_authenticated/learn/$slug'
       path: '/learn/$slug'
@@ -712,6 +732,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMyCoursesRoute: typeof AuthenticatedMyCoursesRoute
   AuthenticatedPaymentsRoute: typeof AuthenticatedPaymentsRoute
   AuthenticatedRedeemRoute: typeof AuthenticatedRedeemRoute
+  AuthenticatedCertificateSlugRoute: typeof AuthenticatedCertificateSlugRoute
   AuthenticatedLearnSlugRoute: typeof AuthenticatedLearnSlugRoute
 }
 
@@ -722,6 +743,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMyCoursesRoute: AuthenticatedMyCoursesRoute,
   AuthenticatedPaymentsRoute: AuthenticatedPaymentsRoute,
   AuthenticatedRedeemRoute: AuthenticatedRedeemRoute,
+  AuthenticatedCertificateSlugRoute: AuthenticatedCertificateSlugRoute,
   AuthenticatedLearnSlugRoute: AuthenticatedLearnSlugRoute,
 }
 

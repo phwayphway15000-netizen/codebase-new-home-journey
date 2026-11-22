@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { PageShell } from '@/components/academy/PageShell';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { GuideHelpLink } from '@/components/academy/GuideHelpLink';
 import { pageHead } from '@/lib/metadata';
 import { oauthReturnPath } from '@/lib/oauth-return-path';
 import { beginAnnouncementLogin, cancelAnnouncementLogin } from '@/lib/announcement-login';
@@ -57,11 +58,11 @@ export function AuthPage() {
   function go(m: Mode) { setMode(m); setError(''); setNotice(''); setTouched(false); setPassword(''); setConfirm(''); setCode(''); }
 
   const eErr = touched ? emailError(email) : null;
-  const pErr = touched && mode === 'signup' ? passwordError(password) : touched && mode === 'signin' && !password ? 'Enter your password.' : null;
+  const pErr = touched && mode === 'signup' ? passwordError(password) : touched && mode === 'signin' && !password ? 'သင့်စကားဝှက်ကို ထည့်ပေးပါ။' : null;
   const cErr = touched && mode === 'signup' ? confirmError(password, confirm) : null;
   const oErr = touched && mode === 'verify' ? otpError(code) : null;
 
-  async function run(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(''); setNotice(''); try { await fn(); } catch { cancelAnnouncementLogin(); setError('Network problem. Check your connection and try again.'); } finally { setBusy(false); } }
+  async function run(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(''); setNotice(''); try { await fn(); } catch { cancelAnnouncementLogin(); setError('အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။'); } finally { setBusy(false); } }
 
   function onSignIn(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email) || !password) return; void run(async () => {
     beginAnnouncementLogin();
@@ -111,7 +112,7 @@ export function AuthPage() {
     </form>}
     {mode === 'signup' && <form noValidate onSubmit={onSignUp} className="mt-8 space-y-4">
       {emailInput}
-      <Field id="new-password" label="Password" error={pErr} hint={`At least ${PASSWORD_MIN} characters, with a letter and a number.`}><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} aria-describedby={pErr ? 'new-password-error' : 'new-password-hint'} className="h-11" /></Field>
+      <Field id="new-password" label="Password" error={pErr} hint={`အနည်းဆုံး ${PASSWORD_MIN} လုံး၊ အင်္ဂလိပ်စာလုံးနဲ့ နံပါတ်ပါရပါမယ်။`}><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} aria-describedby={pErr ? 'new-password-error' : 'new-password-hint'} className="h-11" /></Field>
       <Field id="confirm-password" label="Confirm password" error={cErr}><Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} aria-invalid={!!cErr} className="h-11" /></Field>
       {submit('Create account')}
       <p className="text-sm">Already have an account? {link('Sign in', 'signin')}</p>
@@ -136,6 +137,6 @@ export function AuthPage() {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {notice === 'verify-offer' ? <Button type="button" variant="outline" className="h-11" onClick={() => { setMode('verify'); setError(''); setNotice(''); resend(); }}>Send verification code</Button> : notice && <p className="text-sm text-muted-foreground">{notice}</p>}
     </div>
-    <p className="mt-8 text-sm text-muted-foreground"><Link to="/">Back to courses</Link></p>
+    <GuideHelpLink flow={mode==='forgot'||mode==='forgot-sent'?'password':'account'}/><p className="mt-8 text-sm text-muted-foreground"><Link to="/">Back to courses</Link></p>
   </div></PageShell>;
 }

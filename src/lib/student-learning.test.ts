@@ -1,0 +1,13 @@
+import {expect,it} from 'vitest';
+import {continueLearning,certificateCompletion} from './student-learning';
+const courses=[{id:'a',slug:'a',title:'A'},{id:'b',slug:'b',title:'B'}];
+const modules=[{id:'ma',course_id:'a',position:0},{id:'mb',course_id:'b',position:0}];
+const lessons=[{id:'la',module_id:'ma',title:'First',position:0,status:'published',video_status:'ready'},{id:'lb',module_id:'mb',title:'Second',position:0,status:'published',video_status:'ready'}];
+const enrollments=courses.map(c=>({course_id:c.id,expires_at:'2099-01-01',revoked_at:null}));
+const positions=[{lesson_id:'la',position_seconds:10,updated_at:'2026-11-21T12:00:00Z'},{lesson_id:'lb',position_seconds:20,updated_at:'2026-11-22T12:00:00Z'}];
+it('continues the most recently watched in-progress lesson with the exact cursor',()=>{const result=continueLearning(courses,modules,lessons,enrollments,positions,[]);expect(result?.course.id).toBe('b');expect(result?.lesson.id).toBe('lb');expect(result?.position).toBe(20);});
+it('skips already completed lessons and courses',()=>{expect(continueLearning(courses,modules,lessons,enrollments,positions,[{lesson_id:'lb',completed_at:'2026-11-22'}])?.lesson.id).toBe('la');});
+it('excludes expired/revoked enrollments and non-ready lessons',()=>{expect(continueLearning(courses,modules,lessons,enrollments.map(e=>({...e,revoked_at:'2026-11-22'})),positions,[])).toBeNull();expect(continueLearning(courses,modules,lessons.map(l=>({...l,video_status:'processing'})),enrollments,positions,[])).toBeNull();});
+it('does not invent a continue selection for unstarted courses',()=>{expect(continueLearning(courses,modules,lessons,enrollments,[],[])).toBeNull();});
+it('certificate requires 100 percent of eligible lessons and uses latest completion date',()=>{const stats=[{lesson_id:'la',completed_at:'2026-11-21T12:00:00Z'},{lesson_id:'lb',completed_at:'2026-11-22T15:00:00Z'}];expect(certificateCompletion(['la','lb'],stats)).toEqual({done:2,total:2,percent:100,date:'2026-11-22'});expect(certificateCompletion(['la','lb'],stats.slice(0,1))).toBeNull();});
+it('does not certify empty courses or invalid completion timestamps',()=>{expect(certificateCompletion([],[])).toBeNull();expect(certificateCompletion(['la'],[{lesson_id:'la',completed_at:'not-a-date'}])).toBeNull();});

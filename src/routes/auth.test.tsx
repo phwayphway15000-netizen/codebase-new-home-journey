@@ -39,7 +39,7 @@ describe('email-only auth page', () => {
     auth.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials' } });
     render(<AuthPage />); type('Email', 'a@b.co'); type('Password', 'x');
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('အီးမေးလ် သို့မဟုတ် စကားဝှက် မမှန်ပါ။');
   });
   it('forgot password uses the /reset-password redirect and same message for any email', async () => {
     auth.resetPasswordForEmail.mockResolvedValue({ error: null });

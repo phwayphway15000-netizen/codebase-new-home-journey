@@ -1,12 +1,12 @@
-import {render,screen,cleanup} from '@testing-library/react';
+import {render,screen,cleanup,fireEvent,waitFor} from '@testing-library/react';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
-import {afterEach,expect,it,vi} from 'vitest';
-const m=vi.hoisted(()=>({courses:[{id:'strategy',title:'AI Marketing Strategy',is_featured:true,price_mmk:75000,access_days:30,status:'published',price_approved:true},{id:'creation',title:'AI Content Creation',is_featured:true,price_mmk:55000,access_days:60,status:'published',price_approved:true},{id:'coding',title:'AI Coding',is_featured:false,price_mmk:50000,access_days:30,status:'published',price_approved:true}]}));
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+const m=vi.hoisted(()=>({save:vi.fn(),courses:[{id:'11d019f1-cca8-49c2-97d1-baac20efd108',created_at:'2026-11-13T04:19:13.581318Z',title:'AI Marketing Strategy',is_featured:true,price_mmk:75000,access_days:30,status:'published',price_approved:true},{id:'b2a907b0-353a-445e-b172-253a3dba04b4',created_at:'2026-11-13T04:19:13.581318Z',title:'AI Content Creation',is_featured:true,price_mmk:55000,access_days:60,status:'published',price_approved:true},{id:'7830d122-3788-4497-b86a-cc5e3f32aca3',created_at:'2026-11-13T23:13:11Z',title:'AI Coding',is_featured:false,price_mmk:50000,access_days:30,status:'published',price_approved:true}]}));
 vi.mock('@tanstack/react-query',async()=>({...await vi.importActual('@tanstack/react-query'),useSuspenseQuery:()=>({data:{courses:m.courses,modules:[],lessons:[]}})}));
 vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn,createServerFn:()=>{const b={middleware:()=>b,inputValidator:()=>b,handler:()=>vi.fn()};return b;}}));
 vi.mock('@/lib/lms-query',()=>({adminQuery:{}}));
 vi.mock('@/lib/lms.functions',()=>({saveCourse:vi.fn(),reviewOrder:vi.fn(),issueCode:vi.fn(),revokeCode:vi.fn(),reissueCode:vi.fn(),getReceipt:vi.fn(),manageAccess:vi.fn(),saveCms:vi.fn(),saveSetting:vi.fn()}));
-vi.mock('@/lib/course-featured.functions',()=>({setCourseFeatured:vi.fn()}));
+vi.mock('@/lib/course-featured.functions',()=>({setCourseFeatured:m.save}));
 vi.mock('@/lib/bunny.functions',()=>({getStreamingReadiness:vi.fn()}));
 vi.mock('./Workspace',()=>({Workspace:({children}:{children:React.ReactNode})=><main>{children}</main>,Stat:()=>null,EmptyState:()=>null}));
 vi.mock('./CourseLessons',()=>({CourseLessons:()=>null}));
@@ -14,10 +14,30 @@ vi.mock('./AdminCourseProgress',()=>({AdminCourseProgress:()=>null}));
 vi.mock('./BunnyConnection',()=>({BunnyConnection:()=>null}));
 vi.mock('./BunnySecurity',()=>({BunnySecurity:()=>null}));
 vi.mock('./CourseEditor',()=>({CourseEditor:()=>null}));
+import {stableCourseOrder} from '@/lib/course-order';
 import {AdminCourses} from './AdminPages';
 afterEach(cleanup);
+beforeEach(()=>{m.courses=stableCourseOrder(m.courses);m.save.mockReset().mockImplementation(({data}:{data:{courseId:string;featured:boolean}})=>{const c=m.courses.find(c=>c.id===data.courseId);if(c)c.is_featured=data.featured;return Promise.resolve({id:data.courseId,is_featured:data.featured});});m.courses.forEach(c=>{c.is_featured=c.id!=='7830d122-3788-4497-b86a-cc5e3f32aca3';});});
 it('admin course management exposes one control per course with the approved initial state',()=>{
  render(<QueryClientProvider client={new QueryClient()}><AdminCourses/></QueryClientProvider>);
  expect(screen.getAllByRole('switch')).toHaveLength(3);
  for(const course of m.courses)expect(screen.getByRole('switch',{name:`Featured on homepage: ${course.title}`})).toHaveAttribute('aria-checked',String(course.is_featured));
+});
+it.each([0,1])('clicking course %s saves only that course and preserves list order',async index=>{
+ const cache=new QueryClient();const {rerender}=render(<QueryClientProvider client={cache}><AdminCourses/></QueryClientProvider>);
+ const target=m.courses[index];if(!target)throw new Error('fixture missing');const before=m.courses.map(c=>c.id);
+ const switches=screen.getAllByRole('switch');const control=switches[index];if(!control)throw new Error('switch missing');fireEvent.click(control);
+ await waitFor(()=>expect(m.save).toHaveBeenCalledExactlyOnceWith({data:{courseId:target.id,featured:false}}));
+ rerender(<QueryClientProvider client={cache}><AdminCourses/></QueryClientProvider>);
+ expect(m.courses.map(c=>c.id)).toEqual(before);
+ for(const [i,c] of m.courses.entries())expect(screen.getByRole('switch',{name:`Featured on homepage: ${c.title}`})).toHaveAttribute('aria-checked',String(i!==index&&i<2));
+});
+it('a tied-date refetch after saving first never swaps the first and second controls',async()=>{
+ const cache=new QueryClient();const {rerender}=render(<QueryClientProvider client={cache}><AdminCourses/></QueryClientProvider>);
+ const first=m.courses[0];if(!first)throw new Error('fixture missing');const order=m.courses.map(c=>c.title);
+ const firstSwitch=screen.getAllByRole('switch')[0];if(!firstSwitch)throw new Error('switch missing');fireEvent.click(firstSwitch);await waitFor(()=>expect(m.save).toHaveBeenCalledExactlyOnceWith({data:{courseId:first.id,featured:false}}));
+ const next=m.courses[1];if(!next)throw new Error('fixture missing');m.courses=[next,first,...m.courses.slice(2)];
+ rerender(<QueryClientProvider client={cache}><AdminCourses/></QueryClientProvider>);
+ expect(screen.getAllByRole('switch').map(s=>s.getAttribute('aria-label'))).toEqual(order.map(t=>`Featured on homepage: ${t}`));
+ expect(screen.getAllByRole('switch')[0]).toHaveAttribute('aria-checked','false');expect(screen.getAllByRole('switch')[1]).toHaveAttribute('aria-checked','true');
 });

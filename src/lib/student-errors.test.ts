@@ -1,0 +1,3 @@
+import {expect,it} from 'vitest';
+import {paymentError} from './student-errors';
+it('plain provider error objects follow the same mapping as thrown errors',()=>{expect(paymentError({message:'upload failed'})).toBe(paymentError(new Error('upload failed')));expect(paymentError({message:'already submitted'})).not.toBe(paymentError(new Error('upload failed')));expect(paymentError('missing receipt')).not.toBe(paymentError('unknown'));});
