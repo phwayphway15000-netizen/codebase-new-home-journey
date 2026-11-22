@@ -47,10 +47,11 @@ export function TrackedLessonPlayer({ url, lessonId, userId, duration, initialPo
     const readyTimer = setTimeout(() => { if (alive) setNotice('Position tracking is unavailable.'); }, 15000);
     let bridge: ReturnType<typeof connectBunnyPlayer> | undefined;
     // Segments are sent in order; failures are dropped (fail closed, never inflate coverage).
+    // Queued reports still flush after navigation/unmount, but only while the same account owns the cache.
     let chain = Promise.resolve();
     const tracker = new SegmentTracker(segment => {
       chain = chain.then(async () => {
-        if (!alive || !owned()) return;
+        if (!owned()) return;
         try {
           const r = await reportRef.current({ data: { lessonId, from: segment.from, to: Math.min(segment.to, duration + 1), ended: segment.ended } });
           cache.setQueryData(studentQuery.queryKey, previous => {

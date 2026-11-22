@@ -30,7 +30,8 @@ it('requires event listener correlation and finite valid position payloads', () 
 });
 it('detects play/pause/ended and correlates callback-style current-time replies', () => {
   initialize();
-  for (const name of ['play','pause','ended']) { message(envelope(name, undefined, id(name))); expect(onEvent).toHaveBeenLastCalledWith(name); }
+  for (const name of ['play','pause']) { message(envelope(name, undefined, id(name))); expect(onEvent).toHaveBeenLastCalledWith(name); }
+  message(envelope('ended', undefined, id('ended')));
   const last = send.mock.calls.at(-1)?.[0]; const request = JSON.parse(String(last));
   expect(request.method).toBe('getCurrentTime');
   message(envelope('getCurrentTime', 98, request.listener)); expect(onEvent).toHaveBeenLastCalledWith('ended', 98);
@@ -38,4 +39,26 @@ it('detects play/pause/ended and correlates callback-style current-time replies'
 it('unsubscribes and ignores departed iframe events', () => {
   initialize(); const listener = id('timeupdate'); bridge.destroy();
   message(envelope('timeupdate', { seconds: 5, duration: 100 }, listener)); expect(onEvent).not.toHaveBeenCalled();
+});it('ended waits for the timed reply before dispatching', () => {
+  initialize(); message(envelope('ended', undefined, id('ended')));
+  expect(onEvent).not.toHaveBeenCalled();
+  const req = JSON.parse(String(send.mock.calls.at(-1)?.[0])); expect(req.method).toBe('getCurrentTime');
+  message(envelope('getCurrentTime', 30, 'forged')); expect(onEvent).not.toHaveBeenCalled();
+  message(envelope('getCurrentTime', 30, req.listener), 'https://evil.example'); expect(onEvent).not.toHaveBeenCalled();
+  message(envelope('getCurrentTime', 30, req.listener)); expect(onEvent).toHaveBeenCalledExactlyOnceWith('ended', 30);
+});
+it('ended falls back untimed when the player does not answer, and a late timed reply still corrects', () => {
+  vi.useFakeTimers();
+  try {
+    initialize(); message(envelope('ended', undefined, id('ended')));
+    const req = JSON.parse(String(send.mock.calls.at(-1)?.[0]));
+    vi.advanceTimersByTime(1500); expect(onEvent).toHaveBeenCalledExactlyOnceWith('ended');
+    message(envelope('getCurrentTime', 30, req.listener)); expect(onEvent).toHaveBeenLastCalledWith('ended', 30);
+    expect(onEvent).toHaveBeenCalledTimes(2);
+  } finally { vi.useRealTimers(); }
+});
+it('destroy cancels a pending ended fallback', () => {
+  vi.useFakeTimers();
+  try { initialize(); message(envelope('ended', undefined, id('ended'))); bridge.destroy(); vi.advanceTimersByTime(2000); expect(onEvent).not.toHaveBeenCalled(); }
+  finally { vi.useRealTimers(); }
 });

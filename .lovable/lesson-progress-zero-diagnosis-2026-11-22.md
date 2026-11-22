@@ -18,3 +18,11 @@ Tests added: pause-before-ended, untimed ended, replay. Suite: 463 passed / 1 sk
 - `lesson_progress.completed` stays legacy (not used for % per completion policy); changing it needs a migration.
 - Real browser E2E blocked: no QA student credentials in this session (password reset needs owner consent). Bunny production domain allowlist (previous report) may still block playback on lms.aitoolsbydavid.space.
 - Live site needs publishing to receive the fix.
+
+## Amendment (07:45 UTC) — stale end-playhead hardening (preview, not published)
+Residual bug: the first untimed `ended` used a stale last-known time (e.g. 26s on a 30s lesson, below the server's duration-2 cutoff) and dedupe discarded the accurate `ended(30)` that followed.
+- Bridge: when the player supports getCurrentTime, `ended` is held until the correlated timed reply (exact origin + frame + listener id; forged/foreign replies ignored). Bounded 1.5s untimed fallback; a late timed reply is still delivered. Destroy cancels the fallback.
+- Tracker: at most one corrective zero-length end marker per playthrough, only for a strictly higher genuine time; reset on replay. End markers never add coverage; a timed end far past the last timeupdate is treated as a seek gap. Server still requires 90% unique coverage, is idempotent on completed_at.
+- Player: queued final reports are no longer dropped on immediate lesson navigation; still dropped if the cached account changes.
+- Tests: pause→untimed→timed(30) with stale 26 (fails on prior code), bounded correction, seek gap, unresponsive fallback, bridge wait/forged/fallback+late/destroy. Suite 470 passed / 1 skipped.
+- Still blocked: real browser E2E (QA credentials), 30/30 backfill approval, publishing, Bunny domain allowlist. No DB changes.

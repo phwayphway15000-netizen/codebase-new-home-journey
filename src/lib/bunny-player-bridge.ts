@@ -11,6 +11,9 @@ export function connectBunnyPlayer(frame: HTMLIFrameElement, url: string, callba
   const ids = new Map<string, string>();
   let ready = false; let stopped = false; let canReadTime = false;
   let timeRequest: { id: string; name: PlayerEvent } | undefined;
+  // Ended waits for the player's own timed reply (true EOF playhead); bounded untimed fallback if it never answers.
+  let endRequest: { id: string; fallback: ReturnType<typeof setTimeout> | undefined } | undefined;
+  const END_FALLBACK_MS = 1500;
   function send(method: string, value?: unknown, listener?: string) {
     if (stopped) return;
     frame.contentWindow?.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method,
@@ -36,6 +39,13 @@ export function connectBunnyPlayer(frame: HTMLIFrameElement, url: string, callba
       return;
     }
     const name = message['event'];
+    if (ready && name === 'getCurrentTime' && endRequest && message['listener'] === endRequest.id) {
+      const seconds = message['value']; const pending = endRequest; endRequest = undefined;
+      if (pending.fallback) clearTimeout(pending.fallback);
+      if (typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0) callbacks.event('ended', seconds);
+      else if (pending.fallback) callbacks.event('ended');
+      return;
+    }
     if (ready && name === 'getCurrentTime' && timeRequest && message['listener'] === timeRequest.id) {
       const seconds = message['value']; const requested = timeRequest; timeRequest = undefined;
       if (typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0) callbacks.event(requested.name, seconds);
@@ -48,6 +58,13 @@ export function connectBunnyPlayer(frame: HTMLIFrameElement, url: string, callba
       const { seconds, duration } = value as Record<string, unknown>;
       if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0 || typeof duration !== 'number' || !Number.isFinite(duration) || duration <= 0 || seconds > duration + 1) return;
       callbacks.event('timeupdate', seconds);
+    } else if (name === 'ended' && canReadTime) {
+      if (endRequest?.fallback) clearTimeout(endRequest.fallback);
+      const id = crypto.randomUUID();
+      const request: { id: string; fallback: ReturnType<typeof setTimeout> | undefined } = { id, fallback: undefined };
+      // On timeout dispatch untimed ended but keep listening: a late timed reply still corrects the playhead.
+      request.fallback = setTimeout(() => { request.fallback = undefined; if (!stopped) callbacks.event('ended'); }, END_FALLBACK_MS);
+      endRequest = request; send('getCurrentTime', undefined, id);
     } else if (name === 'play' || name === 'pause' || name === 'ended') {
       callbacks.event(name);
       if (canReadTime) { const id = crypto.randomUUID(); timeRequest = { id, name }; send('getCurrentTime', undefined, id); }
@@ -59,6 +76,7 @@ export function connectBunnyPlayer(frame: HTMLIFrameElement, url: string, callba
   return {
     seek: (seconds: number) => { if (ready && Number.isFinite(seconds) && seconds >= 0) send('setCurrentTime', seconds); },
     destroy: () => {
+      if (endRequest?.fallback) clearTimeout(endRequest.fallback); endRequest = undefined;
       for (const [name, id] of ids) send('removeEventListener', name, id);
       stopped = true; window.removeEventListener('message', receive); ids.clear(); timeRequest = undefined;
     },

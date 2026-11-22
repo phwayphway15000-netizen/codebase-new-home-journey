@@ -39,4 +39,22 @@ describe('status and percent', () => {
   it('replay after ended can end again', () => {
     expect(run(t => { t.play(28); t.time(30); t.ended(30); t.play(0); t.time(2); t.ended(2); }).filter(s => s.ended).length).toBe(2);
   });
+  it('stale playhead: pause→untimed ended→timed ended(30) sends a corrective end marker without coverage', () => {
+    const out = run(t => { t.play(0); for (let s = 1; s <= 26; s++) t.time(s); t.pause(); t.ended(); t.ended(30); });
+    expect(out.filter(s => !s.ended)).toEqual([{ from: 0, to: 15, ended: false }, { from: 15, to: 26, ended: false }]);
+    expect(out.filter(s => s.ended)).toEqual([{ from: 26, to: 26, ended: true }, { from: 30, to: 30, ended: true }]);
+    expect(out.every(s => !s.ended || s.to === s.from)).toBe(true);
+  });
+  it('correction is bounded to one and never lower/equal', () => {
+    const ends = run(t => { t.play(0); t.time(1); t.pause(); t.ended(); t.ended(1); t.ended(30); t.ended(31); }).filter(s => s.ended);
+    expect(ends).toEqual([{ from: 1, to: 1, ended: true }, { from: 30, to: 30, ended: true }]);
+  });
+  it('timed ended far beyond last timeupdate while playing is a seek gap, not coverage', () => {
+    const out = run(t => { t.play(0); t.time(2); t.ended(30); });
+    expect(out.filter(s => !s.ended)).toEqual([{ from: 0, to: 2, ended: false }]);
+    expect(out.filter(s => s.ended)).toEqual([{ from: 30, to: 30, ended: true }]);
+  });
+  it('unresponsive time: untimed fallback alone uses last known playhead', () => {
+    expect(run(t => { t.play(0); for (let s = 1; s <= 29; s++) t.time(s); t.pause(); t.ended(); }).filter(s => s.ended)).toEqual([{ from: 29, to: 29, ended: true }]);
+  });
 });
