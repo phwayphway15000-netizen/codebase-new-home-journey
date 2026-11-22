@@ -1,3 +1,11 @@
+## Two approved QA-student password resets and genuine preview E2E — 2026-11-22
+- [x] Validate exact A/B confirmed student IDs, zero enrollments, counts and non-QA identity/enrollment/role fingerprints before writes.
+- [x] Reset only A/B once with official server-side Admin Auth, HTTP 200 each; random credentials protected 0600 in ephemeral context.
+- [x] Genuine A/B UI login/read/isolation/RLS/relogin/reload/refresh/focus/routes/two-tab deduplication and 320/390/768/1280 popup/bell/dashboard QA pass; 28 focused tests pass, preview build OK.
+- [ ] Student realtime requires retained QA-admin password; absent after sandbox reset, no admin reset or impersonation authorized.
+- [x] Final readback/report: 13 accounts/4 enrollments/3 admins/2 notices/3 receipts. Roles/enrollments unchanged; no frontend publication/email/new accounts/deletion. Report `.lovable/qa-student-password-e2e-2026-11-22.md`.
+- [ ] Strict non-QA auth preservation cannot be certified: 11-account non-secret fingerprint changed, one existing account updated_at advanced during testing; no non-QA Admin Auth write issued, cause unverified.
+
 ## Owner-authorized shared test-site broadcast E2E — 2026-11-22
 - [x] Published notifications confirmed; baseline 10 accounts/4 enrollments/2 admins/1 existing notice/0 receipts. All are owner-confirmed test accounts.
 - [x] Two disposable confirmed unenrolled students created through Admin Auth without emails; actual browser password login HTTP 200. Existing identities/roles untouched.
@@ -5,7 +13,7 @@
 - [x] Real populated bell fails at 320/390/768/1280 in published and preview: DB timezone-offset expiry rejected by client datetime schema; login popup absent. 34 isolated/mock tests pass but do not substitute for failed E2E.
 - [x] Approved continuation: ISO Z/offset fix plus outgoing-auth-tree/atomic-popup claim fixes; 11 regressions; full suite 420 passed/1 skipped; preview build OK. No frontend publication.
 - [x] Exactly one new QA admin `e672b652-4b55-4e64-9385-b1e673b18cc1` created, new role only. Genuine preview compose/publish created one notice `f9ef8acb-e4c5-4643-b939-749ca2821aed`; real read/relogin, token/reload/tabs, same-admin-session realtime, unpublish, elapsed expiry and archive pass; retained rows. Counts 13 accounts/4 enrollments/3 admins/2 notices/2 receipts. Report `.lovable/broadcast-approved-preview-e2e-2026-11-22.md`.
-- [ ] Fresh student A/B isolation/RLS/realtime E2E blocked by lost temporary passwords; requires separate reset approval for ONLY the existing two QA student IDs, never duplicate students. 320 popup fits but underlying dashboard admin button group overflows (outside notification scope).
+- [x] Fresh A/B password/UI/read/isolation/RLS and session/responsive E2E completed after exact-two-account reset approval; see current report. Student realtime mutation still blocked by lost QA-admin password; admin-only 320 overflow remains historical.
 - [x] Report `.lovable/broadcast-real-e2e-2026-11-22.md`; original accounts 10, enrollments 4, admins 2, announcements 1, legacy progress 1, watch stats 0 preserved; total accounts now 12/QA receipts 1. Migration 0018 intact; no publish.
 
 ## In-app announcement center — preview only
@@ -13,7 +21,7 @@
 - [x] Isolated tests pass; managed additive 0018 applied: central announcements/self-only receipts/admin RLS, no broadcasts or receipt writes; 10 accounts/4 enrollments/2 admin roles preserved.
 - [x] Admin compose/preview/publish/archive/history, bell/read states, and session-scoped reauthentication popup with cross-tab deduplication implemented.
 - [x] 409 tests passed / 1 intentional skip; preview build OK; 320/390/768/1280 mocked browser interactions pass with no overflow/page errors. Report: .lovable/announcements-preview-review.md. No frontend publication.
-- [ ] Real populated multi-account/realtime E2E: owner now authorizes existing shared test backend; access to a genuine administrator login remains to be established. Web Locks/storage unavailable means bell-only fallback.
+- [x] Real populated A/B isolation/session/responsive E2E completed; real QA-admin E2E previously completed. Fresh A/B broadcast-event propagation remains blocked by lost QA-admin password, not by student sign-in. Web Locks/storage unavailable means bell-only fallback.
 
 ## Owner-authorized logo email test — 2026-11-21, preview only
 - [x] Verify active sender; scaffold official app-email registry/helper/authorized preview and faithfully rasterize the approved public SVG logo to PNG.
