@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Bell, Check, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -11,9 +11,10 @@ import { getAnnouncements, readAnnouncement } from '@/lib/announcements.function
 import { announcementSchema, isActiveAnnouncement, isUnread, latestAnnouncement, type Announcement } from '@/lib/announcements';
 import { claimAnnouncementLogin, pendingAnnouncementLogin, receiveAnnouncementLogin, sessionIdentity } from '@/lib/announcement-login';
 import { subscribeAnnouncementRefresh } from '@/lib/announcement-refresh';
+import { CenterContext } from './NotificationBell';
+export { NotificationBell } from './NotificationBell';
 
 const feedSchema = z.object({ total: z.number(), unread: z.number(), rows: z.array(announcementSchema.extend({ id: z.string(), created_at: z.string(), updated_at: z.string(), published_at: z.string().nullable(), read_at: z.string().nullable().optional() })) });
-const CenterContext = createContext<{ unread: number; open: () => void } | null>(null);
 
 export function AnnouncementMessage({ announcement }: { announcement: Announcement }) {
   return <div className="min-w-0 space-y-4"><p className="text-xs font-medium capitalize text-muted-foreground">{announcement.severity} · {new Date(announcement.published_at ?? announcement.created_at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}</p><p className="whitespace-pre-wrap break-words text-sm leading-6">{announcement.content}</p>{announcement.expires_at && <p className="text-xs text-muted-foreground">Available until {new Date(announcement.expires_at).toLocaleString('en')}</p>}</div>;
@@ -112,10 +113,4 @@ export function NotificationProvider({ children, popupEnabled = true }: { childr
     </DialogContent></Dialog>}
     <Dialog open={!!visiblePopup} onOpenChange={v => { if (!v) setPopup(null); }}><DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto"><DialogHeader><DialogTitle className="break-words pr-5">{visiblePopup?.title}</DialogTitle><DialogDescription>Latest academy announcement</DialogDescription></DialogHeader>{visiblePopup && <><AnnouncementMessage announcement={visiblePopup}/>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex flex-wrap gap-3"><Button className="min-h-11" disabled={!!busy} onClick={async () => { if (await markRead(visiblePopup)) setPopup(null); }}>{busy ? 'Saving…' : 'Mark read & close'}</Button><Button className="min-h-11" variant="outline" onClick={() => setPopup(null)}>Dismiss</Button></div></>}</DialogContent></Dialog>
   </CenterContext.Provider>;
-}
-
-export function NotificationBell() {
-  const center = useContext(CenterContext);
-  if (!center) return null;
-  return <Button variant="outline" className="relative size-11 shrink-0" size="icon" title="Notifications" aria-label={`Notifications${center.unread ? `, ${center.unread} unread` : ''}`} onClick={center.open}><Bell className="size-5"/>{center.unread > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{center.unread > 99 ? '99+' : center.unread}</span>}</Button>;
 }

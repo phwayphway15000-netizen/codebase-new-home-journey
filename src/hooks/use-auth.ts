@@ -2,7 +2,6 @@ import { createContext, createElement, useContext, useEffect, useState, type Rea
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
 import { prepareIdentityCache } from '@/lib/auth-cache';
 import { observeAnnouncementAuth } from '@/lib/announcement-login';
 
@@ -16,6 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let disposed = false;
     let authEventSeen = false;
     let pending = Promise.resolve();
+    let unsubscribe: (() => void) | undefined;
     function applySession(nextUser: User | null, event: string) {
       pending = pending.then(async () => {
         if (disposed) return;
@@ -32,16 +32,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       });
     }
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      observeAnnouncementAuth(event, session);
-      authEventSeen = true;
-      // Leave the auth callback before doing asynchronous query/router work.
-      queueMicrotask(() => applySession(session?.user ?? null, event));
-    });
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!authEventSeen) applySession(session?.user ?? null, 'INITIAL_SESSION');
-    });
-    return () => { disposed = true; data.subscription.unsubscribe(); };
+    void import('@/integrations/supabase/client').then(({ supabase }) => {
+      if (disposed) return;
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        observeAnnouncementAuth(event, session);
+        authEventSeen = true;
+        // Leave the auth callback before doing asynchronous query/router work.
+        queueMicrotask(() => applySession(session?.user ?? null, event));
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+      return supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!authEventSeen) applySession(session?.user ?? null, 'INITIAL_SESSION');
+      });
+    }).catch(() => { if (!disposed) applySession(null, 'INITIAL_SESSION'); });
+    return () => { disposed = true; unsubscribe?.(); };
   }, [router, queryClient]);
   return createElement(AuthContext.Provider, { value: { user, loading } }, children);
 }

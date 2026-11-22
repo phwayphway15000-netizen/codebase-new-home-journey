@@ -9,16 +9,24 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { AuthProvider } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { prepareIdentityCache } from "@/lib/auth-cache";
 import interFont from "@/assets/inter-latin.woff2.asset.json";
-import { NotificationProvider } from '@/components/academy/NotificationCenter';
+import logo from '@/assets/academy-logo.svg.asset.json';
+import { isProgressivePublicPath } from '@/lib/public-academy-query';
+import { PublicPagePending } from '@/components/academy/PublicLoading';
+const NotificationProvider = lazy(() => import('@/components/academy/NotificationCenter').then(m => ({ default: m.NotificationProvider })));
+
+function OptionalNotifications({ children, popupEnabled }: { children: ReactNode; popupEnabled: boolean }) {
+  const { user } = useAuth();
+  if (!user) return children;
+  return <Suspense fallback={children}><NotificationProvider popupEnabled={popupEnabled}>{children}</NotificationProvider></Suspense>;
+}
 
 function NotFoundComponent() {
   return (
@@ -86,6 +94,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // Browser-only: establish ownership before any child loader starts fetching.
     // SSR keeps its request-local client and never reads a browser session.
     if (typeof window === "undefined") return;
+    // Public pages are identity-independent. Do not delay their route on a
+    // session refresh; AuthProvider still establishes ownership in background.
+    if (isProgressivePublicPath(location.pathname) || location.pathname === '/auth' || location.pathname === '/reset-password') return;
+    const { supabase } = await import('@/integrations/supabase/client');
     const { data, error } = await supabase.auth.getSession();
     await prepareIdentityCache(context.queryClient, error ? null : data.session?.user.id ?? null);
   },
@@ -116,6 +128,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
+  pendingComponent: PublicPagePending,
+  pendingMs: 0,
 });
 
 function RootShell({ children }: { children: ReactNode }) {
@@ -123,8 +137,10 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <style>{`.academy-boot{min-height:100vh;padding:32px 24px;font-family:Arial,sans-serif}.academy-boot-brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600}.academy-boot-block{margin-top:32px;max-width:960px;height:240px;background:var(--surface);border:1px solid var(--border)}body:has(main)>.academy-boot,body:has([data-app-screen])>.academy-boot{display:none}`}</style>
       </head>
       <body>
+        <div className="academy-boot" role="status" aria-label="Loading Collin AI Marketing Academy"><div className="academy-boot-brand"><img src={logo.url} width="32" height="32" alt=""/>Collin AI Marketing Academy</div><p>Loading…</p><div aria-hidden="true" className="academy-boot-block"/></div>
         {children}
         <Scripts />
       </body>
@@ -142,7 +158,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider key={childRouteId}><NotificationProvider popupEnabled={childRouteId !== '/auth' && childRouteId !== '/reset-password'}><Outlet /></NotificationProvider></AuthProvider>
+      <AuthProvider key={childRouteId}><OptionalNotifications popupEnabled={childRouteId !== '/auth' && childRouteId !== '/reset-password'}><Outlet /></OptionalNotifications></AuthProvider>
       <Toaster />
     </QueryClientProvider>
   );

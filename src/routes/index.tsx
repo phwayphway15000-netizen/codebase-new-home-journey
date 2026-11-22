@@ -3,13 +3,18 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { NavigationSection } from "@/components/home/NavigationSection";
 import { DealsAndUpdatesHeroSection } from "@/components/home/DealsAndUpdatesHeroSection";
-import { CourseCatalogSection } from "@/components/home/CourseCatalogSection";
-import { academyQuery } from "@/lib/lms-query";
+import { lazy } from 'react';
+import { DeferredPublicSection } from '@/components/home/DeferredPublicSection';
+import { prefetchAcademy } from "@/lib/public-academy-query";
+import { CourseCardsLoading, ProgressivePublicData, PublicPagePending } from '@/components/academy/PublicLoading';
 const description =
   "Practical AI marketing courses: AI Marketing Strategy and AI Content Creation. Self-paced recorded lessons with limited-term access.";
+const CourseCatalogSection = lazy(() => import('@/components/home/CourseCatalogSection').then(m => ({ default: m.CourseCatalogSection })));
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(academyQuery),
+  loader: ({ context }) => { prefetchAcademy(context.queryClient); },
+  pendingComponent: PublicPagePending,
+  pendingMs: 0,
   head: () => ({
     meta: [
       { title: "Collin AI Marketing Academy" },
@@ -34,7 +39,7 @@ function Home() {
             <div><p className="mb-2 text-xs font-medium text-muted-foreground">FEATURED COURSES</p><h2 id="courses-heading" className="text-2xl font-semibold md:text-3xl">Build your next practical skill</h2></div>
             <Button asChild variant="outline"><Link to="/courses">Browse all courses</Link></Button>
           </div>
-          <CourseCatalogSection compact />
+          <DeferredPublicSection fallback={<CourseCardsLoading />}><ProgressivePublicData fallback={<CourseCardsLoading />}><CourseCatalogSection compact /></ProgressivePublicData></DeferredPublicSection>
         </section>
         <section id="how-it-works" aria-labelledby="learning-heading" className="scroll-mt-6 border-t py-7 md:py-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 id="learning-heading" className="text-2xl font-semibold">How learning works</h2><Link to="/how-it-works" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">See the full process</Link></div>

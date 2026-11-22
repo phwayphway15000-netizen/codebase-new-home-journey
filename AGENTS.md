@@ -64,3 +64,4 @@ use the editor.
 - Announcements are central, enrollment-independent authenticated reads with self-only receipts and admin/RLS writes; explicit login intent plus session ID and cross-tab Web Locks claims drives popups, not read state. Why: refresh/recovery/token events must never reopen broadcasts or leak private receipts.
 - Popup eligibility follows the keyed outlet's route identity, and visible commits occur inside guarded Web Locks claims. Why: departing auth trees or cancelled refetch effects must not consume unseen login popups.
 - Admin announcement saves send only empty shared-room refresh hints; clients throttle and re-read authenticated feeds, with ref-counted room teardown. Why: RLS hides archive updates from student postgres subscriptions; hints never grant access or carry private data.
+- Public loading/query/import rules live in src/components/home/AGENTS.md. Why: public render must not await data/auth; protected guards retain cache isolation.

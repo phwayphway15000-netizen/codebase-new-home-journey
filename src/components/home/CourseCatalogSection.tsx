@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { academyQuery } from "@/lib/lms-query";
+import { academyQuery } from "@/lib/public-academy-query";
 import { courses as courseImages, featuredCourses } from "./courses";
 import { responsiveImage } from "./responsive-images";
 import { BookOpen } from "lucide-react";
@@ -35,7 +35,7 @@ export function CourseCatalogSection({ query = "", selectedFilter = "All courses
                 <source type="image/avif" srcSet={responsiveImage(c.image)?.avif} sizes={compact ? "(min-width: 1280px) 564px, (min-width: 768px) calc((100vw - 170px) / 2), calc(100vw - 82px)" : "(min-width: 1440px) 623px, (min-width: 1024px) calc((100vw - 198px) / 2), (min-width: 768px) calc(100vw - 132px), calc(100vw - 92px)"} />
                 <source type="image/webp" srcSet={responsiveImage(c.image)?.webp} sizes={compact ? "(min-width: 1280px) 564px, (min-width: 768px) calc((100vw - 170px) / 2), calc(100vw - 82px)" : "(min-width: 1440px) 623px, (min-width: 1024px) calc((100vw - 198px) / 2), (min-width: 768px) calc(100vw - 132px), calc(100vw - 92px)"} />
               </>}
-              <img src={c.image} alt={`${c.title} course`} loading="lazy" decoding="async" width={623} height={222} className="aspect-[623/222] w-full rounded-xl object-cover object-center" />
+              <img src={c.image} alt={`${c.title} course`} loading="lazy" decoding="async" width={623} height={222} className="aspect-[623/222] w-full rounded-xl bg-surface object-cover object-center" />
             </picture> : <div role="img" aria-label={`${c.title} course image unavailable`} className="flex aspect-[623/222] w-full items-center justify-center rounded-lg bg-surface text-muted-foreground"><BookOpen aria-hidden="true" className="size-8" /></div>}
             <header className={compact ? "flex w-full flex-col items-start gap-1" : "flex w-full flex-col items-start gap-[15px] rounded-[13px] bg-surface p-[22px]"}>
               <p className="text-[13px] leading-[19.5px] text-muted-foreground">{c.number}</p>

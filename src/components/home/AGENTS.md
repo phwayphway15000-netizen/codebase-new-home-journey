@@ -1,2 +1,6 @@
 # Public academy presentation
 - Home uses the shared academy query and the compact course-card variant to feature at most two published rows in existing order; the dedicated catalog retains full cards and filters. Why: no parallel catalog data or invented featured courses.
+- Public loaders prefetch without awaiting; SSR shells and local ClientOnly/Suspense placeholders precede course data, using one 60-second public Query cache. Why: data latency must not hide navigation or static content.
+- Public queries import the narrow public server module, not LMS mutation modules; notification bell/context is separate and the provider loads only for signed-in users. Why: public initial loads must not fetch admin validation or notification dialogs.
+- Auth SDK initialization is dynamically imported in the provider; protected root guards still await session/cache ownership before loaders. Why: public rendering stays independent of session latency without weakening protected data boundaries.
+- Preserve the existing SVG pointer as an image URL, never inline its source in JavaScript; responsive image variants apply only to unchanged known originals. Why: bundle filenames do not represent actual SVG size and custom content must remain untouched.

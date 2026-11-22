@@ -1,3 +1,9 @@
+## Targeted public first-load performance — 2026-11-22
+- [x] Measured live 954,198 decoded JS+CSS bytes, TTFB 1,925ms/FCP 2,184ms; source data/auth waits and heavy shared imports identified. Real visitor samples below 30, reported with counts.
+- [x] Immediate SSR/static shell and local placeholders, progressive public reads, native enabled Sign in link during background auth; 60s cache/deduplication/hover prefetch.
+- [x] Narrow public query imports; deferred homepage cards/auth SDK/signed-in notifications; original 8,075-byte external SVG retained (199KB filename was a shared code chunk), image dimensions/responsive detail variants; all content including AI Coding unchanged.
+- [x] Real 320/390/768/1280 QA, six-second delayed-data/no-JS/eight-second auth-delay checks; 428 tests pass/1 skipped, build OK. Report `.lovable/public-first-load-performance-2026-11-22.md`; production after-size unavailable, no claimed percentage savings. No publish/backend writes.
+
 ## Approved three-identity realtime run — 2026-11-22 00:45 UTC
 - [x] Verified 13 users/3 admins/4 enrollments/2 notices/3 receipts, exact confirmed QA identities, zero QA enrollments; other-10 timestamp fingerprint matches owner baseline.
 - [x] Reset only three approved QA passwords once (HTTP 200 each); final real three-context run 82/82 PASS for UI/JWT/roles, QA-only realtime/read/privacy/session/responsive/archive. Retests reused credentials.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { academyQuery } from "@/lib/lms-query";
+import { academyQuery } from "@/lib/public-academy-query";
 import { SLIDE_INTERVAL_MS } from "@/lib/carousel-rules";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";

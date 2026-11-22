@@ -2,11 +2,14 @@ import { Button } from "@/components/ui/button";
 import { AccountButton } from "./AccountButton";
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/academy-logo.svg.asset.json";
-import { NotificationBell } from '@/components/academy/NotificationCenter';
+import { NotificationBell } from '@/components/academy/NotificationBell';
+import { useQueryClient } from '@tanstack/react-query';
+import { prefetchAcademy } from '@/lib/public-academy-query';
 
 const items = [["Home", "/"], ["All courses", "/courses"], ["How it works", "/how-it-works"], ["About", "/about"]] as const;
 
 export function NavigationSection() {
+  const cache = useQueryClient();
   return (
     <nav aria-label="Primary navigation" className="flex w-full min-w-0 flex-wrap items-center gap-4">
       <Link to="/" aria-label="Collin AI Marketing Academy home" className="flex flex-1 basis-[350px] items-center text-[19px] font-medium leading-[28.5px] text-ink">
@@ -21,7 +24,7 @@ export function NavigationSection() {
             variant="ghost"
             className="h-auto whitespace-nowrap px-0 py-0 text-sm font-normal leading-[21px] text-muted-foreground hover:bg-transparent hover:text-ink"
           >
-            <Link to={target}>{label}</Link>
+            <Link to={target} preload="intent" onMouseEnter={() => { if (target === '/courses') prefetchAcademy(cache); }} onFocus={() => { if (target === '/courses') prefetchAcademy(cache); }}>{label}</Link>
           </Button>
         ))}
       </div>

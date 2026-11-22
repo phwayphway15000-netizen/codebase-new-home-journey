@@ -1,20 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
-import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import type { Database } from '@/integrations/supabase/types';
 import { codeSchema, courseSchema, generateCode, hashValue, hasActiveAccess } from './lms-rules';
 
-export const getPublicAcademy = createServerFn({method:'GET'}).handler(async () => {
-  const url = process.env['SUPABASE_URL']; const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
-  if (!url || !key) throw new Error('Academy unavailable');
-  const db = createClient<Database>(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>{
-    const headers=new Headers(init?.headers); if(headers.get('Authorization')===`Bearer ${key}`) headers.delete('Authorization'); headers.set('apikey',key); return fetch(input,{...init,headers});
-  }}});
-  const [courses,modules,lessons,settings,cms] = await Promise.all([db.from('courses').select('*').order('created_at'),db.from('modules').select('*').order('position'),db.from('lessons').select('*').order('position'),db.from('academy_settings').select('*'),db.from('cms_sections').select('*').order('position')]);
-  for (const r of [courses,modules,lessons,settings,cms]) if(r.error) throw new Error('Academy data unavailable');
-  return {courses:courses.data??[],modules:modules.data??[],lessons:lessons.data??[],settings:settings.data??[],cms:cms.data??[]};
-});
+export { getPublicAcademy } from './public-academy.functions';
 export const getStudent = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const db=context.supabase;
    const [profile,roles,enrollments,orders,devices,progress] = await Promise.all([db.from('profiles').select('*').eq('id',context.userId).single(),db.from('user_roles').select('role').eq('user_id',context.userId),db.from('enrollments').select('*').eq('user_id',context.userId),db.from('orders').select('*').eq('user_id',context.userId).order('created_at',{ascending:false}),db.from('registered_devices').select('id,user_id,name,created_at,last_seen,revoked_at,session_id').eq('user_id',context.userId).order('created_at'),db.from('lesson_progress').select('*').eq('user_id',context.userId)]);

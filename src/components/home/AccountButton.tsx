@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 export function AccountButton() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -17,6 +16,7 @@ export function AccountButton() {
     setBusy(true);
     try {
       if (user) {
+        const { supabase } = await import('@/integrations/supabase/client');
         await queryClient.cancelQueries();
         queryClient.clear();
         const { error } = await supabase.auth.signOut();
@@ -42,14 +42,10 @@ export function AccountButton() {
     </div>
   );
   return (
-    <Button
-      type="button"
-      onClick={handleAccount}
-      disabled={busy || loading}
-      aria-busy={busy || loading}
+    <Button asChild
       className="h-auto w-[147px] shrink-0 rounded-[10px] border border-ink bg-ink p-3 text-sm font-normal leading-[21px] text-primary-foreground hover:bg-ink"
     >
-      {busy ? "Please wait…" : user ? "Sign out" : "Sign in"}
+      <Link to="/auth">Sign in</Link>
     </Button>
   );
 }
