@@ -1,3 +1,9 @@
+## Post-release tracking/backfill verification — 2026-11-22
+- [x] Confirm b1f2efc release on custom domain via public hardened player bundle and current supported publication state; Lovable root redirects to custom domain; hosted preview build succeeded with no diagnostics.
+- [x] Independently read canonical 30/30 completion and SQL-derived admin/student 1/5=20%; owner other-watch and legacy hashes match; counts 13/4/2/1, no writes or re-backfill.
+- [x] Full 470 tests pass/1 skipped; 390/1280 public pages render cleanly; fresh signed-out protected navigation reproduces one React #418 per route then usable sign-in. Report `.lovable/lesson-progress-publish-verification-2026-11-22.md`; docs only, no deployment.
+- [ ] BLOCKED: genuine enrolled playback/save/readback, authenticated admin render and exact-origin Bunny probe need existing approved sessions/credentials, currently absent; deployment-ID terminal response lacks accessible connector. No sessions minted/reset or provider changes.
+
 ## Production Bunny 403 diagnosis — 2026-11-22
 - [x] Read-only verification of current check, five ready/published Strategy lessons, eight mappings; correlate published playback requests and inspect published iframe policy; 65 playback regressions pass, existing build OK.
 - [x] Report evidence, likely production-domain allowlist cause, safe exact-host Bunny steps and preserved 30-second/security behavior in `.lovable/production-bunny-403-diagnosis-2026-11-22.md`; no code/data/provider changes or publication.
@@ -374,4 +380,5 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [ ] BLOCKED: real E2E needs an approved dedicated test student/course.
 
 - [x] Fix lesson completion ended signal (preview)
-- [ ] Owner: approve 30/30 backfill, publish, QA E2E creds, Bunny allowlist
+- [x] Owner separately performed single 30/30 canonical backfill and published b1f2efc; read-only release/data verification completed 2026-11-22 (see post-release report).
+- [ ] BLOCKED: genuine approved enrolled/admin sessions for real playback/progress E2E and exact-origin Bunny diagnosis remain unavailable; no resets or allowlist edits authorized in verify-only follow-up.
