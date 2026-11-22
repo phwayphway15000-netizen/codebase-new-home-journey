@@ -1,3 +1,7 @@
+## Approved catalogue content cleanup — 2026-11-22
+- [x] Updated one AI Coding course (cover/description), two section titles and seven specified lesson titles in place; every other course/lesson field and encrypted video mapping fingerprint unchanged.
+- [x] Real catalogue/three detail pages verified at 320/390/768/1280 (16 checks), cover decoded, no overflow/page errors; 11 existing image/catalogue tests pass, build OK. Exact record log: `.lovable/catalogue-cleanup-2026-11-22.md`. No publishing; shared content changes can already appear on current site.
+
 ## Targeted public first-load performance — 2026-11-22
 - [x] Measured live 954,198 decoded JS+CSS bytes, TTFB 1,925ms/FCP 2,184ms; source data/auth waits and heavy shared imports identified. Real visitor samples below 30, reported with counts.
 - [x] Immediate SSR/static shell and local placeholders, progressive public reads, native enabled Sign in link during background auth; 60s cache/deduplication/hover prefetch.
