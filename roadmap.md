@@ -1,3 +1,8 @@
+## Targeted QA-admin reset / student realtime preflight — 2026-11-22 00:40 UTC
+- [x] Correct source `c319dc3`, exact confirmed QA admin/admin role, A/B student roles/zero enrollments and nonsecret other-user snapshot checked; counts remain 13 users/3 admins/4 enrollments/2 notices/3 receipts.
+- [ ] BLOCKED: A/B protected temporary password file absent after sandbox reset; owner requires stop before Auth mutations. No QA-admin reset, A/B reset, real browser E2E or QA-notice republish performed.
+- [x] Saved `.lovable/qa-admin-realtime-preflight-2026-11-22.md`; only report/roadmap changes. No publication/email/new accounts/roles/deletions. Already-approved QA-admin reset remains unused; further A/B reset requires fresh separate approval or secure sign-in.
+
 ## Two approved QA-student password resets and genuine preview E2E — 2026-11-22
 - [x] Validate exact A/B confirmed student IDs, zero enrollments, counts and non-QA identity/enrollment/role fingerprints before writes.
 - [x] Reset only A/B once with official server-side Admin Auth, HTTP 200 each; random credentials protected 0600 in ephemeral context.
