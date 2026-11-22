@@ -18,7 +18,7 @@ export function AnnouncementMessage({ announcement }: { announcement: Announceme
   return <div className="min-w-0 space-y-4"><p className="text-xs font-medium capitalize text-muted-foreground">{announcement.severity} · {new Date(announcement.published_at ?? announcement.created_at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}</p><p className="whitespace-pre-wrap break-words text-sm leading-6">{announcement.content}</p>{announcement.expires_at && <p className="text-xs text-muted-foreground">Available until {new Date(announcement.expires_at).toLocaleString('en')}</p>}</div>;
 }
 
-export function NotificationProvider({ children }: { children: ReactNode }) {
+export function NotificationProvider({ children, popupEnabled = true }: { children: ReactNode; popupEnabled?: boolean }) {
   const { user } = useAuth();
   const cache = useQueryClient();
   const load = useServerFn(getAnnouncements), read = useServerFn(readAnnouncement);
@@ -47,7 +47,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!user || !head || query.isFetching || !query.isFetchedAfterMount || ['/auth', '/reset-password'].includes(window.location.pathname)) return;
+    if (!popupEnabled || !user || !head || query.isFetching || !query.isFetchedAfterMount || ['/auth', '/reset-password'].includes(window.location.pathname)) return;
     const login = pendingAnnouncementLogin(user.id);
     if (!login) return;
     let disposed = false;
@@ -56,13 +56,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       const { data } = await supabase.auth.getSession();
       const current = sessionIdentity(data.session);
       if (disposed || current?.userId !== login.userId || current.sessionId !== login.sessionId) return false;
-      return claimAnnouncementLogin(login);
-    })().then(claimed => {
       const latest = latestAnnouncement(head.rows as Announcement[], Date.now());
-      if (claimed && latest && !disposed && identity.current === user.id) setPopup({ userId: user.id, announcement: latest });
-    }).catch(() => { /* unavailable session: keep bell, never guess a login */ });
+      // Commit the visible popup inside the same lock as the session claim.
+      // A refetch/unmount must not consume a claim whose UI commit was cancelled.
+      return claimAnnouncementLogin(login, () => {
+        if (latest) setPopup({ userId: user.id, announcement: latest });
+      }, () => !disposed && identity.current === user.id);
+    })().catch(() => { /* unavailable session: keep bell, never guess a login */ });
     return () => { disposed = true; };
-  }, [user?.id, head, loginVersion, query.isFetching]);
+  }, [user?.id, head, loginVersion, query.isFetching, popupEnabled]);
 
   useEffect(() => { setOpen(false); setPopup(null); setPage(0); setError(''); }, [user?.id]);
   useEffect(() => {

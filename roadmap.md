@@ -3,7 +3,9 @@
 - [x] Two disposable confirmed unenrolled students created through Admin Auth without emails; actual browser password login HTTP 200. Existing identities/roles untouched.
 - [x] Real API receipt isolation passes (A insert 201, B read empty/forge 403); student announcement write 403. Retained two QA IDs and one receipt; no deletions.
 - [x] Real populated bell fails at 320/390/768/1280 in published and preview: DB timezone-offset expiry rejected by client datetime schema; login popup absent. 34 isolated/mock tests pass but do not substitute for failed E2E.
-- [ ] Admin compose/publish, realtime, expiry/archive and full read/relogin/tab E2E blocked: need explicit approval for one new disposable QA admin via trusted allowlist/trigger and localized preview timestamp remediation.
+- [x] Approved continuation: ISO Z/offset fix plus outgoing-auth-tree/atomic-popup claim fixes; 11 regressions; full suite 420 passed/1 skipped; preview build OK. No frontend publication.
+- [x] Exactly one new QA admin `e672b652-4b55-4e64-9385-b1e673b18cc1` created, new role only. Genuine preview compose/publish created one notice `f9ef8acb-e4c5-4643-b939-749ca2821aed`; real read/relogin, token/reload/tabs, same-admin-session realtime, unpublish, elapsed expiry and archive pass; retained rows. Counts 13 accounts/4 enrollments/3 admins/2 notices/2 receipts. Report `.lovable/broadcast-approved-preview-e2e-2026-11-22.md`.
+- [ ] Fresh student A/B isolation/RLS/realtime E2E blocked by lost temporary passwords; requires separate reset approval for ONLY the existing two QA student IDs, never duplicate students. 320 popup fits but underlying dashboard admin button group overflows (outside notification scope).
 - [x] Report `.lovable/broadcast-real-e2e-2026-11-22.md`; original accounts 10, enrollments 4, admins 2, announcements 1, legacy progress 1, watch stats 0 preserved; total accounts now 12/QA receipts 1. Migration 0018 intact; no publish.
 
 ## In-app announcement center — preview only

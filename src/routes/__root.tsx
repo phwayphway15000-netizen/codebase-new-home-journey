@@ -142,7 +142,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider key={childRouteId}><NotificationProvider><Outlet /></NotificationProvider></AuthProvider>
+      <AuthProvider key={childRouteId}><NotificationProvider popupEnabled={childRouteId !== '/auth' && childRouteId !== '/reset-password'}><Outlet /></NotificationProvider></AuthProvider>
       <Toaster />
     </QueryClientProvider>
   );

@@ -6,7 +6,7 @@ export const announcementSchema = z.object({
   content: z.string().trim().min(1).max(5000),
   severity: z.enum(['info', 'important', 'maintenance']),
   status: z.enum(['draft', 'published', 'archived']),
-  expires_at: z.string().datetime().nullable(),
+  expires_at: z.string().datetime({ offset: true }).nullable(),
 });
 export type AnnouncementDraft = z.infer<typeof announcementSchema>;
 export type Announcement = AnnouncementDraft & { id: string; published_at: string | null; updated_at: string; created_at: string; read_at?: string | null };

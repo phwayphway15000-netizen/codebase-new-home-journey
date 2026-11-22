@@ -15,6 +15,16 @@ function login(id:string){mock.session={user:{id:'student'},access_token:`header
 function mount(){const client=new QueryClient({defaultOptions:{queries:{retry:false}}});return render(<QueryClientProvider client={client}><NotificationProvider><NotificationBell/></NotificationProvider></QueryClientProvider>);}
 beforeEach(()=>{window.history.replaceState({},'', '/dashboard');localStorage.clear();observeAnnouncementAuth('SIGNED_OUT',null);mock.user={id:'student'};mock.load.mockReset().mockResolvedValue({rows:[a],total:1,unread:0});mock.read.mockReset().mockResolvedValue({ok:true});Object.defineProperty(navigator,'locks',{configurable:true,value:{request:async(_name:string,fn:()=>boolean)=>fn()}});});
 describe('notification behavior, all data mocked',()=>{
+  it('departing auth tree does not consume login claim before protected tree mounts',async()=>{
+    login('transition');
+    const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+    const authTree=render(<QueryClientProvider client={client}><NotificationProvider popupEnabled={false}><NotificationBell/></NotificationProvider></QueryClientProvider>);
+    await waitFor(()=>expect(mock.load).toHaveBeenCalled());
+    expect(localStorage.getItem('academy-announcement-session:student')).toBeNull();
+    authTree.unmount();mount();
+    await screen.findByRole('dialog');
+    expect(localStorage.getItem('academy-announcement-session:student')).toBe('transition');
+  });
   it('read announcements popup again on a separate explicit login but never on remount or unchanged session',async()=>{
     login('one');const first=mount();await screen.findByRole('dialog');fireEvent.click(screen.getByRole('button',{name:'Dismiss'}));
     first.unmount();mount();await waitFor(()=>expect(mock.load).toHaveBeenCalledTimes(2));expect(screen.queryByRole('dialog')).toBeNull();

@@ -36,14 +36,16 @@ export function receiveAnnouncementLogin(raw: string | null) {
     if (value && typeof value === 'object' && 'userId' in value && 'sessionId' in value && typeof value.userId === 'string' && typeof value.sessionId === 'string') candidate = { userId: value.userId, sessionId: value.sessionId };
   } catch { /* ignore malformed cross-tab events */ }
 }
-export async function claimAnnouncementLogin(login: LoginCandidate): Promise<boolean> {
+export async function claimAnnouncementLogin(login: LoginCandidate, onClaim?: () => void, isActive: () => boolean = () => true): Promise<boolean> {
   // Web Locks serializes simultaneous tabs. Without it, do not risk duplicate popups.
   if (!navigator.locks) return false;
   return navigator.locks.request('academy-announcement-popup', () => {
     try {
+      if (!isActive()) return false;
       const key = `academy-announcement-session:${login.userId}`;
       if (localStorage.getItem(key) === login.sessionId) return false;
       localStorage.setItem(key, login.sessionId);
+      onClaim?.();
       return true;
     } catch { return false; }
   });
