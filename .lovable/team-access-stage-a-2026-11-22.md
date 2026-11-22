@@ -22,3 +22,11 @@ Status: STOPPED before migration. No database change. Latest applied migration r
 
 ## Next gate
 - Re-approve the corrected SQL for Stage A, then apply it via managed migration with config still disabled. Publish/activation stay blocked.
+
+## UPDATE 16:5x UTC — Stage A APPLIED (corrected SQL)
+- Migration `0021_team_access_cutover_disabled.sql`, single managed transaction; content byte-identical to the corrected staged file.
+- Post-checks: code_hash SELECT anon=false, authenticated=false; safe columns authenticated=true; anon table SELECT=false.
+- Policies referencing has_role: 0; policies using lms_has_permission: 37. Legacy fallback: lms_has_permission → has_role(auth.uid(),'admin') while disabled.
+- team_access_config rows 0 (disabled); staff/super admins/grants/audit 0.
+- Counts unchanged: accounts 13, admin roles 3, enrollments 4, watch rows 2, legacy progress 3, orders 5, courses 3, receipts 5. Baseline fingerprints: roles d67ab333…, enrollments d311844e… (new formula, for next stage comparison).
+- Not done: publish, activation, memberships, authenticated live admin E2E.
