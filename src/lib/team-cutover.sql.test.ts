@@ -9,14 +9,14 @@ const as=async(id:string)=>db.exec(`RESET ROLE;SELECT set_config('test.uid','${i
 beforeAll(async()=>{
  await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;CREATE SCHEMA auth;CREATE SCHEMA storage;CREATE SCHEMA realtime;CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$SELECT nullif(current_setting('test.uid',true),'')::uuid$$;CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql AS $$SELECT '{}'::jsonb$$;CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb DEFAULT '{}');CREATE TABLE auth.sessions(id uuid,user_id uuid);CREATE TABLE storage.buckets(id text PRIMARY KEY,public boolean,file_size_limit bigint);CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text,name text,metadata jsonb);ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;CREATE FUNCTION storage.foldername(text) RETURNS text[] LANGUAGE sql AS $$SELECT string_to_array($1,'/')$$;CREATE FUNCTION storage.extension(text) RETURNS text LANGUAGE sql AS $$SELECT split_part($1,'.',2)$$;GRANT USAGE ON SCHEMA public,auth,storage TO authenticated,anon;GRANT ALL ON storage.objects TO authenticated;CREATE PUBLICATION supabase_realtime;`);
  for(const f of readdirSync('drizzle/migrations').filter(f=>f.endsWith('.sql')&&f<'0020').sort()) await db.exec(readFileSync('drizzle/migrations/'+f,'utf8'));
- await db.exec(readFileSync('database-proposals/team-access-preparation.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0020_team_access_disabled_preparation.sql','utf8'));
  await db.exec(`INSERT INTO auth.users(id,email,email_confirmed_at) VALUES('${super1}','thawzinaung107@gmail.com',now()),('${super2}','collin@myanants.com',now()),('${staff}','staff@example.test',now()),('${other}','other@example.test',now()); INSERT INTO user_roles(user_id,role) VALUES('${staff}','admin'),('${other}','admin');INSERT INTO team_super_admins VALUES('${super1}'),('${super2}'); INSERT INTO team_access_config VALUES(true,false);`);
  await db.exec('GRANT SELECT ON public.redeem_codes TO anon, authenticated'); // mirror live preflight table-level grant
- await db.exec(readFileSync('database-proposals/team-access-cutover.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0021_team_access_cutover_disabled.sql','utf8'));
  await db.exec('UPDATE team_access_config SET enabled=true;');await as(super1);
 },30000);
 afterAll(()=>db.close());
-describe('full existing schema + staged cutover PostgreSQL',()=>{
+describe('TEST: actual applied migration path, isolated PostgreSQL, NOT genuine E2E',()=>{
  it('no legacy admin policy or privileged RPC survives cutover',async()=>{
   await db.exec('RESET ROLE');const policies=await db.query<{tablename:string;policyname:string}>('SELECT tablename,policyname FROM pg_policies WHERE schemaname IN (\'public\',\'storage\') AND (qual LIKE \'%has_role%\' OR with_check LIKE \'%has_role%\')');expect(policies.rows).toEqual([]);
   await as(staff);expect((await db.query<{allowed:boolean}>("SELECT has_role(auth.uid(),'admin') allowed")).rows[0]?.allowed).toBe(false);
@@ -57,6 +57,18 @@ describe('full existing schema + staged cutover PostgreSQL',()=>{
   await db.query('SELECT lms_team_save($1,$2,true,$3)',[staff,['enrollments.manage'],current??0]);await as(staff);
   await expect(db.query('SELECT code_hash FROM redeem_codes')).rejects.toThrow(/permission denied/);
   await expect(db.query('UPDATE redeem_codes SET revoked_at=now()')).rejects.toThrow(/permission denied/);
+ });
+
+ it('diagnostic: progress-only currently exposes unrelated enrollment metadata through direct RLS',async()=>{
+  await db.exec(`RESET ROLE; INSERT INTO enrollments(user_id,course_id,expires_at) SELECT '${other}',id,now()+interval '1 day' FROM courses WHERE slug='private';`);
+  await as(super1);
+  const current=(await db.query<{version:number}>('SELECT version FROM team_staff WHERE user_id=$1',[staff])).rows[0]?.version;
+  await db.query('SELECT lms_team_save($1,$2,true,$3)',[staff,['progress.view'],current??0]);
+  await as(staff);
+  expect((await db.query<{allowed:boolean}>("SELECT lms_has_permission('students.view') OR lms_has_permission('enrollments.manage') AS allowed")).rows[0]?.allowed).toBe(false);
+  // Evidence of the active scope concern, not an endorsement or a fix.
+  expect((await db.query('SELECT user_id,source_code,starts_at,expires_at,revoked_at FROM enrollments WHERE user_id=$1',[other])).rows).toHaveLength(1);
+  expect((await db.query('SELECT email FROM profiles WHERE id=$1',[other])).rows).toHaveLength(1);
  });
 
 });

@@ -20,6 +20,7 @@ import interFont from "@/assets/inter-latin.woff2.asset.json";
 import logo from '@/assets/academy-logo.svg.asset.json';
 import { isProgressivePublicPath } from '@/lib/public-academy-query';
 import { PublicPagePending } from '@/components/academy/PublicLoading';
+import { InitialDocumentBoundary } from '@/components/academy/InitialDocumentBoundary';
 const NotificationProvider = lazy(() => import('@/components/academy/NotificationCenter').then(m => ({ default: m.NotificationProvider })));
 
 function OptionalNotifications({ children, popupEnabled }: { children: ReactNode; popupEnabled: boolean }) {
@@ -88,7 +89,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient; initialClientOnly: boolean }>()({
   beforeLoad: async ({ context, location }) => {
     if (location.pathname.startsWith('/lovable/')) return;
     // Browser-only: establish ownership before any child loader starts fetching.
@@ -150,6 +151,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const initialClientOnly = router.isServer
+    ? router.state.matches.some(match => match.ssr === false)
+    : router.options.context.initialClientOnly;
   // Replace the exiting outlet tree as one unit at the public/auth boundary.
   const childRouteId = useRouterState({
     select: (state) => state.matches[1]?.routeId ?? "__root__",
@@ -158,7 +163,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider key={childRouteId}><OptionalNotifications popupEnabled={childRouteId !== '/auth' && childRouteId !== '/reset-password'}><Outlet /></OptionalNotifications></AuthProvider>
+      <InitialDocumentBoundary clientOnly={initialClientOnly}><AuthProvider key={childRouteId}><OptionalNotifications popupEnabled={childRouteId !== '/auth' && childRouteId !== '/reset-password'}><Outlet /></OptionalNotifications></AuthProvider></InitialDocumentBoundary>
       <Toaster />
     </QueryClientProvider>
   );

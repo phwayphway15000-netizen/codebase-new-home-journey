@@ -8,10 +8,18 @@ export const getRouter = () => {
 
   const router = createRouter({
     routeTree,
-    context: { queryClient },
+    context: { queryClient, initialClientOnly: false },
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
+  });
+
+  router.update({
+    context: router.options.context,
+    dehydrate: () => ({ initialClientOnly: router.state.matches.some(match => match.ssr === false) }),
+    hydrate: data => {
+      router.options.context.initialClientOnly = data['initialClientOnly'] === true;
+    },
   });
 
   return router;

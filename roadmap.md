@@ -1,8 +1,15 @@
+## Post-activation QA — 2026-11-23
+- [x] Review isolated single-permission staff paths; confirmed active progress.view profile/enrollment exposure. SAFETY STOP: no backend writes; further scope fix awaits owner decision.
+- [x] Fix protected hard-navigation hydration in preview, remove unnecessary parent/sidebar admin reads; SSR/gate regressions and 16 browser smoke cases at 390/1280 PASS.
+- [x] Full suite 557 PASS / 1 skipped; automatic build OK; detailed `.lovable/team-access-post-activation-qa-2026-11-23.md` saved. No publish/account/grant writes.
+- [ ] BLOCKED: genuine owner/staff E2E, no existing session; no mint/reset allowed. Release withheld.
+- [ ] BLOCKED: active progress permission scope decision before grants; gate polling/draft loss, permission cache refresh and hidden course dependencies deferred at safety stop.
+
 ## Super Admin and granular staff permissions — 2026-11-22
 - [x] Audited exact four verified identities and all legacy admin policies/RPCs/actions; shared roles/enrollments unchanged.
 - [x] Built typed permissions, server guards, filtered data/navigation and Team Access; applied only empty disabled preparation 0020, staged full DDL/activation/rollback. Zero new memberships/grants; legacy runtime unchanged.
 - [x] 548 tests pass/1 skipped, full-schema isolated PostgreSQL cutover/direct-RLS tests and 390/768/1280 UI fixture QA, build OK; report `.lovable/super-admin-staff-permissions-2026-11-22.md`. No publication/account writes.
-- [ ] BLOCKED: matched frontend release + backend activation and exact two-owner/default-zero-other-admin staff conversion require explicit cutover approval; genuine role E2E waits on activation/approved sessions. Invitations remain disabled pending separate email/account-creation approval.
+- [x] Stages A–D completed: matching frontend published and exactly two owners/default-zero staff activated; genuine role E2E remains blocked without existing sessions. Invitations remain disabled pending separate email/account-creation approval.
 
 ## Approved two-identity live lesson-progress E2E — 2026-11-22
 - [x] Verify exact confirmed QA student/admin, roles, two active student enrollments and preservation baselines.
