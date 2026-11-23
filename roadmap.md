@@ -1,7 +1,12 @@
+## Post-publication verification — 2026-11-23
+- [x] 18 production hard-navigation checks at 390/1280 PASS: HTTP 200, protected redirects, no #418/errors/network failures/overflow; served JS contains hydration fix; custom domain and Lovable redirect PASS.
+- [x] Read-only 0022/team/self-policy/RPC/code-hash/count checks PASS; 16 focused tests PASS; report saved. No redeploy/source/backend/account changes.
+- [ ] BLOCKED: deployment-ID terminal status/exact whole-artifact attribution unavailable; genuine signed-in owner/staff and polling E2E unavailable without existing sessions.
+
 ## Production progress scope hardening — 2026-11-23
 - [x] Owner-approved migration 0022_team_progress_scope_hardening applied once through managed project facility; independent policy/RPC/ACL/count/fingerprint verification PASS.
 - [x] 20 isolated security regressions PASS before/after; report saved; frontend source preserved and not published.
-- [ ] BLOCKED: genuine signed-in E2E not performed; newest-frontend release remains a separate owner action.
+- [ ] BLOCKED: genuine signed-in E2E not performed; owner initiated newest-frontend publish and public served-code smoke passed; deployment-ID terminal status remains unavailable.
 
 ## Progress scope preparation — 2026-11-23
 - [x] Staged two-policy least-privilege forward proposal and separate rollback; not applied.
