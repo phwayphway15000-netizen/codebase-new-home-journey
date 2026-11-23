@@ -1,15 +1,20 @@
+## Production progress scope hardening — 2026-11-23
+- [x] Owner-approved migration 0022_team_progress_scope_hardening applied once through managed project facility; independent policy/RPC/ACL/count/fingerprint verification PASS.
+- [x] 20 isolated security regressions PASS before/after; report saved; frontend source preserved and not published.
+- [ ] BLOCKED: genuine signed-in E2E not performed; newest-frontend release remains a separate owner action.
+
 ## Progress scope preparation — 2026-11-23
 - [x] Staged two-policy least-privilege forward proposal and separate rollback; not applied.
 - [x] 11 isolated PostgreSQL tests prove progress-only direct denial, authorized RPC/student/owner paths retained; preview polling draft fix regression-tested.
 - [x] 569 tests PASS / 1 skipped; automatic build OK; preview 390/1280 signed-out smoke PASS; detailed scope-hardening report saved.
-- [ ] BLOCKED: production application requires explicit owner approval; no apply/publish/auth/business writes.
+- [x] Production application separately approved and completed as 0022; no publish/auth/business writes.
 
 ## Post-activation QA — 2026-11-23
 - [x] Review isolated single-permission staff paths; confirmed active progress.view profile/enrollment exposure. SAFETY STOP: no backend writes; further scope fix awaits owner decision.
 - [x] Fix protected hard-navigation hydration in preview, remove unnecessary parent/sidebar admin reads; SSR/gate regressions and 16 browser smoke cases at 390/1280 PASS.
 - [x] Full suite 557 PASS / 1 skipped; automatic build OK; detailed `.lovable/team-access-post-activation-qa-2026-11-23.md` saved. No publish/account/grant writes.
 - [ ] BLOCKED: genuine owner/staff E2E, no existing session; no mint/reset allowed. Release withheld.
-- [ ] BLOCKED: active progress scope hardening staged/tested but awaiting application approval before grants; preview polling draft loss fixed; permission cache refresh remains deferred.
+- [x] Active progress scope hardened by approved migration 0022; preview polling draft loss fixed; permission cache refresh remains deferred.
 
 ## Super Admin and granular staff permissions — 2026-11-22
 - [x] Audited exact four verified identities and all legacy admin policies/RPCs/actions; shared roles/enrollments unchanged.

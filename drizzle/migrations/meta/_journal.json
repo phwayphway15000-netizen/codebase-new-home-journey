@@ -155,6 +155,13 @@
       "when": 1795366102806,
       "tag": "0021_team_access_cutover_disabled",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795406157645,
+      "tag": "0022_team_progress_scope_hardening",
+      "breakpoints": true
     }
   ]
 }
