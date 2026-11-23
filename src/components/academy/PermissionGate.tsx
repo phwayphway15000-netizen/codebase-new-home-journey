@@ -6,7 +6,7 @@ export function PermissionGate({ permission, children }: { permission: Permissio
   const q = useQuery(accessQuery); const cache=useQueryClient(); const signature=useRef<string | undefined>(undefined);
   const next=q.data?JSON.stringify([q.data.active,q.data.superAdmin,q.data.staff,q.data.version,q.data.permissions]):null;
   useEffect(()=>{if(!next)return;if(signature.current&&signature.current!==next){void cache.cancelQueries({queryKey:['admin']}).then(()=>{cache.removeQueries({queryKey:['admin']});void cache.invalidateQueries({queryKey:['team']});});}signature.current=next;},[next,cache]);
-  if (q.isPending || q.isFetching) return <p role="status" className="py-6 text-sm text-muted-foreground">Checking access…</p>;
-  if (!q.data || !can(q.data, permission)) return <section className="border-y py-8"><h1 className="text-xl font-semibold">Access unavailable</h1><p className="mt-3 text-sm text-muted-foreground">This account does not have permission for this page.</p></section>;
+  if (q.isPending) return <p role="status" className="py-6 text-sm text-muted-foreground">Checking access…</p>;
+  if (q.isError || !q.data || !can(q.data, permission)) return <section className="border-y py-8"><h1 className="text-xl font-semibold">Access unavailable</h1><p className="mt-3 text-sm text-muted-foreground">This account does not have permission for this page.</p></section>;
   return children;
 }

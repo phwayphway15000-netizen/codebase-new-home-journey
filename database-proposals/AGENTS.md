@@ -1,0 +1,1 @@
+- Keep progress scope hardening and compensating rollback proposals separate from applied migration history; test exact SQL against the full isolated schema. Why: staged approval must not change shared production access.
