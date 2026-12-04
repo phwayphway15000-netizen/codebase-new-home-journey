@@ -24,7 +24,7 @@ async function copyReply(text: string) {
   catch { toast.error('Could not copy. Select the text and copy it manually.'); }
 }
 
-export function GrantAccessPanel({ history = false }: { history?: boolean }) {
+export function GrantAccessPanel({ history = false, lists = true }: { history?: boolean; lists?: boolean }) {
   const cache = useQueryClient(); const uid = useId();
   const list = useServerFn(listAccessGrants), grant = useServerFn(grantAccessByEmail), update = useServerFn(updatePendingGrant), cancel = useServerFn(cancelPendingGrant);
   const q = useQuery({ queryKey: grantsKey, queryFn: () => list(), staleTime: 0 });
@@ -78,6 +78,7 @@ export function GrantAccessPanel({ history = false }: { history?: boolean }) {
     </div>
     {q.isError && <p role="alert" className="mt-4 border-y py-4 text-sm">Grants could not be loaded. <button type="button" className="underline" onClick={() => void q.refetch()}>Try again</button></p>}
     {q.isSuccess && courses.length === 0 && <p className="mt-4 border-y py-4 text-sm text-muted-foreground">No published course has an access duration yet, so access cannot be granted.</p>}
+    {lists && <>
     <h3 className="mt-6 text-sm font-medium">Pending grants{q.isSuccess ? ` (${pending.length})` : ''}</h3>
     {q.isPending && <p className="mt-2 border-y py-4 text-sm text-muted-foreground">Loading…</p>}
     {q.isSuccess && pending.length === 0 && <p className="mt-2 border-y py-4 text-sm text-muted-foreground">No one is waiting. Grants for emails without a verified account appear here until that person signs in.</p>}
@@ -88,6 +89,7 @@ export function GrantAccessPanel({ history = false }: { history?: boolean }) {
     {conflicts.length > 0 && <><h3 className="mt-6 text-sm font-medium">Not applied ({conflicts.length})</h3><ul className="mt-2 divide-y border-y">{conflicts.map(g => <li key={g.id} className="py-4 text-sm"><p className="break-all font-medium">{g.email}</p><p className="mt-1 text-muted-foreground">{course(g.courseId)?.title ?? 'Course'} · The student already had an access record when they signed in, so nothing was changed. Open them in Students & access to extend or restore it.</p></li>)}</ul></>}
 
     {history && <GrantHistory />}
+    </>}
 
     <Dialog open={open} onOpenChange={o => { if (!busy) setOpen(o); }}><DialogContent className="max-h-[90dvh] overflow-y-auto">
       <DialogHeader><DialogTitle>{done ? (done.pending ? 'Saved as pending' : 'Access granted') : editId ? 'Edit pending grant' : 'Grant access by email'}</DialogTitle>

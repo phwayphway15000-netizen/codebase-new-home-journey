@@ -7,6 +7,7 @@ import { academyQuery } from "@/lib/public-academy-query";
 import { courses as courseImages, featuredCourses } from "./courses";
 import { responsiveImage } from "./responsive-images";
 import { BookOpen } from "lucide-react";
+import { priceLine } from "@/lib/enrollment-contact";
 
 const dark = "h-auto rounded-[10px] border border-ink bg-ink p-3 text-sm font-normal leading-[21px] text-primary-foreground hover:bg-ink";
 
@@ -43,6 +44,7 @@ export function CourseCatalogSection({ query = "", selectedFilter = "All courses
               {!compact && <p className="text-sm leading-[21px] text-muted-foreground">RECORDED VIDEO · 1–2 HOURS</p>}
             </header>
             <p className="w-full text-sm leading-[21px] text-muted-foreground">{c.description}</p>
+            {priceLine(c) && <p className="w-full text-base font-semibold leading-6 text-ink">{priceLine(c)}</p>}
             {!compact && <dl className="flex w-full items-start gap-3.5 text-[13px] leading-[19.5px] text-muted-foreground">
               <div className="w-[120px]"><dt className="sr-only">Format</dt><dd>Self-paced</dd></div>
               <div className="w-[181px]"><dt className="sr-only">Access</dt><dd>Limited-term access</dd></div>

@@ -424,3 +424,14 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [x] Server functions, Grant access form + Pending grants on Admin Overview and Students & access, Copy Viber reply. 596 tests (1 skipped), build OK.
 - [ ] Not done: signed-in browser check of the new admin screens and a real grant → sign-up → activation run (no owner/staff/student session; needs approval to use a QA account). Not published.
 - [ ] Out of scope this phase: menu redesign, hiding student payments/redeem, signup phone, pricing, homepage.
+
+## Final MVP (client document, 2026-12-04) — preview only, not published
+- [x] Course page: active students see Continue learning, not payment
+- [x] Student: Payments/Redeem hidden; menu My Courses + All Courses with full mobile labels; back links go to All courses
+- [x] Student: no-course dashboard guidance + contacts + priced courses; exactly one Continue learning
+- [x] Sign-up: required Viber/phone saved on the profile (existing accounts unaffected)
+- [x] Public: price + access days on course cards; mobile course page price/contact under title; course name as page title; How it works, homepage steps, FAQ and terms rewritten for Page/Viber
+- [x] Admin: four menu items; Settings hub (Homepage, Team, Reports, System); progress % in student profile; All Students / Pending Grants tabs; phone search; progress box removed from Courses
+- [ ] WAITING ON CLIENT: exact Myanmar no-course guidance text and Messenger/Viber contact details (document not available in the workspace). Enter them in Settings, or send them.
+- [ ] NOT CHECKED: admin screens in a real signed-in browser (no admin session); no-course student dashboard in a real browser (QA A has a course); a real new sign-up storing the phone.
+- [ ] Owner-side launch tasks (badge, real lessons, QA cleanup) and Part D: not done by design.

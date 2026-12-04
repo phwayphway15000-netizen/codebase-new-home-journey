@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { PageShell } from '@/components/academy/PageShell';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { normalizePhone, phoneError } from '@/lib/enrollment-contact';
 import { GuideHelpLink } from '@/components/academy/GuideHelpLink';
 import { pageHead } from '@/lib/metadata';
 import { oauthReturnPath } from '@/lib/oauth-return-path';
@@ -46,6 +47,7 @@ export function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState('');
@@ -60,6 +62,7 @@ export function AuthPage() {
   const eErr = touched ? emailError(email) : null;
   const pErr = touched && mode === 'signup' ? passwordError(password) : touched && mode === 'signin' && !password ? 'သင့်စကားဝှက်ကို ထည့်ပေးပါ။' : null;
   const cErr = touched && mode === 'signup' ? confirmError(password, confirm) : null;
+  const phErr = touched && mode === 'signup' ? phoneError(phone) : null;
   const oErr = touched && mode === 'verify' ? otpError(code) : null;
 
   async function run(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(''); setNotice(''); try { await fn(); } catch { cancelAnnouncementLogin(); setError('အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။'); } finally { setBusy(false); } }
@@ -70,8 +73,8 @@ export function AuthPage() {
     if (err) { cancelAnnouncementLogin(); setError(friendlyAuthError(err, 'signin')); if (err.code === 'email_not_confirmed') setNotice('verify-offer'); }
   }); }
 
-  function onSignUp(e: FormEvent) { e.preventDefault(); setTouched(true); if (emailError(email) || passwordError(password) || confirmError(password, confirm)) return; void run(async () => {
-    const { error: err } = await supabase.auth.signUp({ email: normalizeEmail(email), password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
+  function onSignUp(e: FormEvent) { e.preventDefault(); setTouched(true); const cleanPhone = normalizePhone(phone); if (emailError(email) || !cleanPhone || passwordError(password) || confirmError(password, confirm)) return; void run(async () => {
+    const { error: err } = await supabase.auth.signUp({ email: normalizeEmail(email), password, options: { emailRedirectTo: `${window.location.origin}/auth`, data: { phone: cleanPhone } } });
     if (err) { setError(friendlyAuthError(err, 'signup')); return; }
     // Existing addresses return an obfuscated response: same next step, no account disclosure.
     setMode('verify'); setTouched(false); setPassword(''); setConfirm(''); startCooldown();
@@ -112,6 +115,7 @@ export function AuthPage() {
     </form>}
     {mode === 'signup' && <form noValidate onSubmit={onSignUp} className="mt-8 space-y-4">
       {emailInput}
+      <Field id="phone" label="Viber / phone number" error={phErr} hint="We use this to confirm your enrollment on Viber."><Input id="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} placeholder="09…" value={phone} onChange={e => setPhone(e.target.value)} aria-invalid={!!phErr} aria-describedby={phErr ? 'phone-error' : 'phone-hint'} className="h-11" /></Field>
       <Field id="new-password" label="Password" error={pErr} hint={`အနည်းဆုံး ${PASSWORD_MIN} လုံး၊ အင်္ဂလိပ်စာလုံးနဲ့ နံပါတ်ပါရပါမယ်။`}><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} aria-describedby={pErr ? 'new-password-error' : 'new-password-hint'} className="h-11" /></Field>
       <Field id="confirm-password" label="Confirm password" error={cErr}><Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} aria-invalid={!!cErr} className="h-11" /></Field>
       {submit('Create account')}
@@ -137,6 +141,6 @@ export function AuthPage() {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {notice === 'verify-offer' ? <Button type="button" variant="outline" className="h-11" onClick={() => { setMode('verify'); setError(''); setNotice(''); resend(); }}>Send verification code</Button> : notice && <p className="text-sm text-muted-foreground">{notice}</p>}
     </div>
-    <GuideHelpLink flow={mode==='forgot'||mode==='forgot-sent'?'password':'account'}/><p className="mt-8 text-sm text-muted-foreground"><Link to="/">Back to courses</Link></p>
+    <GuideHelpLink flow={mode==='forgot'||mode==='forgot-sent'?'password':'account'}/><p className="mt-8 text-sm text-muted-foreground"><Link to="/courses">Back to courses</Link></p>
   </div></PageShell>;
 }

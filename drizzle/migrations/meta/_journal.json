@@ -176,6 +176,13 @@
       "when": 1796358348196,
       "tag": "0024_access_grants_least_privilege",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796361579052,
+      "tag": "0025_profile_phone_on_signup",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,11 @@ describe('email-only auth page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create an account' }));
     type('Email', 'New@Example.com'); type('Password', 'learning2026'); type('Confirm password', 'learning2026');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
-    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: 'new@example.com', password: 'learning2026' })));
+    expect(auth.signUp).not.toHaveBeenCalled(); // Viber / phone is required
+    expect(screen.getByText('Enter your Viber or phone number.')).toBeTruthy();
+    type('Viber / phone number', '09 123-456 789');
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: 'new@example.com', password: 'learning2026', options: expect.objectContaining({ data: { phone: '09123456789' } }) })));
     type('Verification code', '123456');
     fireEvent.click(screen.getByRole('button', { name: 'Verify email' }));
     await waitFor(() => expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'new@example.com', token: '123456', type: 'signup' }));
