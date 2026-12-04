@@ -162,6 +162,20 @@
       "when": 1795406157645,
       "tag": "0022_team_progress_scope_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796358003236,
+      "tag": "0023_grant_access_by_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796358348196,
+      "tag": "0024_access_grants_least_privilege",
+      "breakpoints": true
     }
   ]
 }

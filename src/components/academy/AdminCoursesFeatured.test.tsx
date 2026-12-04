@@ -14,6 +14,7 @@ vi.mock('./AdminCourseProgress',()=>({AdminCourseProgress:()=>null}));
 vi.mock('./BunnyConnection',()=>({BunnyConnection:()=>null}));
 vi.mock('./BunnySecurity',()=>({BunnySecurity:()=>null}));
 vi.mock('./CourseEditor',()=>({CourseEditor:()=>null}));
+vi.mock('./GrantAccess',()=>({GrantAccessPanel:()=>null}));
 import {stableCourseOrder} from '@/lib/course-order';
 import {AdminCourses} from './AdminPages';
 afterEach(cleanup);

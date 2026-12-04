@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Workspace } from './Workspace';
+import { GrantAccessPanel } from './GrantAccess';
 import { adminQuery } from '@/lib/lms-query';
 import { manageAccess } from '@/lib/lms.functions';
 import { hasActiveAccess } from '@/lib/lms-rules';
@@ -35,6 +36,7 @@ export function AdminStudents() {
   const orders = data.orders.filter(o => o.user_id === selected);
   const codes = data.codes.filter(c => c.assigned_to === selected || c.redeemed_by === selected);
   return <Workspace admin title="Students & access" subtitle="Search a student, then manage course access from their profile.">{confirmDialog}
+    {can(data.access,'enrollments.manage')&&<div className="mb-10"><GrantAccessPanel/></div>}
     <div className="relative mb-6 max-w-lg"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search students" className="pl-9" placeholder="Search name or email" value={query} onChange={e => setQuery(e.target.value)} /></div>
     <p className="mb-3 text-xs text-muted-foreground">{list.length} of {data.students.length} students</p>
     <section className="divide-y border-y">{list.map(s => { const active = data.enrollments.filter(e => e.user_id === s.id && hasActiveAccess(e)).length;

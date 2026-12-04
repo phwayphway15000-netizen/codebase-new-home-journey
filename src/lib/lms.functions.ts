@@ -7,6 +7,8 @@ import { codeSchema, courseSchema, generateCode, hashValue, hasActiveAccess } fr
 export { getPublicAcademy } from './public-academy.functions';
 export const getStudent = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const db=context.supabase;
+  // Start any access granted to this verified email before reading enrollments. The database decides and is idempotent; a failure never blocks the dashboard and is retried on the next entry.
+  try{const a=await db.rpc('lms_activate_pending_grants');if(a.error)console.error('pending grant activation failed',a.error.code);}catch{/* retried on next entry */}
    const [profile,roles,enrollments,orders,devices,progress] = await Promise.all([db.from('profiles').select('*').eq('id',context.userId).single(),db.from('user_roles').select('role').eq('user_id',context.userId),db.from('enrollments').select('*').eq('user_id',context.userId),db.from('orders').select('*').eq('user_id',context.userId).order('created_at',{ascending:false}),db.from('registered_devices').select('id,user_id,name,created_at,last_seen,revoked_at,session_id').eq('user_id',context.userId).order('created_at'),db.from('lesson_progress').select('*').eq('user_id',context.userId)]);
   const watch=await db.from('lesson_watch_stats').select('lesson_id,watched_seconds,completed_at,updated_at').eq('user_id',context.userId);
   for(const r of [profile,roles,enrollments,orders,devices,progress,watch]) if(r.error) throw new Error(r.error.message);

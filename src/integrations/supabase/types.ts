@@ -33,6 +33,76 @@ export type Database = {
         }
         Relationships: []
       }
+      access_grants: {
+        Row: {
+          course_id: string
+          created_at: string
+          email: string
+          enrollment_id: string | null
+          grant_type: string
+          granted_by: string
+          id: string
+          payment_note: string
+          phone: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          email: string
+          enrollment_id?: string | null
+          grant_type: string
+          granted_by: string
+          id?: string
+          payment_note?: string
+          phone?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          email?: string
+          enrollment_id?: string | null
+          grant_type?: string
+          granted_by?: string
+          id?: string
+          payment_note?: string
+          phone?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_grants_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "access_grants_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_emails: {
         Row: {
           email: string
@@ -962,6 +1032,10 @@ export type Database = {
         Returns: boolean
       }
       lms_access_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
+      lms_activate_pending_grants: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       lms_admin_course_progress: {
         Args: {
           p_course: string
@@ -1040,6 +1114,26 @@ export type Database = {
           encrypted_video: string
           library_id: string
         }[]
+      }
+      lms_cancel_pending_grant: { Args: { p_id: string }; Returns: Json }
+      lms_grant_access_by_email: {
+        Args: {
+          p_course: string
+          p_email: string
+          p_note: string
+          p_phone: string
+          p_type: string
+        }
+        Returns: Json
+      }
+      lms_grant_check_input: {
+        Args: {
+          p_email: string
+          p_note: string
+          p_phone: string
+          p_type: string
+        }
+        Returns: undefined
       }
       lms_has_permission: { Args: { p_permission: string }; Returns: boolean }
       lms_is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -1147,6 +1241,16 @@ export type Database = {
           p_user: string
         }
         Returns: undefined
+      }
+      lms_update_pending_grant: {
+        Args: {
+          p_email: string
+          p_id: string
+          p_note: string
+          p_phone: string
+          p_type: string
+        }
+        Returns: Json
       }
     }
     Enums: {

@@ -418,3 +418,9 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [x] Owner separately performed single 30/30 canonical backfill and published b1f2efc; read-only release/data verification completed 2026-11-22 (see post-release report).
 - [ ] BLOCKED: genuine approved enrolled/admin sessions for real playback/progress E2E and exact-origin Bunny diagnosis remain unavailable; no resets or allowlist edits authorized in verify-only follow-up.
 - [x] Team Access Stage A (0021), B (publish verified), C (activated 2026-11-22). Open: genuine owner sign-in check of /admin and /admin/team.
+
+## Grant Access by Email (client phase 1, 2026-12-04)
+- [x] Migrations 0023 (grants list + 5 functions) and 0024 (least-privilege table grants) applied; existing rows/policies/functions unchanged by fingerprint.
+- [x] Server functions, Grant access form + Pending grants on Admin Overview and Students & access, Copy Viber reply. 596 tests (1 skipped), build OK.
+- [ ] Not done: signed-in browser check of the new admin screens and a real grant → sign-up → activation run (no owner/staff/student session; needs approval to use a QA account). Not published.
+- [ ] Out of scope this phase: menu redesign, hiding student payments/redeem, signup phone, pricing, homepage.
