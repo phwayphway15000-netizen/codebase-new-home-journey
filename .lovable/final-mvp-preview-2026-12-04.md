@@ -51,7 +51,7 @@ The owner read the 6-page `LMS Ko David.pdf` directly and supplied the correctio
 - Student menu labels: "My courses" and "All courses"; Sign out stays outside those two items.
 - Messenger / Viber links: still not supplied; enrollment falls back to the support email until the owner saves real links in Settings.
 
-Checks: 655 tests passed, 1 skipped; build OK. New tests cover staff vs Super Admin on the direct `/admin/reports` address and on the audit read. Browser (QA Student A, 390 and 1280): student denied on `/admin/reports`, direct audit read with a student session returned zero rows, no Payments/Redeem buttons, active course shows Continue learning, no-access course shows contact. No admin session was available, so Super Admin and staff screens were not browser-reviewed. Not published. Accounts, orders, codes, enrollments and grants unchanged.
+Checks: 655 tests passed, 1 skipped; build OK. New tests cover staff vs Super Admin on the direct `/admin/reports` address and on the audit read. Browser (QA Student A, 390 and 1280): student denied on `/admin/reports`, direct audit read with a student session returned zero rows, no Payments/Redeem buttons, active course shows Continue learning, no-access course shows contact. No admin session was available at that time, so Super Admin and staff screens were not browser-reviewed then (the owner later reviewed Overview and Settings; see "Owner browser evidence" below). Not published. Accounts, orders, codes, enrollments and grants unchanged.
 
 ## Admin menu and Settings permission check (follow-up, same day)
 
