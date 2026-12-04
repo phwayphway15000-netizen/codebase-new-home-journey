@@ -14,6 +14,7 @@ vi.mock('./BunnySecurity', () => ({ BunnySecurity: () => null }));
 import { Workspace } from './Workspace';
 import { AdminOverview, AdminSettings } from './AdminPages';
 import { PermissionGate } from './PermissionGate';
+import { AdminDenied } from './AdminDenied';
 import { DENIED_ACCESS, ROUTE_PERMISSIONS, routePermissions, type Access, type StaffPermission } from '@/lib/permissions';
 
 const superAdmin: Access = { ...DENIED_ACCESS, configured: true, active: true, superAdmin: true };
@@ -103,5 +104,28 @@ describe('Reports & audit guard', () => {
     m.access = superAdmin; m.admin = adminData(superAdmin); const v = render(<AdminOverview />); expect(screen.getByRole('heading', { name: 'Recent activity' })).toBeTruthy(); v.unmount();
     const s = staff(['dashboard.view', 'reports.view']); m.access = s; m.admin = adminData(s); render(<AdminOverview />);
     expect(screen.queryByRole('heading', { name: 'Recent activity' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull();
+  });
+});
+
+describe('refused admin address keeps a way out', () => {
+  const Refused = ({ path }: { path: string }) => <PermissionGate permission={routePermissions(path)} denied={<AdminDenied />}><p>{AUDIT}</p></PermissionGate>;
+  it('staff refused at /admin or /admin/reports still see their own permitted menu and Sign out, and no audit rows', () => {
+    for (const path of ['/admin', '/admin/reports']) {
+      m.access = staff(['enrollments.manage']); m.path = path; const v = render(<Refused path={path} />);
+      expect(screen.getByRole('heading', { level: 1, name: 'Access unavailable' })).toBeTruthy(); expect(screen.queryByText(AUDIT)).toBeNull();
+      expectMenus(['Students & Access']); signOutReachableOnMobile(); v.unmount();
+    }
+    m.access = staff(['reports.view']); m.path = '/admin/reports'; render(<Refused path="/admin/reports" />);
+    expect(screen.queryByText(AUDIT)).toBeNull(); expectMenus([]); signOutReachableOnMobile();
+  });
+  it('a student refused at an admin address gets the student menu, never admin items', () => {
+    m.access = student; m.path = '/admin/reports'; render(<Refused path="/admin/reports" />);
+    expect(screen.queryByText(AUDIT)).toBeNull(); expect(screen.queryByRole('navigation', { name: 'Admin navigation' })).toBeNull();
+    expect(labels('Student quick navigation')).toEqual(['My courses', 'All courses']); signOutReachableOnMobile();
+  });
+  it('Overview to-do items link only to pages the signed-in staff member may open', () => {
+    const soon = new Date(Date.now() + 2 * 86400000).toISOString(); const todo = (access: Access) => { m.access = access; m.admin = { ...adminData(access), enrollments: [{ id: 'e1', user_id: 's1', course_id: 'c1', expires_at: soon, revoked_at: null }] }; return render(<AdminOverview />); };
+    const a = todo(staff(['dashboard.view', 'orders.view'])); expect(screen.queryByText(/access ends within 7 days/)).toBeNull(); expect(screen.getByText('Nothing needs attention right now.')).toBeTruthy(); a.unmount();
+    todo(staff(['dashboard.view', 'students.view'])); expect(screen.getByText(/access ends within 7 days/).closest('a')!.getAttribute('href')).toBe('/admin/students');
   });
 });

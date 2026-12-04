@@ -74,3 +74,22 @@ Read-only live check: the only `audit_events` policy is SELECT for `lms_has_perm
 Results: 672 tests passed, 1 skipped (99 files + 1 skipped); type check clean; production build OK.
 
 Blocked: no signed-in admin browser session was available, so Super Admin and staff screens were not reviewed in a real browser. This is not E2E.
+
+### Sweep of every place the rule applies (read or run this turn)
+
+Rule: only what the signed-in person may open is offered, and audit records reach Super Admins only.
+
+| Place | Result |
+| --- | --- |
+| Desktop + phone admin menu (`Workspace`) | Follows; tested per identity |
+| Settings cards, System form, Audit history (`AdminSettings`) | Follows; tested |
+| `/admin/reports` page guard (`admin.tsx` + `PermissionGate`) | Follows; tested |
+| Overview "Recent activity" | Follows; tested |
+| Aggregate admin read (`getAdmin`): audit, settings, devices | Read: `security.manage` only |
+| Live `audit_events` read rule | Queried: `security.manage` only |
+| Team history (`team-access.functions`, live `team_access_audit` rule) | Read/queried: `staff.manage` / Super Admin only |
+| Refused admin address | **Fixed**: was a bare message with no menu or Sign out; now keeps the person's own permitted menu (student menu for students) and Sign out |
+| Overview "To do today" links | **Fixed**: items now appear only when the person may open the linked page |
+| Student dashboard "Admin workspace" button | Goes to Overview; staff without Overview now land on the refusal screen with their menu (see fix above) |
+
+Final results after these fixes: 675 tests passed, 1 skipped; type check clean; build OK. Admin browser review still blocked (no signed-in admin session); not E2E.
