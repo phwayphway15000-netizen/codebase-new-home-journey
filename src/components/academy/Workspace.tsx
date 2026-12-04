@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import logo from '@/assets/academy-logo.svg.asset.json';
 import { NotificationBell } from './NotificationBell';
-const studentLinks=[{to:'/my-courses',label:'My Courses',icon:BookOpen,also:['/dashboard','/learn','/certificate']},{to:'/courses',label:'All Courses',icon:LayoutGrid,also:[]}] as const;
+const studentLinks=[{to:'/my-courses',label:'My courses',icon:BookOpen,also:['/dashboard','/learn','/certificate']},{to:'/courses',label:'All courses',icon:LayoutGrid,also:[]}] as const;
 // Four primary admin destinations. Other admin pages stay reachable from Settings or by their own permission-checked address.
 const adminLinks=[{to:'/admin',label:'Overview',icon:LayoutDashboard,also:[]},{to:'/admin/students',label:'Students & Access',icon:Users,also:['/admin/progress','/admin/codes']},{to:'/admin/courses',label:'Courses & Lessons',icon:BookOpen,also:[]},{to:'/admin/settings',label:'Settings',icon:Settings,also:['/admin/cms','/admin/team','/admin/reports']}] as const;
 const settingsChildren=['/admin/cms','/admin/team','/admin/reports'];

@@ -23,12 +23,14 @@ export function can(access: Access, permission: Permission): boolean {
 }
 export const ROUTE_PERMISSIONS = {
   '/admin': 'dashboard.view', '/admin/courses': 'courses.view', '/admin/payments': 'orders.view', '/admin/codes': 'enrollments.manage',
-  '/admin/students': 'students.view', '/admin/cms': 'cms.manage', '/admin/settings': 'security.manage', '/admin/announcements': 'announcements.manage', '/admin/team': 'staff.manage', '/admin/progress': 'progress.view', '/admin/reports': 'reports.view',
+  '/admin/students': 'students.view', '/admin/cms': 'cms.manage', '/admin/settings': 'security.manage', '/admin/announcements': 'announcements.manage', '/admin/team': 'staff.manage', '/admin/progress': 'progress.view',
+  // MVP: Reports & audit is Super Admin only. The reports.view staff permission is kept for future use but opens nothing.
+  '/admin/reports': 'security.manage',
 } as const satisfies Record<string, Permission>;
 export function routePermission(path: string): Permission | undefined { return ROUTE_PERMISSIONS[path as keyof typeof ROUTE_PERMISSIONS]; }
 // Extra permissions that may also open a page whose data they are already allowed to read. Never list a super-only page here.
 // Settings is a hub: it opens for anyone who may use one of its sections, and each section is still checked on its own.
-const ROUTE_ALTERNATIVES: Partial<Record<keyof typeof ROUTE_PERMISSIONS, readonly StaffPermission[]>> = { '/admin/students': ['enrollments.manage'], '/admin/settings': ['cms.manage', 'reports.view'] };
+const ROUTE_ALTERNATIVES: Partial<Record<keyof typeof ROUTE_PERMISSIONS, readonly StaffPermission[]>> = { '/admin/students': ['enrollments.manage'], '/admin/settings': ['cms.manage'] };
 /** Every permission that opens the page; empty for unknown paths (denied). */
 export function routePermissions(path: string): Permission[] { const primary = routePermission(path); return primary ? [primary, ...(ROUTE_ALTERNATIVES[path as keyof typeof ROUTE_PERMISSIONS] ?? [])] : []; }
 export function canOpenRoute(access: Access, path: string): boolean { return routePermissions(path).some(p => can(access, p)); }

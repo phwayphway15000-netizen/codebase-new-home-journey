@@ -37,9 +37,9 @@ it('while the server check is pending neither enrollment contact nor learning is
   expect(screen.getByRole('button',{name:'Checking your access…'}).hasAttribute('disabled')).toBe(true);
   expect(screen.queryByText(/Enroll via/)).toBeNull();expect(screen.queryByText('Continue learning')).toBeNull();
 });
-it('a failed check never shows learning and points to My Courses',()=>{
+it('a failed check never shows learning and points to My courses',()=>{
   m.user={id:'qa-a'};m.query={data:undefined,isError:true};show();
-  expect(screen.getByRole('status').textContent).toMatch(/could not confirm/);expect(screen.getByRole('link',{name:'My Courses'})).toBeTruthy();expect(screen.queryByText('Continue learning')).toBeNull();
+  expect(screen.getByRole('status').textContent).toMatch(/could not confirm/);expect(screen.getByRole('link',{name:'My courses'})).toBeTruthy();expect(screen.queryByText('Continue learning')).toBeNull();
 });
 it('unapproved or unpriced course shows no price and no enrollment contact',()=>{
   show({...course,price_approved:false});expect(screen.getByText('Enrollment not open yet')).toBeTruthy();expect(screen.queryByText('75,000 MMK')).toBeNull();expect(screen.queryByText(/Enroll via/)).toBeNull();

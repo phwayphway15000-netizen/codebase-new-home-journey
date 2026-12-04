@@ -22,7 +22,7 @@ export function CourseAccessPanel({ course, settings, className = frame }: { cou
     <p className="mt-3 text-2xl font-semibold">Active</p>
     <p className="mt-2 text-sm text-muted-foreground">Access until {day(action.expiresAt)}</p>
     <Button asChild className="mt-5 min-h-12 w-full"><Link to="/learn/$slug" params={{ slug: course.slug }}>Continue learning</Link></Button>
-    <Button asChild variant="outline" className="mt-3 w-full"><Link to="/my-courses">My Courses</Link></Button>
+    <Button asChild variant="outline" className="mt-3 w-full"><Link to="/my-courses">My courses</Link></Button>
     {list}
   </aside>;
   const signedIn = action.kind === 'checking' || action.signedIn; const open = enrollmentOpen(course);
@@ -32,7 +32,7 @@ export function CourseAccessPanel({ course, settings, className = frame }: { cou
     {open && <p className="mt-2 text-sm text-muted-foreground">{course.access_days} days of access</p>}
     {action.kind === 'purchase' && action.note !== 'none' && <p role="status" className="mt-4 rounded-md border bg-surface p-3 text-sm">
       {action.note === 'ended' ? `Your access to this course ended${action.endedAt ? ` on ${day(action.endedAt)}` : ''}.` : action.note === 'inactive' ? 'Your access to this course is not active.' : 'We could not confirm your access right now.'}{' '}
-      {action.note === 'unconfirmed' ? <>Already enrolled? Open <Link to="/my-courses" className="underline underline-offset-4">My Courses</Link>.</> : 'Contact us below to enroll again.'}
+      {action.note === 'unconfirmed' ? <>Already enrolled? Open <Link to="/my-courses" className="underline underline-offset-4">My courses</Link>.</> : 'Contact us below to enroll again.'}
     </p>}
     {action.kind === 'checking' ? <Button disabled aria-busy className="mt-5 w-full">Checking your access…</Button>
       : open ? <><EnrollContacts settings={settings} className="mt-5" /><p className="mt-3 text-sm text-muted-foreground">{signedIn ? <>After paying, send us your account email{user?.email ? <> <span className="break-all font-medium text-foreground">{user.email}</span></> : null} and we will open the course for you.</> : <>Pay through our Page or Viber, then tell us the email you will use. <Link to="/auth" className="underline underline-offset-4">Sign in or create an account</Link>.</>}</p></>

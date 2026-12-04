@@ -37,7 +37,7 @@ function Home() {
         <section id="how-it-works" aria-labelledby="learning-heading" className="scroll-mt-6 border-t py-7 md:py-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 id="learning-heading" className="text-2xl font-semibold">How learning works</h2><Link to="/how-it-works" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">See the full process</Link></div>
           <ol className="grid gap-5 md:grid-cols-3">
-            {[['01','Choose your course','See the price and access days on each course.'],['02','Pay through our Page or Viber','Message us, pay there, and send the email you use for your account.'],['03','Sign in and learn','We open the course for your email. Sign in and start from My Courses.']].map(([number,title,body]) => <li key={number} className="flex items-start gap-3"><span className="pt-1 text-xs text-muted-foreground">{number}</span><div><h3 className="text-base font-medium">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}
+            {[['01','Choose your course','See the price and access days on each course.'],['02','Pay through our Page or Viber','Message us, pay there, and send the email you use for your account.'],['03','Sign in and learn','We open the course for your email. Sign in and start from My courses.']].map(([number,title,body]) => <li key={number} className="flex items-start gap-3"><span className="pt-1 text-xs text-muted-foreground">{number}</span><div><h3 className="text-base font-medium">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}
           </ol>
         </section>
         <SiteFooter />

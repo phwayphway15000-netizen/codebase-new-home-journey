@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { DENIED_ACCESS, routePermissions, type Access } from '@/lib/permissions';
+import { DENIED_ACCESS, routePermissions, type Access, STAFF_PERMISSIONS } from '@/lib/permissions';
 import { PermissionGate } from './PermissionGate';
 
 const state = vi.hoisted(() => ({ data: undefined as Access | undefined, isPending: true, isFetching: false, isError: false }));
@@ -54,5 +54,10 @@ describe('permission gate isolated TEST contexts, never genuine session E2E', ()
       const view = render(<QueryClientProvider client={new QueryClient()}><PermissionGate permission={routePermissions(path)}><p>Page body</p></PermissionGate></QueryClientProvider>);
       expect(!!screen.queryByText('Page body')).toBe(superAdmin || path === '/admin/students'); view.unmount();
     }
+  });
+  it.each([['staff with the Reports permission', ['reports.view'], false, false], ['staff with every staff permission', 'all', false, false], ['Super Admin', [], true, true]] as const)('direct /admin/reports address: %s', (_n, permissions, superAdmin, allowed) => {
+    state.data = { ...DENIED_ACCESS, configured: true, active: true, staff: !superAdmin, superAdmin, permissions: permissions === 'all' ? [...STAFF_PERMISSIONS] : [...permissions] }; state.isPending = false; state.isError = false;
+    const view = render(<QueryClientProvider client={new QueryClient()}><PermissionGate permission={routePermissions('/admin/reports')}><p>Audit records</p></PermissionGate></QueryClientProvider>);
+    expect(!!screen.queryByText('Audit records')).toBe(allowed); if (!allowed) expect(screen.getByText('Access unavailable')).toBeInTheDocument(); view.unmount();
   });
 });

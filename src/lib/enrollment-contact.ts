@@ -31,8 +31,8 @@ export function contactSettingError(key: string, value: string): string | null {
   if (key === 'contact_viber' && !normalizePhone(value)) return 'Enter the Viber phone number, for example 09 123 456 789';
   return null;
 }
-/** Shown until the owner publishes their own wording in Settings. */
-export const DEFAULT_ENROLL_GUIDANCE = 'သင်တန်းမရှိသေးပါ။ သင်တန်းအပ်ရန် Page (Messenger) သို့မဟုတ် Viber မှ ဆက်သွယ်ပြီး ငွေပေးချေပါ။ ပြီးလျှင် ဤအကောင့်၏ Email ကို ပေးပို့ပါ။ သင်တန်းကို ကျွန်ုပ်တို့ဘက်မှ ဖွင့်ပေးပါမည်။';
+/** Client-supplied wording for students without a course. Editorial content: change only on the client's instruction. */
+export const DEFAULT_ENROLL_GUIDANCE = 'သင်တန်းအပ်ထားပြီးသားဆိုရင် Admin ကို ပေးထားတဲ့ Email နဲ့ ဝင်ထားကြောင်း စစ်ပေးပါ (သို့) Page / Viber မှ ဆက်သွယ်ပါ';
 export function enrollmentOpen(course: { price_mmk: number | null; price_approved: boolean; access_days: number | null }) { return course.price_mmk !== null && course.price_approved && !!course.access_days && course.access_days > 0; }
 export function priceLine(course: { price_mmk: number | null; price_approved: boolean; access_days: number | null }): string | null {
   return enrollmentOpen(course) ? `${course.price_mmk!.toLocaleString('en')} MMK · ${course.access_days} days access` : null;

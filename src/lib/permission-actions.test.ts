@@ -10,6 +10,13 @@ it.each(['progress.view','reports.view','announcements.manage','cms.manage'] as 
   const rpc=vi.fn().mockResolvedValue({data:{...DENIED_ACCESS,configured:true,active:true,staff:true,permissions:[permission]},error:null});
   const from=vi.fn((_table:string)=>{const chain={data:[],error:null,select:vi.fn(),order:vi.fn(),limit:vi.fn()};chain.select.mockReturnValue(chain);chain.order.mockReturnValue(chain);chain.limit.mockReturnValue(chain);return chain;});
   const result=await (getAdmin as unknown as (x:unknown)=>Promise<Record<string,unknown>>)({context:{userId:'TEST-staff',supabase:{rpc,from}}});
-  expect(from.mock.calls.map(call=>call[0])).toEqual(permission==='reports.view'?['audit_events']:permission==='cms.manage'?['cms_sections']:[]);
+  expect(from.mock.calls.map(call=>call[0])).toEqual(permission==='cms.manage'?['cms_sections']:[]);expect(result['audit']).toEqual([]); // audit records are Super Admin only, even with reports.view
   for(const key of ['orders','students','enrollments','courses','settings','codes','devices'])expect(result[key]).toEqual([]);
+});
+
+it('audit records are read for a Super Admin and never for staff holding every staff permission',async()=>{
+  const {STAFF_PERMISSIONS}=await import('./permissions');
+  const run=async(access:Record<string,unknown>)=>{const rpc=vi.fn((name:string)=>Promise.resolve({data:name==='lms_has_permission'?true:{...DENIED_ACCESS,configured:true,active:true,...access},error:null}));const from=vi.fn((_t:string)=>{const chain:Record<string,unknown>={data:[],error:null};for(const k of ['select','order','limit','eq','in','range'])chain[k]=vi.fn(()=>chain);return chain;});await (getAdmin as unknown as (x:unknown)=>Promise<unknown>)({context:{userId:'u',supabase:{rpc,from}}});return from.mock.calls.map(c=>c[0]);};
+  expect(await run({staff:true,permissions:[...STAFF_PERMISSIONS]})).not.toContain('audit_events');
+  expect(await run({superAdmin:true,permissions:[]})).toContain('audit_events');
 });

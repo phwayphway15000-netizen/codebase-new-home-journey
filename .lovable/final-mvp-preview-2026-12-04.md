@@ -40,3 +40,15 @@ One additive change: optional phone on profiles (format-checked), filled by the 
 ## Made up / waiting on client
 - Myanmar no-course guidance: my own wording as default; owner text can be published in Settings.
 - Messenger / Viber contacts: none configured, so the support email button shows instead. Enter them in Settings → System.
+
+## Corrections after the client PDF was read by the owner (2026-12-04)
+
+The owner read the 6-page `LMS Ko David.pdf` directly and supplied the corrections below; this section supersedes any earlier statement that the document's wording was unavailable.
+
+- Reports & audit is Super Admin only: `/admin/reports` route gate, Settings card, Overview "Recent activity", the admin aggregate read and the `audit_events` read rule (managed migration `0026_audit_reports_super_admin_only`, policy now requires `security.manage`). Earlier rule is recorded in the policy comment for rollback.
+- The `reports.view` staff permission is still defined; no grants were removed (staff grant rows unchanged).
+- No-course guidance now uses the client's exact Burmese sentence, shown above the course cards.
+- Student menu labels: "My courses" and "All courses"; Sign out stays outside those two items.
+- Messenger / Viber links: still not supplied; enrollment falls back to the support email until the owner saves real links in Settings.
+
+Checks: 655 tests passed, 1 skipped; build OK. New tests cover staff vs Super Admin on the direct `/admin/reports` address and on the audit read. Browser (QA Student A, 390 and 1280): student denied on `/admin/reports`, direct audit read with a student session returned zero rows, no Payments/Redeem buttons, active course shows Continue learning, no-access course shows contact. No admin session was available, so Super Admin and staff screens were not browser-reviewed. Not published. Accounts, orders, codes, enrollments and grants unchanged.

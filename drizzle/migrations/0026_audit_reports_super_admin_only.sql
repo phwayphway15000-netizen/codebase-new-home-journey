@@ -1,0 +1,2 @@
+ALTER POLICY audit_admin ON public.audit_events USING (public.lms_has_permission('security.manage'));
+COMMENT ON POLICY audit_admin ON public.audit_events IS 'MVP: Super Admin only. Earlier rule: lms_has_permission(''reports.view''); the reports.view permission is kept for future use.';
