@@ -18,7 +18,7 @@ Preview only. Not published. Source document `LMS Ko David.pdf` was NOT availabl
 | Dynamic document title | Done | Browser: "AI Marketing Strategy | Collin AI Marketing Academy" |
 | /how-it-works rewritten (Page/Viber → email → sign in) | Done | Browser; homepage steps, FAQ, terms and picture guide updated too |
 
-## Admin (isolated tests only — no admin session for a browser check)
+## Admin (isolated tests at the time of writing; owner browser evidence for Overview and Settings was added later — see "Owner browser evidence" below)
 | Item | State |
 |---|---|
 | Four menu items: Overview, Students & Access, Courses & Lessons, Settings; all visible on mobile; sign out in top bar | Done |
@@ -73,7 +73,7 @@ Read-only live check: the only `audit_events` policy is SELECT for `lms_has_perm
 
 Results: 672 tests passed, 1 skipped (99 files + 1 skipped); type check clean; production build OK.
 
-Blocked: no signed-in admin browser session was available, so Super Admin and staff screens were not reviewed in a real browser. This is not E2E.
+At the time of this check no signed-in admin browser session was available. Superseded in part: the owner later reviewed Overview and Settings in a browser as a Super Admin (see "Owner browser evidence" below). Staff screens, Students & Access and phone widths remain test-only. This is not E2E.
 
 ### Sweep of every place the rule applies (read or run this turn)
 
@@ -92,4 +92,31 @@ Rule: only what the signed-in person may open is offered, and audit records reac
 | Overview "To do today" links | **Fixed**: items now appear only when the person may open the linked page |
 | Student dashboard "Admin workspace" button | Goes to Overview; staff without Overview now land on the refusal screen with their menu (see fix above) |
 
-Final results after these fixes: 675 tests passed, 1 skipped; type check clean; build OK. Admin browser review still blocked (no signed-in admin session); not E2E.
+Final results after these fixes: 675 tests passed, 1 skipped; type check clean; build OK. Admin browser review was blocked when this was written; it is now partly covered by the owner's review of Overview and Settings below. Not E2E.
+
+## Owner browser evidence (Overview and Settings only)
+
+Recorded at commit `b96ecaf`, as reported by the owner. The owner signed into the current preview through the normal email and password form as `thawzinaung107@gmail.com` (pinned Super Admin). No mutations were performed.
+
+Directly observed on `/admin` (desktop):
+
+- Exactly four navigation links: Overview, Students & Access, Courses & Lessons, Settings.
+- Sign out visible.
+- Grant access button and Recent activity visible to the owner.
+
+Directly observed on `/admin/settings` (desktop):
+
+- Cards: Homepage, Team (Super Admin only), Reports & audit (Super Admin only).
+- System, Audit history and the setting editor visible.
+
+Limits of this evidence:
+
+- It covers the Super Admin view of Overview and Settings on desktop only.
+- Students & Access was **not** browser-reviewed: the attempt to open it was rejected by an automatic safety review because it could expose private student records.
+- Staff identities (`enrollments.manage` only, `cms.manage` only, `reports.view` only) remain covered by rendered tests only, not a browser.
+- Phone-width admin screens remain covered by rendered tests only.
+- Courses & Lessons, Team, Reports & audit and the refused-address screen were not part of this review.
+- This is not full E2E.
+
+Documentation-only update: no app code, database, account, permission or publication change.
+
