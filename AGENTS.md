@@ -65,4 +65,3 @@ use the editor.
 - Popup eligibility follows the keyed outlet's route identity, and visible commits occur inside guarded Web Locks claims. Why: departing auth trees or cancelled refetch effects must not consume unseen login popups.
 - Admin announcement saves send only empty shared-room refresh hints; clients throttle and re-read authenticated feeds, with ref-counted room teardown. Why: RLS hides archive updates from student postgres subscriptions; hints never grant access or carry private data.
 - Public loading/query/import rules live in src/components/home/AGENTS.md. Why: public render must not await data/auth; protected guards retain cache isolation.
-- Refused admin addresses render AdminDenied (caller's own permitted menu plus Sign out, no protected content), and Overview to-do links are filtered by canOpenRoute. Why: staff with a narrow permission must never hit a dead end or be offered a page they cannot open.
