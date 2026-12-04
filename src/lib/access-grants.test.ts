@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { grantEditSchema, grantInputSchema, grantProblem, LMS_PUBLIC_URL, normalizeEmail, viberReply } from './access-grants';
+import { cleanGrantSearch, grantEditSchema, grantHistorySchema, grantInputSchema, grantProblem, LMS_PUBLIC_URL, normalizeEmail, viberReply } from './access-grants';
 const courseId = '11111111-1111-4111-8111-111111111111';
 it('normalizes email by trim and lowercase', () => {
   expect(normalizeEmail('  Student@Example.COM ')).toBe('student@example.com');
@@ -30,4 +30,16 @@ it('duplicate and stale outcomes are reported as unchanged; successes report no 
   expect(grantProblem({ outcome: 'course_unavailable' })).toMatch(/Nothing was changed/);
   expect(grantProblem({ outcome: 'not_pending' })).toMatch(/no longer pending/);
   for (const outcome of ['granted', 'pending', 'updated', 'cancelled'] as const) expect(grantProblem({ outcome })).toBeNull();
+});
+it('pending reply tells a verified existing account to sign in, never to create an account', () => {
+  const base = { email: 'student@example.com', courseTitle: 'AI Coding', days: 30, pending: true };
+  const existing = viberReply({ ...base, accountExists: true });
+  expect(existing).toContain('Sign in at'); expect(existing).not.toMatch(/create an account/i); expect(existing).not.toMatch(/verification code/i);
+  expect(viberReply({ ...base, accountExists: false })).toMatch(/create an account/i);
+  const unknown = viberReply(base); expect(unknown).toMatch(/Already have an account/); expect(unknown).toMatch(/create an account/i);
+});
+it('history search is reduced to safe characters and filters are closed lists', () => {
+  expect(cleanGrantSearch('  A@b.co,status.eq.(x)*%" ')).toBe('a@b.costatus.eq.x');
+  expect(grantHistorySchema.safeParse({ page: 0, search: '', status: 'deleted', type: 'all' }).success).toBe(false);
+  expect(grantHistorySchema.safeParse({ page: -1, search: '', status: 'all', type: 'all' }).success).toBe(false);
 });

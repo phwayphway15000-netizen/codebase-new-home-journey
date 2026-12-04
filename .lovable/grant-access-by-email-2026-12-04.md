@@ -37,3 +37,10 @@ Changed: `src/lib/lms.functions.ts` (activation call in `getStudent`), `AdminPag
 - Isolated PostgreSQL is single-connection: retries/idempotency are tested sequentially; true parallel tabs rely on the advisory locks and the unique pending index, not a concurrent run.
 - No owner/staff/student session was available: signed-in browser view of the new screens and a real grant → sign-up → activation were NOT run.
 - Viber reply is English and links to https://lms.aitoolsbydavid.space/auth.
+
+## Follow-up fixes (2026-12-04, unpublished)
+- Route/menu: `/admin/students` now opens for `students.view` OR `enrollments.manage` (`routePermissions`/`canOpenRoute` in `src/lib/permissions.ts`), used by the admin layout gate and Workspace menu. Overview stays `dashboard.view`; Team/Settings stay super-only. Server/SQL checks unchanged.
+- Grant history: `listGrantHistory` (guarded by `enrollments.manage`/Super Admin, RLS `access_grants_manage_read`), 25 per page, search on email/note/phone, status and type filters; read-only UI on Students & access. Payment note labelled staff-entered, not verified settlement.
+- Viber reply: pending + verified existing account => sign-in wording.
+- No migration. Production read-only: 0 grants, 4 enrollments (fingerprint d311844ea94a6883b0662efe7ec78261), authenticated SELECT only, anon none.
+- Tests: 611 passed / 1 skipped; build OK. No genuine signed-in E2E.
