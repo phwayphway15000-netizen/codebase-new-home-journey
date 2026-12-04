@@ -52,3 +52,25 @@ The owner read the 6-page `LMS Ko David.pdf` directly and supplied the correctio
 - Messenger / Viber links: still not supplied; enrollment falls back to the support email until the owner saves real links in Settings.
 
 Checks: 655 tests passed, 1 skipped; build OK. New tests cover staff vs Super Admin on the direct `/admin/reports` address and on the audit read. Browser (QA Student A, 390 and 1280): student denied on `/admin/reports`, direct audit read with a student session returned zero rows, no Payments/Redeem buttons, active course shows Continue learning, no-access course shows contact. No admin session was available, so Super Admin and staff screens were not browser-reviewed. Not published. Accounts, orders, codes, enrollments and grants unchanged.
+
+## Admin menu and Settings permission check (follow-up, same day)
+
+Base commit `13d8759`. Preview only; nothing published; no account, password, grant, enrollment, progress or payment record changed.
+
+Added `src/components/academy/AdminNavigation.test.tsx` (17 rendered tests, mocked access results — not a genuine signed-in session):
+
+- Super Admin: desktop and phone menus list exactly Overview, Students & Access, Courses & Lessons, Settings, in order, with the expected addresses.
+- Staff `enrollments.manage` only: Students & Access only. Staff `cms.manage` only: Settings only. Staff `reports.view` only: no items. Student: no admin items; own menu is My courses / All courses.
+- Sign out is outside the phone-hidden desktop menu and present for every identity, including those with an empty menu.
+- Payments, Codes, Announcements, Progress, Team, Homepage and Reports never appear as primary items; no items render while access is unknown.
+- Settings cards: Super Admin gets Homepage, Team, Reports & audit plus System and audit history; `cms.manage` staff get Homepage only; `reports.view` / `enrollments.manage` staff get no cards, no System form and no audit rows even when rows are supplied.
+- Direct `/admin/reports`: opens for Super Admin; "Access unavailable" for `reports.view`, `cms.manage`, `enrollments.manage`, a broad staff mix and a student. `reports.view` staff and students open no admin page.
+- Overview "Recent activity" renders for Super Admin only.
+
+Fix in scope: the Settings subtitle no longer mentions team/reports to staff who cannot open them ("Sections you can manage.").
+
+Read-only live check: the only `audit_events` policy is SELECT for `lms_has_permission('security.manage')`. The `reports.view` permission and all grants are retained.
+
+Results: 672 tests passed, 1 skipped (99 files + 1 skipped); type check clean; production build OK.
+
+Blocked: no signed-in admin browser session was available, so Super Admin and staff screens were not reviewed in a real browser. This is not E2E.
