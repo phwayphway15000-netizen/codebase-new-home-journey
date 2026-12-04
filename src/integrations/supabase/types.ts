@@ -20,6 +20,7 @@ export type Database = {
           published: boolean
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           published?: boolean
@@ -36,6 +37,7 @@ export type Database = {
         Row: {
           email: string
         }
+        ComputedFields: never
         Insert: {
           email: string
         }
@@ -50,6 +52,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           announcement_id: string
           read_at?: string
@@ -82,6 +85,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -114,6 +118,7 @@ export type Database = {
           entity_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -150,6 +155,7 @@ export type Database = {
           unsigned_denied: boolean
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           direct_media_denied?: boolean
           embed_tokens?: boolean
@@ -183,6 +189,7 @@ export type Database = {
           published: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           image?: string
@@ -216,6 +223,7 @@ export type Database = {
           thumbnail: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           access_days?: number | null
           category?: string
@@ -256,6 +264,7 @@ export type Database = {
           starts_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           expires_at: string
@@ -306,6 +315,7 @@ export type Database = {
           legacy_id: string
           role: Database["public"]["Enums"]["app_role"]
         }
+        ComputedFields: never
         Insert: {
           claimed_by?: string | null
           display_name?: string
@@ -331,6 +341,7 @@ export type Database = {
           upload_expires_at: string | null
           video_fingerprint: string
         }
+        ComputedFields: never
         Insert: {
           encrypted_video: string
           lesson_id: string
@@ -362,6 +373,7 @@ export type Database = {
           cover_path: string | null
           lesson_id: string
         }
+        ComputedFields: never
         Insert: {
           cover_path?: string | null
           lesson_id: string
@@ -389,6 +401,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           lesson_id: string
@@ -432,6 +445,7 @@ export type Database = {
           watched: unknown
           watched_seconds: number
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           last_report_at?: string | null
@@ -480,6 +494,7 @@ export type Database = {
           upload_request: string | null
           video_status: string
         }
+        ComputedFields: never
         Insert: {
           auto_publish?: boolean
           description?: string
@@ -521,6 +536,7 @@ export type Database = {
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           id?: string
@@ -557,6 +573,7 @@ export type Database = {
           user_id: string
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_mmk: number
           course_id: string
@@ -616,6 +633,7 @@ export type Database = {
           legacy_user_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -647,6 +665,7 @@ export type Database = {
           redeemed_by: string | null
           revoked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           code_hash: string
@@ -707,6 +726,7 @@ export type Database = {
           attempts: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: string[]
           user_id: string
@@ -736,6 +756,7 @@ export type Database = {
           token_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -778,6 +799,7 @@ export type Database = {
           old_active: boolean | null
           old_grants: string[]
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -822,6 +844,7 @@ export type Database = {
           enabled: boolean
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: boolean
@@ -839,6 +862,7 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           updated_at?: string
@@ -866,6 +890,7 @@ export type Database = {
           permission: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           permission: string
           user_id: string
@@ -888,6 +913,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -910,6 +936,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -934,7 +961,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      lms_access_snapshot: { Args: never; Returns: Json }
+      lms_access_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       lms_admin_course_progress: {
         Args: {
           p_course: string
@@ -1015,7 +1042,7 @@ export type Database = {
         }[]
       }
       lms_has_permission: { Args: { p_permission: string }; Returns: boolean }
-      lms_is_super_admin: { Args: never; Returns: boolean }
+      lms_is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       lms_issue_code: {
         Args: {
           p_course: string
@@ -1025,7 +1052,10 @@ export type Database = {
         }
         Returns: string
       }
-      lms_lesson_covers_configured: { Args: never; Returns: boolean }
+      lms_lesson_covers_configured: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       lms_lesson_playback_mapping_v2: {
         Args: { p_lesson: string }
         Returns: {
@@ -1107,7 +1137,7 @@ export type Database = {
         Args: { p_page: number; p_search: string }
         Returns: Json
       }
-      lms_team_enabled: { Args: never; Returns: boolean }
+      lms_team_enabled: { Args: Record<PropertyKey, never>; Returns: boolean }
       lms_team_find_account: { Args: { p_email: string }; Returns: Json }
       lms_team_save: {
         Args: {
