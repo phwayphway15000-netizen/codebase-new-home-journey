@@ -435,3 +435,7 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 - [ ] WAITING ON CLIENT: exact Myanmar no-course guidance text and Messenger/Viber contact details (document not available in the workspace). Enter them in Settings, or send them.
 - [ ] NOT CHECKED: admin screens in a real signed-in browser (no admin session); no-course student dashboard in a real browser (QA A has a course); a real new sign-up storing the phone.
 - [ ] Owner-side launch tasks (badge, real lessons, QA cleanup) and Part D: not done by design.
+
+## Eight client MVP fixes (2026-12-05) — preview only, not published
+- [x] Overview figures, grant-first layout, no activity, no receipt/code tasks; All Students progress; profile without Payments/Redeem; Settings split; MVP checklist. 712 tests, typecheck, build OK.
+- [ ] Waiting on a signed-in admin: browser review at phone and desktop width, including the live progress column.

@@ -1,2 +1,5 @@
 # src/components/academy
 - Refused admin addresses render AdminDenied (caller's own permitted menu plus Sign out, no protected content), and Overview to-do links are filtered by canOpenRoute. Why: staff with a narrow permission must never hit a dead end or be offered a page they cannot open.
+- Retired MVP areas (receipt payments, redeem codes, payment readiness, receiving instructions, Overview activity) are hidden only through the switches in src/lib/mvp.ts; their code, routes and server checks stay, and a switch is never a permission. Why: the client wants them out of sight but recoverable.
+- The All Students progress column uses one list-wide server call that pages the existing per-course report (never one call per student), requires progress.view plus a student-access permission, and shows a missing or partial answer as unavailable, not 0%. Why: bounded load, no widened access, no misleading percentages.
+- Settings is split into General, Homepage, Team and System; audit rows are shown only on Reports & audit, and the launch checklist never reports manual checks as done. Why: one place per record, and launch approval stays a human decision.

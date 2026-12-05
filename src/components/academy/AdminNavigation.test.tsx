@@ -66,23 +66,56 @@ describe('admin menu on desktop and phone', () => {
   });
 });
 
-describe('Settings cards', () => {
-  const cards = () => within(screen.getByRole('navigation', { name: 'Settings sections' })).queryAllByRole('link').map(a => [a.getAttribute('href'), within(a).getAllByText(/./)[0]!.textContent]);
-  function settings(access: Access) { m.access = access; m.admin = adminData(access); m.path = '/admin/settings'; render(<AdminSettings />); }
-  it('Super Admin gets Homepage, Team and Reports & audit cards plus System and audit history', () => {
+describe('Settings sections', () => {
+  const sections = () => screen.queryAllByRole('heading', { level: 2 }).map(h => h.textContent);
+  const linksIn = (name: string) => within(screen.getByRole('region', { name })).queryAllByRole('link').map(a => a.getAttribute('href'));
+  const contacts = [{ id: 's1', key: 'contact_messenger_url', value: 'https://m.me/collin.consulting.mm', published: true }, { id: 's2', key: 'contact_viber', value: '+959784746749', published: true }];
+  function settings(access: Access, extra: object = {}) { m.access = access; m.admin = { ...adminData(access), ...extra }; m.path = '/admin/settings'; return render(<AdminSettings />); }
+  it('Super Admin sees General, Homepage, Team and System, in that order, each holding its own content', () => {
+    settings(superAdmin, { settings: contacts });
+    expect(sections()).toEqual(['General', 'Homepage', 'Team', 'System']);
+    expect(within(screen.getByRole('region', { name: 'General' })).getByRole('button', { name: /save setting/i })).toBeTruthy();
+    expect(linksIn('Homepage')).toEqual(['/admin/cms']); expect(linksIn('Team')).toEqual(['/admin/team']); expect(linksIn('System')).toContain('/admin/reports');
+    expect(within(screen.getByRole('region', { name: 'System' })).getByRole('heading', { name: 'Launch checklist' })).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'General' })).queryByRole('link')).toBeNull();
+  });
+  it('General lists contacts, guidance, support and public content, keeps the saved Messenger value, and offers no payment-only setting', () => {
+    settings(superAdmin, { settings: contacts });
+    const select = screen.getByLabelText('Setting') as HTMLSelectElement;
+    expect([...select.querySelectorAll('optgroup')].map(g => g.label)).toEqual(['Enrollment contacts', 'Guidance & support', 'Public content']);
+    expect([...select.options].map(o => o.value)).toEqual(['contact_messenger_url', 'contact_viber', 'enroll_guidance', 'support_email', 'learning_guide_video', 'about', 'faq', 'refund_policy', 'privacy_policy', 'terms']);
+    expect((screen.getByLabelText(/Page \/ Messenger link/) as HTMLInputElement).value).toBe('https://m.me/collin.consulting.mm');
+    expect((screen.getByLabelText('Publish this information') as HTMLInputElement).checked).toBe(true);
+  });
+  it('audit rows are not repeated inside Settings; Reports & audit is the one place', () => {
     settings(superAdmin);
-    expect(cards()).toEqual([['/admin/cms', 'Homepage'], ['/admin/team', 'Team'], ['/admin/reports', 'Reports & audit']]);
-    expect(screen.getByRole('heading', { name: 'System' })).toBeTruthy(); expect(screen.getByRole('heading', { name: 'Audit history' })).toBeTruthy(); expect(screen.getAllByText('grant / created').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('heading', { name: 'Audit history' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByText(AUDIT)).toBeNull();
   });
-  it('homepage staff get only the Homepage card: no Team, Reports, System form or audit history', () => {
+  it('the checklist speaks about email grants, verified sign-up, contacts and playback, with nothing left from the receipt and code flow', () => {
+    settings(superAdmin, { settings: contacts, courses: [{ id: 'c1', title: 'Strategy', status: 'published', price_mmk: 75000, price_approved: true, access_days: 30 }] });
+    const list = screen.getByRole('region', { name: 'Launch checklist' }); const text = list.textContent ?? '';
+    expect(within(list).getByText('Enrollment contacts published')).toBeTruthy(); expect(within(list).getByText('Published courses show a price and access days')).toBeTruthy();
+    expect(text).toMatch(/Email grant/); expect(text).toMatch(/Verified sign-up/); expect(text).toMatch(/Lesson playback/);
+    expect(within(list).getByText('Manual checks · not confirmed')).toBeTruthy(); expect(within(list).getByText('Lesson playback protection not checked yet')).toBeTruthy();
+    expect(within(list).queryByRole('checkbox')).toBeNull();
+    const page = document.body.textContent ?? '';
+    for (const old of [/receipt/i, /redeem/i, /redemption/i, /receiving/i, /payment configuration/i, /enrollment readiness/i, /demo/i, /send money/i]) expect(page).not.toMatch(old);
+  });
+  it('the checklist reports missing contacts and incomplete courses instead of passing them', () => {
+    settings(superAdmin, { courses: [{ id: 'c1', title: 'Coding', status: 'published', price_mmk: null, price_approved: false, access_days: null }] });
+    const list = screen.getByRole('region', { name: 'Launch checklist' });
+    expect(within(list).getByText('Enrollment contacts incomplete')).toBeTruthy(); expect(within(list).getByText('Some published courses need a price or access days')).toBeTruthy(); expect(list.textContent).toMatch(/Check: Coding/);
+  });
+  it('homepage staff get only the Homepage section: no General form, Team, System, checklist or audit data', () => {
     settings(staff(['cms.manage']));
-    expect(cards()).toEqual([['/admin/cms', 'Homepage']]);
-    expect(screen.queryByText(/team, reports/i)).toBeNull(); expect(screen.getByText('Sections you can manage.')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'System' })).toBeNull(); expect(screen.queryByRole('heading', { name: 'Audit history' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByRole('button', { name: /save setting/i })).toBeNull();
+    expect(sections()).toEqual(['Homepage']); expect(linksIn('Homepage')).toEqual(['/admin/cms']);
+    expect(screen.getByText('Sections you can manage.')).toBeTruthy(); expect(screen.queryByText(/team and system/i)).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Launch checklist' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByRole('button', { name: /save setting/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /reports/i })).toBeNull(); expect(screen.queryByRole('link', { name: /staff/i })).toBeNull();
   });
-  it.each<[string, StaffPermission[]]>([['reports.view', ['reports.view']], ['enrollments.manage', ['enrollments.manage']]])('staff with only %s get no cards, no System and no audit data even if rows were present', (_n, permissions) => {
-    settings(staff(permissions));
-    expect(cards()).toEqual([]); expect(screen.queryByRole('heading', { name: 'System' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByRole('button', { name: /save setting/i })).toBeNull();
+  it.each<[string, StaffPermission[]]>([['reports.view', ['reports.view']], ['enrollments.manage', ['enrollments.manage']], ['every non-settings permission', ['dashboard.view', 'students.view', 'enrollments.manage', 'courses.view', 'courses.manage', 'lessons.manage', 'orders.view', 'payments.review', 'announcements.manage', 'progress.view', 'reports.view']]])('staff with only %s get no section, form, checklist or audit data even if rows were present', (_n, permissions) => {
+    settings(staff(permissions), { settings: contacts });
+    expect(sections()).toEqual([]); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByRole('button', { name: /save setting/i })).toBeNull(); expect(screen.queryByText(/collin\.consulting/)).toBeNull(); expect(document.querySelector('main a[href^="/admin/"]')).toBeNull(); expect(screen.queryByRole('heading', { name: 'Launch checklist' })).toBeNull();
   });
 });
 
@@ -100,10 +133,11 @@ describe('Reports & audit guard', () => {
     expect(open(staff(['cms.manage']), '/admin/settings')).toBe(true); expect(open(staff(['cms.manage']), '/admin/team')).toBe(false);
     expect(open(staff(['enrollments.manage']), '/admin/students')).toBe(true); expect(open(staff(['enrollments.manage']), '/admin/settings')).toBe(false);
   });
-  it('Overview shows recent activity to Super Admin only, never to reports.view staff', () => {
-    m.access = superAdmin; m.admin = adminData(superAdmin); const v = render(<AdminOverview />); expect(screen.getByRole('heading', { name: 'Recent activity' })).toBeTruthy(); v.unmount();
-    const s = staff(['dashboard.view', 'reports.view']); m.access = s; m.admin = adminData(s); render(<AdminOverview />);
-    expect(screen.queryByRole('heading', { name: 'Recent activity' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull();
+  it('Overview shows no raw activity to anyone, Super Admin included', () => {
+    for (const access of [superAdmin, staff(['dashboard.view', 'reports.view'])]) {
+      m.access = access; m.admin = adminData(access); const v = render(<AdminOverview />);
+      expect(screen.queryByRole('heading', { name: 'Recent activity' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByText(AUDIT)).toBeNull(); v.unmount();
+    }
   });
 });
 

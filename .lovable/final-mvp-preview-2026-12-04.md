@@ -120,3 +120,19 @@ Limits of this evidence:
 
 Documentation-only update: no app code, database, account, permission or publication change.
 
+
+## Eight client MVP fixes — 2026-12-05 (preview only, not published)
+Continues from `1729d55`. No database, configuration, permission, account or record change; no private records were read. Old features are hidden through `src/lib/mvp.ts` (`legacyPayments`, `overviewActivity`), not deleted.
+
+1. Overview shows only Students and Published courses (two-column on phone and desktop). Pending payments and Approved revenue are hidden.
+2. "Grant access by email" is the first section under the Overview heading, before the figures, for `enrollments.manage` and Super Admins only, with an "Open Students & Access" link.
+3. Recent activity is no longer on Overview for anyone. Reports & audit stays under Settings → System for Super Admins.
+4. "To do today" never lists receipt or code tasks, whatever data or rights exist; access-ending and ready-lesson tasks and the empty state remain.
+5. All Students shows "Progress: N% · X of Y lessons" per student (phone included) for `progress.view`. Completed / eligible lessons are summed across the student's courses and rounded down, as in the profile. States: No course yet, Loading progress…, Progress unavailable (with Try again), No lessons yet, and a true 0%. One list-wide request pages the existing per-course report (100 per page, caps 50 courses / 20 pages); the server requires `progress.view` plus `students.view` or `enrollments.manage`. No schema change.
+6. The admin student profile no longer has Payments or Redeem codes sections or their empty headings. Course access, progress, extend/revoke and Grant history are unchanged.
+7. Settings is split into General (contacts, guidance, support, public content), Homepage, Team and System. General, Team and System need Super Admin as before; homepage staff see only Homepage. Audit rows are no longer repeated in Settings. Saving and publishing are unchanged.
+8. The System checklist now covers enrollment contacts, course price/access days, lesson playback protection and manual checks (email grant, verified sign-up, phone playback) that are always "not confirmed". Payment readiness, receiving instructions and their warnings are hidden.
+
+Checks: 712 tests passed, 1 skipped (102 files); typecheck clean; build OK. New/updated tests: `AdminOverviewMvp.test.tsx`, `AdminNavigation.test.tsx`, `AdminStudentsPage.test.tsx`, `student-progress-summary.test.ts`, `admin-todo.test.ts`, `launch-readiness.test.ts`.
+
+Not tested: no signed-in admin or staff browser session was available, so these screens were checked with rendered tests on made-up data only, not in a browser at phone or desktop width; the new progress request was not run against the live report; saving a General setting was not exercised.

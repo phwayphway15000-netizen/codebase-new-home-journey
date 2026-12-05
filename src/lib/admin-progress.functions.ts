@@ -26,3 +26,23 @@ export const getStudentLessonProgress = createServerFn({ method: 'POST' })
     if (r.error) throw new Error('Lesson progress could not be loaded.');
     return r.data ?? [];
   });
+
+// All Students list: one bounded report call per course page, never per student. Needs progress.view AND a permission that already opens student records.
+export const getStudentsProgress = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ courseIds: z.array(z.string().uuid()).max(50) }).strict())
+  .handler(async ({ data, context }) => {
+    setResponseHeader('Cache-Control', 'private, no-store');
+    const { requirePermission, readAccess, forbidden } = await import('./permissions.server');
+    await requirePermission(context.supabase, context.userId, 'progress.view');
+    const access = await readAccess(context.supabase, context.userId);
+    const { can } = await import('./permissions');
+    if (!can(access, 'students.view') && !can(access, 'enrollments.manage')) forbidden();
+    const { collectProgress, SUMMARY_PAGE } = await import('./student-progress-summary');
+    return collectProgress(data.courseIds, async (courseId, offset) => {
+      const r = await context.supabase.rpc('lms_admin_course_progress', { p_course: courseId, p_limit: SUMMARY_PAGE, p_offset: offset, p_search: '' });
+      if (r.error) throw new Error('Student progress could not be loaded.');
+      const rows = r.data ?? [];
+      return { rows: rows.map(x => ({ student_id: x.student_id, completed: x.completed, total: x.total })), total: Number(rows[0]?.total_count ?? 0) };
+    });
+  });
