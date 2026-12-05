@@ -8,6 +8,7 @@ import { Link } from "@tanstack/react-router";
 import heroImg from "@/assets/myanmar-hero-desktop.png.asset.json";
 import strategyImg from "@/assets/myanmar-strategy-home-desktop.png.asset.json";
 import creationImg from "@/assets/myanmar-creation-home-desktop.png.asset.json";
+import { ENROLL_HEADING } from "@/components/academy/EnrollSteps";
 import { scrollToSection } from "./scroll";
 import { responsiveImage } from "./responsive-images";
 
@@ -58,7 +59,7 @@ export function DealsAndUpdatesHeroSection() {
           <p className="text-base leading-6 text-hero-muted">Build practical skills in campaign planning, audience research and AI content creation, at your own pace.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild className="min-h-11 bg-background text-hero hover:bg-background/90"><Link to="/courses">Browse all courses →</Link></Button>
-            <Button type="button" variant="outline" onClick={() => scrollToSection("how-it-works")} className={chip}>How learning works</Button>
+            <Button type="button" variant="outline" onClick={() => scrollToSection("how-it-works")} className={chip}><span lang="my" className="leading-7">{ENROLL_HEADING}</span></Button>
           </div>
           <p className="text-sm leading-6 text-hero-muted">{configured?.title || slide?.title}</p>
         </div>

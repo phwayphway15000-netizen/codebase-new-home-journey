@@ -4,6 +4,8 @@ import { NavigationSection } from "@/components/home/NavigationSection";
 import { DealsAndUpdatesHeroSection } from "@/components/home/DealsAndUpdatesHeroSection";
 import { lazy } from 'react';
 import { DeferredPublicSection } from '@/components/home/DeferredPublicSection';
+import { Button } from '@/components/ui/button';
+import { ENROLL_HEADING, EnrollSteps, SameEmailNote } from '@/components/academy/EnrollSteps';
 import { prefetchAcademy } from "@/lib/public-academy-query";
 import { CourseCardsLoading, ProgressivePublicData, PublicPagePending } from '@/components/academy/PublicLoading';
 const description =
@@ -34,11 +36,14 @@ function Home() {
         <header className="mb-6"><NavigationSection /></header>
         <section aria-label="Academy highlights"><DealsAndUpdatesHeroSection /></section>
         <DeferredPublicSection fallback={<div className="py-8 md:py-10"><CourseCardsLoading /></div>}><ProgressivePublicData fallback={<div className="py-8 md:py-10"><CourseCardsLoading /></div>}><FeaturedCoursesSection /></ProgressivePublicData></DeferredPublicSection>
-        <section id="how-it-works" aria-labelledby="learning-heading" className="scroll-mt-6 border-t py-7 md:py-9">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 id="learning-heading" className="text-2xl font-semibold">How learning works</h2><Link to="/how-it-works" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">See the full process</Link></div>
-          <ol className="grid gap-5 md:grid-cols-3">
-            {[['01','Choose your course','See the price and access days on each course.'],['02','Pay through our Page or Viber','Message us, pay there, and send the email you use for your account.'],['03','Sign in and learn','We open the course for your email. Sign in and start from My courses.']].map(([number,title,body]) => <li key={number} className="flex items-start gap-3"><span className="pt-1 text-xs text-muted-foreground">{number}</span><div><h3 className="text-base font-medium">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}
-          </ol>
+        <section id="how-it-works" aria-labelledby="learning-heading" lang="my" className="scroll-mt-6 border-t py-7 md:py-9">
+          <h2 id="learning-heading" className="mb-5 text-2xl font-semibold leading-[1.6]">{ENROLL_HEADING}</h2>
+          <EnrollSteps />
+          <SameEmailNote className="mt-5" />
+          <div className="mt-5 flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-center">
+            <Button asChild className="h-auto min-h-12 px-5 py-2 text-[15px] leading-7"><Link to="/courses">သင်တန်းများ ကြည့်ရန် →</Link></Button>
+            <Link to="/how-it-works" className="inline-flex min-h-11 items-center text-[15px] leading-7 underline underline-offset-4">အသေးစိတ် ကြည့်ရန်</Link>
+          </div>
         </section>
         <SiteFooter />
       </div>

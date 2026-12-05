@@ -136,3 +136,9 @@ Continues from `1729d55`. No database, configuration, permission, account or rec
 Checks: 712 tests passed, 1 skipped (102 files); typecheck clean; build OK. New/updated tests: `AdminOverviewMvp.test.tsx`, `AdminNavigation.test.tsx`, `AdminStudentsPage.test.tsx`, `student-progress-summary.test.ts`, `admin-todo.test.ts`, `launch-readiness.test.ts`.
 
 Not tested: no signed-in admin or staff browser session was available, so these screens were checked with rendered tests on made-up data only, not in a browser at phone or desktop width; the new progress request was not run against the live report; saving a General setting was not exercised.
+
+## How it works redesign (2026-12-05, unpublished preview)
+- Homepage section, its hero entry button and /how-it-works now share one Burmese three-step guide ("သင်တန်း ဘယ်လိုအပ်ရမလဲ") with the same-email note. The English 4-step guide and the always-open picture guides were removed; help for account setup, watching a course and password reset is collapsed and opens from /how-it-works#guide-account, #guide-payment and #guide-password.
+- Full page actions: course list, Messenger, Viber (published settings, support email only when neither is published or settings fail to load), sign in / create account, or My courses when signed in.
+- Browser evidence (signed out, local preview, 360/390/1280 px): steps, note, contact hrefs (https://m.me/collin.consulting.mm, viber://chat?number=%2B959784746749, not launched), links, closed help, hash-change and direct-hash opening, link from the sign-in page, no horizontal overflow or clipped text, all targets at least 44 px.
+- Not checked: signed-in view in a browser (covered by a unit test only), the optional guide video (no published video), real phones, and launching Messenger/Viber. The outdated sign-up screenshot was dropped from help rather than recaptured. No data, settings, permissions or deployment changed.

@@ -1,11 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PageShell } from '@/components/academy/PageShell';
 import { pageHead } from '@/lib/metadata';
-import {VisualLearningGuides,LearningGuideVideo} from '@/components/home/VisualLearningGuides';
-import {ProgressivePublicData} from '@/components/academy/PublicLoading';
-import {academyQuery,prefetchAcademy} from '@/lib/public-academy-query';
-import {useSuspenseQuery} from '@tanstack/react-query';
-import {EnrollContacts} from '@/components/academy/EnrollContacts';
-export const Route=createFileRoute('/how-it-works')({loader:({context})=>{prefetchAcademy(context.queryClient);},head:()=>pageHead('How it works','Choose a course, pay through our Page or Viber, send your email, then sign in and learn.'),errorComponent:()=> <p role="alert">Guides could not be loaded. Please try again.</p>,notFoundComponent:()=> <p>Guide not found.</p>,component:How});
-function HowContacts(){const {data}=useSuspenseQuery(academyQuery);return <section aria-labelledby="how-contact" className="mt-4 max-w-sm"><h2 id="how-contact" className="mb-4 text-xl font-semibold">Contact us to enroll</h2><EnrollContacts settings={data.settings}/></section>;}
-function How(){return <PageShell><h1 className="text-3xl font-semibold">From choosing a course to learning</h1><div className="mt-8 grid gap-8 md:grid-cols-2">{[['01','Choose your course','See each course, its price and how many days of access you get.'],['02','Pay through our Page or Viber','Message us on our Facebook Page or Viber and pay there. No payment is made on this website.'],['03','Send us your email','Tell us the email address you use (or will use) for your Academy account.'],['04','Sign in and learn','We open the course for that email. Sign in, or create your account with the same email, and your course is waiting in My courses.']].map(([n,title,body])=><div key={n} className="border-t py-6"><p className="text-sm text-muted-foreground">{n}</p><h2 className="mt-4 text-xl font-semibold">{title}</h2><p className="mt-3 text-sm text-muted-foreground">{body}</p></div>)}</div><ProgressivePublicData fallback={null}><HowContacts/></ProgressivePublicData><VisualLearningGuides/><ProgressivePublicData fallback={null}><LearningGuideVideo/></ProgressivePublicData></PageShell>;}
+import { prefetchAcademy } from '@/lib/public-academy-query';
+import { HowItWorksGuide } from '@/components/academy/HowItWorksGuide';
+
+export const Route = createFileRoute('/how-it-works')({
+  loader: ({ context }) => { prefetchAcademy(context.queryClient); },
+  head: () => pageHead('How to enroll', 'Choose a course and pay through Messenger or Viber, send your email in the same chat, then sign in with that email and start in My courses.'),
+  errorComponent: () => <p role="alert">Guides could not be loaded. Please try again.</p>,
+  notFoundComponent: () => <p>Guide not found.</p>,
+  component: () => <PageShell><HowItWorksGuide /></PageShell>,
+});
