@@ -100,4 +100,26 @@ describe('pre-release rules on the applied migrations: isolated PostgreSQL TEST,
   expect([detail.length,detail.filter(r=>r.completed_at).length]).toEqual([5,1]);
   await root();
  });
+ it('receipt uploads follow the published payment-instructions switch; own-folder, file-type, read and cleanup rules are unchanged',async()=>{
+  const up=async(u:string,name:string,bucket='payment-receipts')=>{await as(u);try{await db.query('INSERT INTO storage.objects(bucket_id,name,metadata) VALUES($1,$2,$3)',[bucket,name,'{}']);return true;}catch{return false;}finally{await root();}};
+  const setting=async(published:boolean,value:string)=>{await root();await db.query("INSERT INTO academy_settings(key,value,published) VALUES('payment_instructions',$1,$2) ON CONFLICT(key) DO UPDATE SET value=$1,published=$2",[value,published]);};
+  const mine=async(u:string)=>{await as(u);const n=(await db.query<{n:number}>("SELECT count(*)::int n FROM storage.objects WHERE bucket_id='payment-receipts'")).rows[0]!.n;await root();return n;};
+  await root();await db.query("INSERT INTO storage.objects(bucket_id,name,metadata) VALUES('payment-receipts',$1,'{}')",[`${s2}/old.png`]); // a file stored before the switch was turned off
+  await setting(false,'TEST receiving details');
+  expect(await up(s2,`${s2}/a.png`)).toBe(false);
+  expect(await mine(s2)).toBe(1); // existing file still readable
+  await setting(true,'   ');
+  expect(await up(s2,`${s2}/a.png`)).toBe(false); // published but blank
+  await setting(true,'TEST receiving details');
+  expect(await up(s2,`${s2}/a.png`)).toBe(true);
+  expect(await up(s2,`${s2}/b.pdf`)).toBe(true);
+  expect(await up(s2,`${s3}/a.png`)).toBe(false); // another account's folder
+  expect(await up(s2,`${s2}/a.exe`)).toBe(false); // file type
+  expect(await up(s2,'courses/a.png','course-covers')).toBe(false); // other storage areas unaffected
+  expect(await mine(s3)).toBe(0);
+  await setting(false,'TEST receiving details');
+  expect(await up(s2,`${s2}/c.png`)).toBe(false);
+  await as(s2);await db.query('DELETE FROM storage.objects WHERE name=$1',[`${s2}/b.pdf`]);await root(); // cleanup of an unsubmitted file still works while closed
+  expect(await mine(s2)).toBe(2);
+ });
 });

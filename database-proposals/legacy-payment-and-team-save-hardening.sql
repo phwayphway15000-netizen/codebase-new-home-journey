@@ -1,5 +1,6 @@
--- PROPOSAL ONLY — NOT APPLIED. Found during the 2026-12-07 pre-release checks on a local test database.
--- Apply only with owner approval; each part is independent and has its rollback below.
+-- Found during the 2026-12-07 pre-release checks on a local test database.
+-- Part 1 was APPLIED with owner approval as drizzle/migrations/0027_gate_receipt_uploads_by_payment_instructions.sql; its rollback stays below.
+-- Part 2 is still a PROPOSAL ONLY — NOT APPLIED.
 
 -- 1) Receipt uploads stay open while payments are retired.
 -- Today any signed-in account can still store jpg/png/pdf files in its own folder of the private
