@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { guideVideo } from './guide-video';
 import { contactSettingError } from './enrollment-contact';
 import { codeSchema, courseSchema, generateCode, hashValue, hasActiveAccess } from './lms-rules';
+import { MVP, LEGACY_PAYMENTS_CLOSED } from './mvp';
 
 export { getPublicAcademy } from './public-academy.functions';
 export const getStudent = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
@@ -44,6 +45,8 @@ export const redeemCode=createServerFn({method:'POST'}).middleware([requireSupab
    throw new Error('Code unavailable or attempt limit reached. Check your code or try again in 15 minutes.');
 });
 export const submitOrder=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({courseId:z.string().uuid(),receipt:z.string().max(500),reference:z.string().trim().max(200)})).handler(async({data,context})=>{
+  // MVP guard (reversible via src/lib/mvp.ts): enrollment is by Page/Viber, so no receipt order is created even by a direct call. The database rule stays as the second lock.
+  if(!MVP.legacyPayments)throw new Error(LEGACY_PAYMENTS_CLOSED);
   if(!data.receipt.startsWith(context.userId+'/'))throw new Error('Invalid receipt');
   const filename=data.receipt.split('/')[1]; if(!filename)throw new Error('Invalid receipt');
   const {data:files,error}=await context.supabase.storage.from('payment-receipts').list(context.userId,{search:filename});

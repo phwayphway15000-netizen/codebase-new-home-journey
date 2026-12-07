@@ -12,7 +12,7 @@ export function NavigationSection() {
   const cache = useQueryClient();
   return (
     <nav aria-label="Primary navigation" className="flex w-full min-w-0 flex-wrap items-center gap-4">
-      <Link to="/" aria-label="Collin AI Marketing Academy home" className="flex flex-1 basis-[350px] items-center text-[19px] font-medium leading-[28.5px] text-ink">
+      <Link to="/" aria-label="Collin AI Marketing Academy home" className="flex min-h-11 flex-1 basis-[350px] items-center text-[19px] font-medium leading-[28.5px] text-ink">
         <img src={logo.url} alt="" aria-hidden="true" width={32} height={32} className="size-8 shrink-0 object-contain" />
         <span className="ml-2">COLLIN AI MARKETING ACADEMY</span>
       </Link>
@@ -22,7 +22,7 @@ export function NavigationSection() {
             key={label}
             asChild
             variant="ghost"
-            className="h-auto whitespace-nowrap px-0 py-0 text-sm font-normal leading-[21px] text-muted-foreground hover:bg-transparent hover:text-ink"
+            className="h-auto min-h-11 whitespace-nowrap px-0 py-0 text-sm font-normal leading-[21px] text-muted-foreground hover:bg-transparent hover:text-ink"
           >
             <Link to={target} preload="intent" onMouseEnter={() => { if (target === '/courses') prefetchAcademy(cache); }} onFocus={() => { if (target === '/courses') prefetchAcademy(cache); }}>{label}</Link>
           </Button>

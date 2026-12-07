@@ -6,3 +6,5 @@ export const MVP: { legacyPayments: boolean; overviewActivity: boolean } = {
   /** Raw recent activity on the admin Overview. Reports & audit stays under Settings for Super Admins. */
   overviewActivity: false,
 };
+/** Shown when a retired receipt-payment request is refused while `legacyPayments` is off. */
+export const LEGACY_PAYMENTS_CLOSED = 'Online receipt payments are closed. Please enroll through our Page or Viber.';
