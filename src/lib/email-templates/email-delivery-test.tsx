@@ -13,10 +13,10 @@ export function EmailDeliveryTest() {
       <Preview>Academy email delivery test. No action is required.</Preview>
       <Body style={main}>
         <Container style={container}>
-          <Img src={EMAIL_TEST_LOGO_URL} width="96" height="96" alt="Collin AI Marketing Academy — official Collin logo" style={{ display: 'block', margin: '0 0 20px' }} />
+          <Img src={EMAIL_TEST_LOGO_URL} width="96" height="96" alt="Collin AI Marketing Academy logo" style={{ display: 'block', margin: '0 0 20px' }} />
           <Text style={brand}>{EMAIL_SITE_NAME}</Text>
           <Heading style={h1}>Email delivery test</Heading>
-          <Text style={text}>This is a test of the academy email notification system. No action is required.</Text>
+          <Text style={text}>This is a test of academy email delivery. No action is required.</Text>
           <Hr />
           <Text style={footer}>Collin Consulting</Text>
         </Container>
@@ -27,7 +27,7 @@ export function EmailDeliveryTest() {
 
 export const template = {
   component: EmailDeliveryTest,
-  subject: 'Collin AI Marketing Academy — Email Delivery Test',
+  subject: 'Collin AI Marketing Academy: email delivery test',
   displayName: 'Academy email delivery test',
   previewData: {},
   // This one-off owner-authorized test must never target another recipient.

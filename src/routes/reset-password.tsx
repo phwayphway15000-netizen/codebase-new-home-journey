@@ -9,7 +9,7 @@ import { pageHead } from '@/lib/metadata';
 import { confirmError, friendlyAuthError, passwordError, PASSWORD_MIN, recoveryLinkError } from '@/lib/email-auth';
 
 export const Route = createFileRoute('/reset-password')({
-  head: () => pageHead('Choose a new password', 'Set a new password for your Collin AI Marketing Academy account.'),
+  head: () => pageHead('Choose a new password', 'Set a new password for your account.'),
   component: ResetPasswordPage,
 });
 
@@ -56,7 +56,7 @@ export function ResetPasswordPage() {
     <h1 className="text-2xl font-semibold sm:text-3xl">Choose a new password</h1>
     {state === 'checking' && <p className="mt-6 text-sm text-muted-foreground" role="status">Checking your reset link…</p>}
     {state === 'invalid' && <div className="mt-6 space-y-4"><p role="alert" className="text-sm text-destructive">{linkError}</p><Button asChild className="h-11"><Link to="/auth" search={{ mode: 'forgot' }}>Request a new link</Link></Button></div>}
-    {state === 'done' && <p role="status" className="mt-6 text-sm">Your password has been updated. Taking you to your courses…</p>}
+    {state === 'done' && <p role="status" className="mt-6 text-sm">Password updated. Opening your courses…</p>}
     {state === 'ready' && <form noValidate onSubmit={onSubmit} className="mt-8 space-y-4">
       <div className="space-y-1.5"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} className="h-11" />{pErr ? <p className="text-xs text-destructive">{pErr}</p> : <p className="text-xs text-muted-foreground">At least {PASSWORD_MIN} characters, with a letter and a number.</p>}</div>
       <div className="space-y-1.5"><Label htmlFor="confirm-password">Confirm new password</Label><Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} aria-invalid={!!cErr} className="h-11" />{cErr && <p className="text-xs text-destructive">{cErr}</p>}</div>

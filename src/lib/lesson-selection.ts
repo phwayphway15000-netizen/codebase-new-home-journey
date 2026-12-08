@@ -16,8 +16,8 @@ export function resumeLesson(lessons: Lesson[], progress: Progress[], requested?
 }
 
 export function playbackFeedback(reason: string): { text: string; retry: boolean; signIn?: boolean } {
-  if (/sign in|unauthenticated|unauthorized/i.test(reason)) return { text: 'Please sign in again to watch this lesson.', retry: false, signIn: true };
+  if (/sign in|unauthenticated|unauthorized/i.test(reason)) return { text: 'Sign in again to watch this lesson.', retry: false, signIn: true };
   if (/current course access/i.test(reason)) return { text: 'This lesson is not available with your current course access. Contact support if you need help.', retry: false };
-  if (/mapped video|configuration unavailable/i.test(reason)) return { text: 'This lesson’s video is not ready to play. Please contact support.', retry: false };
-  return { text: 'We could not load this lesson. Please try again in a minute. If it continues, contact support.', retry: true };
+  if (/mapped video|configuration unavailable/i.test(reason)) return { text: 'This lesson’s video is not ready to play. Contact support.', retry: false };
+  return { text: 'This lesson could not be loaded. Try again in a minute, or contact support.', retry: true };
 }

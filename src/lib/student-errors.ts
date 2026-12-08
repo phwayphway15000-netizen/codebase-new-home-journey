@@ -5,4 +5,4 @@ export function paymentError(error:unknown):string {
  if(/upload/i.test(text))return 'ပုံတင်မရသေးပါ။ အင်တာနက်စစ်ပြီး ထပ်တင်ပေးပါ။';
  return 'ပြေစာပို့မရသေးပါ။ အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။';
 }
-export const receiptValidationMessage='JPG၊ PNG သို့မဟုတ် PDF ဖိုင်ကို ရွေးပါ။ 10 MB ထက် မကြီးရပါ။';
+export const receiptValidationMessage='JPG၊ PNG ဒါမှမဟုတ် PDF ဖိုင်ကို ရွေးပါ။ 10 MB ထက် မကြီးရပါ။';

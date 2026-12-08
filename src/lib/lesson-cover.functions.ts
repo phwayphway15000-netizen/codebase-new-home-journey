@@ -17,13 +17,13 @@ export const getLessonCoverInfo = createServerFn({ method: 'POST' }).middleware(
     const result = await (context.supabase as unknown as StagedRpc).rpc('lms_admin_lesson_cover_info', { p_lesson: data.lessonId });
     if (result.error) {
       if (result.error.code === 'PGRST202' || result.error.code === '42883') return { configured: false, path: null, url: null };
-      throw new Error('Cover details could not be loaded. Please retry.');
+      throw new Error('Cover details could not be loaded. Try again.');
     }
     const info = infoSchema.parse(result.data);
     if (!info.configured || !info.path) return { ...info, url: null };
     if (!validLessonCover(info.path, data.lessonId)) throw new Error('Cover details could not be loaded.');
     const signed = await context.supabase.storage.from(LESSON_COVER_BUCKET).createSignedUrl(info.path, 60);
-    if (signed.error) throw new Error('The saved cover could not be opened. Please retry.');
+    if (signed.error) throw new Error('The saved cover could not be opened. Try again.');
     const publicBase = process.env['VITE_SUPABASE_URL']; const serverBase = process.env['SUPABASE_URL'];
     return { ...info, url: publicBase && serverBase ? signed.data.signedUrl.replace(serverBase, publicBase) : signed.data.signedUrl };
   });
@@ -33,8 +33,8 @@ export const saveLessonWithCover = createServerFn({ method: 'POST' }).middleware
   .handler(async ({ data, context }) => {
     setResponseHeader('Cache-Control', 'private, no-store');
     await (await import('./permissions.server')).requirePermission(context.supabase,context.userId,'lessons.manage');
-    if (!validLessonCover(data.coverPath, data.lessonId, context.userId)) throw new Error('Choose a picture uploaded for this lesson.');
+    if (!validLessonCover(data.coverPath, data.lessonId, context.userId)) throw new Error('Choose an image uploaded for this lesson.');
     const result = await (context.supabase as unknown as StagedRpc).rpc('lms_admin_save_lesson_cover', { p_lesson: data.lessonId, p_title: data.title, p_description: data.description, p_auto_publish: data.autoPublish, p_cover: data.coverPath, p_expected: data.expectedPath });
-    if (result.error) throw new Error(result.error.message?.includes('Cover changed') ? 'Another editor changed this cover. Close and reopen the lesson before saving.' : 'The lesson and cover could not be saved. Your changes are still here; retry.');
+    if (result.error) throw new Error(result.error.message?.includes('Cover changed') ? 'Another editor changed this cover. Close and reopen the lesson before saving.' : 'The lesson and cover could not be saved. Your changes are still here. Try again.');
     return { ok: true };
   });

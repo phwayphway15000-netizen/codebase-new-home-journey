@@ -52,14 +52,13 @@ export const EmailChangeEmail = ({
           .
         </Text>
         <Text style={text}>
-          Click the button below to confirm this change:
+          Use the button below to confirm this change:
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Confirm Email Change
+          Confirm email change
         </Button>
         <Text style={footer}>
-          If you didn't request this change, please secure your account
-          immediately.
+          If you didn't request this change, change your password now.
         </Text>
       </Container>
     </Body>

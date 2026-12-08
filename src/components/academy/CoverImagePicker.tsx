@@ -43,7 +43,7 @@ export function CoverImagePicker({ value, onUploaded, onBusyChange, disabled }: 
       if (attempt !== active.current) return;
       setPreview(null);
       if (!(e instanceof DOMException && e.name === 'AbortError')) {
-        setError(e instanceof Error ? e.message : 'The picture could not be uploaded.');
+        setError(e instanceof Error ? e.message : 'The image could not be uploaded.');
         if (validated) setRetryFile(file);
       }
     } finally { if (attempt === active.current) finish(); }
@@ -51,14 +51,14 @@ export function CoverImagePicker({ value, onUploaded, onBusyChange, disabled }: 
   const shown = preview ?? (isUsableImageLink(value) ? value : null);
   return <div className="space-y-3 text-sm">
     <span id={`${inputId}-label`} className="block">Cover image</span>
-    <div className="overflow-hidden rounded-lg border bg-muted">{shown ? <img src={shown} alt="Course cover preview" className="aspect-[2.5/1] w-full object-cover" /> : <div className="flex aspect-[2.5/1] items-center justify-center text-muted-foreground">No cover yet — the default cover is used</div>}</div>
-    {uploading && <div className="space-y-1" aria-live="polite">{progress !== null && <Progress value={progress} aria-label="Upload progress" />}<p className="text-muted-foreground">{checking ? 'Checking picture…' : `Uploading… ${progress}%`}</p></div>}
+    <div className="overflow-hidden rounded-lg border bg-muted">{shown ? <img src={shown} alt="Course cover preview" className="aspect-[2.5/1] w-full object-cover" /> : <div className="flex aspect-[2.5/1] items-center justify-center text-muted-foreground">No cover yet. The default cover is used.</div>}</div>
+    {uploading && <div className="space-y-1" aria-live="polite">{progress !== null && <Progress value={progress} aria-label="Upload progress" />}<p className="text-muted-foreground">{checking ? 'Checking image…' : `Uploading… ${progress}%`}</p></div>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
     <input ref={input} id={inputId} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-labelledby={`${inputId}-label`} aria-describedby={`${inputId}-help`} tabIndex={-1} disabled={disabled || uploading} onChange={e => choose(e.target.files?.[0])} />
     <div className="flex flex-wrap gap-3">
       {uploading ? <Button type="button" variant="outline" className="min-h-11 h-11" onClick={cancel}><X />Cancel upload</Button>
         : <><Button type="button" variant="outline" className="min-h-11 h-11" aria-describedby={`${inputId}-help`} disabled={disabled} onClick={() => input.current?.click()}><ImageUp />{shown ? 'Replace cover image' : 'Upload cover image'}</Button>{retryFile && <Button type="button" variant="outline" className="min-h-11 h-11" disabled={disabled} onClick={() => choose(retryFile)}><RotateCcw />Retry upload</Button>}</>}
     </div>
-    <p id={`${inputId}-help`} className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5 MB, at least 600×300 pixels. A wide picture (about 2.5 : 1) looks best.</p>
+    <p id={`${inputId}-help`} className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5 MB, at least 600×300 pixels. A wide image (about 2.5 : 1) looks best.</p>
   </div>;
 }

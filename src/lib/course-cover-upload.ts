@@ -14,7 +14,7 @@ export function uploadCover(file: File, onProgress: (pct: number) => void): Cove
     const { data } = await supabase.auth.getSession();
     if (cancelled) throw new DOMException('Upload cancelled', 'AbortError');
     const token = data.session?.access_token;
-    if (!token) throw new Error('Sign in again to upload a picture.');
+    if (!token) throw new Error('Sign in again to upload an image.');
     await new Promise<void>((resolve, reject) => {
       xhr.open('POST', `${base()}/storage/v1/object/${COVER_BUCKET}/${path}`);
       xhr.timeout = 120000;
@@ -24,8 +24,8 @@ export function uploadCover(file: File, onProgress: (pct: number) => void): Cove
       xhr.setRequestHeader('x-upsert', 'false');
       xhr.setRequestHeader('cache-control', '31536000');
       xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
-      xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(xhr.status === 403 || xhr.status === 401 || xhr.status === 400 ? 'Only admins can upload course pictures. Sign in again and retry.' : 'The picture could not be uploaded. Please try again.'));
-      xhr.onerror = () => reject(new Error('The upload stopped because of a connection problem. Please try again.'));
+      xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(xhr.status === 403 || xhr.status === 401 || xhr.status === 400 ? 'Only admins can upload course images. Sign in again and try again.' : 'The image could not be uploaded. Try again.'));
+      xhr.onerror = () => reject(new Error('The upload stopped because of a connection problem. Try again.'));
       xhr.ontimeout = () => reject(new Error('The upload took too long. Check your connection and try again.'));
       xhr.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
       xhr.send(file);
@@ -46,7 +46,7 @@ export function readImageSize(file: File): Promise<{ width: number; height: numb
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file); const img = new Image();
     img.onload = () => { resolve({ width: img.naturalWidth, height: img.naturalHeight }); URL.revokeObjectURL(url); };
-    img.onerror = () => { reject(new Error('This file could not be opened as a picture.')); URL.revokeObjectURL(url); };
+    img.onerror = () => { reject(new Error('This file could not be opened as an image.')); URL.revokeObjectURL(url); };
     img.src = url;
   });
 }

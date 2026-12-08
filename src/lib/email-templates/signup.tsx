@@ -51,7 +51,7 @@ export const SignupEmail = ({
         <Text style={codeStyle}>{token}</Text>
         <Text style={text}>Use the latest code. If it has expired, request a new code from the Create account screen. Never share this code.</Text>
         <Text style={footer}>
-          If you didn't create an account, you can safely ignore this email.
+          If you didn't create an account, ignore this email.
         </Text>
       </Container>
     </Body>

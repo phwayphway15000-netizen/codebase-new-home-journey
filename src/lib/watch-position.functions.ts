@@ -20,10 +20,10 @@ export const saveWatchPosition = createServerFn({ method: 'POST' })
     });
     if (saved.error) {
       if (/Active course access required|Sign in again/.test(saved.error.message)) throw new Error('Sign in with active course access to save your position.');
-      throw new Error('Your position could not be saved. Please try again.');
+      throw new Error('Your position could not be saved. Try again.');
     }
     const row = await context.supabase.from('lesson_progress').select('*').eq('user_id', context.userId).eq('lesson_id', data.lessonId).single();
-    if (row.error || !row.data) throw new Error('Your saved position could not be confirmed. Please try again.');
+    if (row.error || !row.data) throw new Error('Your saved position could not be confirmed. Try again.');
     return row.data;
   });
 // Phase 3: forward watched segment; the database re-validates timing, access and coverage.

@@ -24,7 +24,7 @@ const fmt = (s: number) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(
 function friendlyError(e: unknown, fallback: string) {
   const text = e instanceof Error ? e.message : '';
   if (/security|protection/i.test(text)) return 'The video protection check has not passed. The lesson was not published. Try again later; contact support if this continues.';
-  if (/auth|jwt|permission|admin access/i.test(text)) return 'Sign in again with your admin account, then retry. Your change was not saved.';
+  if (/auth|jwt|permission|admin access/i.test(text)) return 'Sign in again with your admin account, then try again. Your change was not saved.';
   if (/progress/i.test(text)) return 'Students have saved progress on this lesson. Unpublish it instead of deleting it.';
   if (/already has an uploaded video/i.test(text)) return 'This lesson already has a video. Wait for preparation to finish rather than uploading it again.';
   return fallback;
@@ -97,7 +97,7 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
       const c = await create({ data: { courseId, title, description: form.description, position: form.position === '' ? null : Math.max(0, Math.floor(Number(form.position))), requestId: requestId.current, autoPublish: form.autoPublish, file: { name: file.name, size: file.size, type: file.type } } });
       await refresh(); await startTransfer(file, c);
       setOpen(false); setFile(null); setForm({ title: '', description: '', position: '', autoPublish: true }); requestId.current = null;
-    } catch (err) { toast.error(friendlyError(err, 'Lesson could not be created. Your details are still here; please try again.')); }
+    } catch (err) { toast.error(friendlyError(err, 'Lesson could not be created. Your details are still here. Try again.')); }
     finally { inFlight.current = false; setSubmitting(false); }
   }
   async function resumeWith(f: File | undefined) {
@@ -116,7 +116,7 @@ export function CourseLessons({ courseId, courseTitle, lessons }: { courseId: st
     if (t && t.state !== 'done') return t.state === 'error' ? 'Upload interrupted' : t.state === 'paused' ? `Paused · ${t.progress}%` : `Uploading · ${t.progress}%`;
     if (l.video_status === 'ready') return l.status === 'published' ? 'Published' : 'Ready · draft';
     if (l.video_status === 'processing') return `Processing${encode[l.id] ? ` · ${encode[l.id]}%` : ''}`;
-    if (l.video_status === 'error') return 'Video failed — upload again';
+    if (l.video_status === 'error') return 'Video failed. Upload again';
     if (l.status === 'published') return 'Published details · video unavailable';
     return t?.state === 'done' ? 'Processing' : 'Waiting for video';
   }

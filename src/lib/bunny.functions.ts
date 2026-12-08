@@ -108,10 +108,10 @@ export const verifyDraftVideo = createServerFn({ method: 'POST' }).middleware([r
 
 // Safe, student-facing explanation for each database refusal; never exposes identifiers.
 export function playbackDenialReason(message: string, isError: boolean) {
-  if (message.includes('Sign in again')) return 'Please sign in again, then try this lesson.';
-  if (message.includes('security configuration unverified')) return 'The video security check could not refresh. Please try again in a minute.';
+  if (message.includes('Sign in again')) return 'Sign in again, then open this lesson.';
+  if (message.includes('security configuration unverified')) return 'The video security check could not refresh. Try again in a minute.';
   if (!isError) return 'This lesson is not available for your current course access.';
-  return 'Playback is temporarily unavailable. Please try again.';
+  return 'Playback is temporarily unavailable. Try again.';
 }
 
 export const getLessonPlayback = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])

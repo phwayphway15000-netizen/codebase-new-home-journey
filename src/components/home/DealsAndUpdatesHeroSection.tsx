@@ -13,9 +13,9 @@ import { scrollToSection } from "./scroll";
 import { responsiveImage } from "./responsive-images";
 
 const slides = [
-  { title: "Find your next opportunity", body: "Course news and confirmed offers will appear here.", image: heroImg.url },
-  { title: "AI Marketing Strategy", body: "Build your campaign planning, audience research and practical AI skills.", image: strategyImg.url },
-  { title: "AI Content Creation", body: "Explore practical AI tools for content and marketing assets.", image: creationImg.url },
+  { title: "Course news", body: "News and confirmed offers appear here.", image: heroImg.url },
+  { title: "AI Marketing Strategy", body: "Plan campaigns and research audiences with AI.", image: strategyImg.url },
+  { title: "AI Content Creation", body: "Make content and marketing assets with AI tools.", image: creationImg.url },
 ];
 const chip =
   "h-auto rounded-[10px] border-hero-chip-border bg-hero-chip p-3 text-sm font-normal leading-[21px] text-hero-foreground hover:bg-hero-chip-hover hover:text-hero-foreground";
@@ -56,7 +56,7 @@ export function DealsAndUpdatesHeroSection() {
         <div className="flex max-w-2xl flex-col items-start gap-4 md:max-w-[58%] lg:max-w-[54%]">
           <p className="text-xs font-medium text-hero-muted">PRACTICAL AI MARKETING · RECORDED COURSES</p>
           <h1 className="text-3xl font-semibold leading-tight md:text-5xl">Collin AI Marketing Academy</h1>
-          <p className="text-base leading-6 text-hero-muted">Build practical skills in campaign planning, audience research and AI content creation, at your own pace.</p>
+          <p className="text-base leading-6 text-hero-muted">Recorded courses in AI marketing strategy and AI content creation. Learn at your own pace.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild className="min-h-11 bg-background text-hero hover:bg-background/90"><Link to="/courses">Browse all courses →</Link></Button>
             <Button type="button" variant="outline" onClick={() => scrollToSection("how-it-works")} className={chip}><span lang="my" className="leading-7">{ENROLL_HEADING}</span></Button>

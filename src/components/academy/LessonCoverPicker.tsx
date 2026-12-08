@@ -20,7 +20,7 @@ export function LessonCoverPicker({ lessonId, disabled, onChange, onBusyChange, 
   const generation = useRef(0); const occupied = useRef(false);
   useEffect(() => {
     let stopped = false; setLoading(true); setInfo(null); setError('');
-    void load({ data: { lessonId } }).then(r => { if (!stopped) setInfo(r); }).catch(() => { if (!stopped) setError('Cover details could not be loaded. Please retry.'); }).finally(() => { if (!stopped) setLoading(false); });
+    void load({ data: { lessonId } }).then(r => { if (!stopped) setInfo(r); }).catch(() => { if (!stopped) setError('Cover details could not be loaded. Try again.'); }).finally(() => { if (!stopped) setLoading(false); });
     return () => { stopped = true; };
   }, [load, lessonId, reload]);
   useEffect(() => () => { generation.current++; job.current?.cancel(); }, []);
@@ -36,7 +36,7 @@ export function LessonCoverPicker({ lessonId, disabled, onChange, onBusyChange, 
       const dimensions = await readImageSize(next); if (generation.current !== attempt) return;
       const sizeProblem = coverSizeProblem(dimensions.width, dimensions.height); if (sizeProblem) throw new Error(sizeProblem);
       setFile(next); setPreview(URL.createObjectURL(next)); setUploaded(false); onChange(null); onPendingChange(true); setChecking(false);
-    } catch (e) { if (generation.current === attempt) setError(e instanceof Error ? e.message : 'Choose another picture.'); }
+    } catch (e) { if (generation.current === attempt) setError(e instanceof Error ? e.message : 'Choose another image.'); }
     finally { if (generation.current === attempt) finish(); }
   }
   async function upload() {
@@ -46,16 +46,16 @@ export function LessonCoverPicker({ lessonId, disabled, onChange, onBusyChange, 
     try {
       const r = await transfer.promise; if (generation.current !== attempt) return;
       onChange({ path: r.path, expected: info.path }); onPendingChange(false); setUploaded(true);
-    } catch (e) { if (generation.current === attempt && !(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : 'The cover could not be uploaded. Please retry.'); }
+    } catch (e) { if (generation.current === attempt && !(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : 'The cover could not be uploaded. Try again.'); }
     finally { if (generation.current === attempt) finish(); }
   }
   const active = checking || progress !== null; const shown = preview ?? info?.url;
   return <section aria-label="Lesson cover photo" className="space-y-3 border-y py-4 text-sm">
     <h3 className="font-semibold">Cover photo</h3>
-    {shown && <img src={shown} alt="Lesson cover preview" className="aspect-video w-full rounded-md border bg-surface object-contain" onError={() => { if (!preview) { setInfo(p => p ? { ...p, url: null } : p); setError('The saved cover could not be opened. Please retry.'); } }} />}
+    {shown && <img src={shown} alt="Lesson cover preview" className="aspect-video w-full rounded-md border bg-surface object-contain" onError={() => { if (!preview) { setInfo(p => p ? { ...p, url: null } : p); setError('The saved cover could not be opened. Try again.'); } }} />}
     {loading ? <p role="status" className="text-muted-foreground">Checking cover availability…</p> : info && !info.configured ? <p role="status" className="text-muted-foreground">Cover uploads are awaiting activation. Existing lesson editing is still available.</p> : null}
     {error && <p role="alert" className="text-destructive">{error}</p>}
-    {active && <div role="status">{progress !== null && <Progress value={progress} aria-label="Cover upload progress" />}<p>{checking ? 'Checking picture…' : `Uploading cover… ${progress}%`}</p></div>}
+    {active && <div role="status">{progress !== null && <Progress value={progress} aria-label="Cover upload progress" />}<p>{checking ? 'Checking image…' : `Uploading cover… ${progress}%`}</p></div>}
     {uploaded && <p role="status" className="text-muted-foreground">Cover uploaded. Save lesson to use it.</p>}
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Lesson cover photo file" aria-describedby={`${id}-help`} className="sr-only" tabIndex={-1} disabled={disabled || active || !info?.configured} onChange={e => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
     <div className="flex flex-wrap gap-2 [&_button]:min-h-11">

@@ -24,7 +24,7 @@ export const Route = createFileRoute('/auth')({
     if (typeof s['mode'] === 'string' && (MODES as string[]).includes(s['mode'])) out.mode = s['mode'] as Mode;
     return out;
   },
-  head: () => pageHead('Sign in', 'Sign in or create your Collin AI Marketing Academy account with your email.'),
+  head: () => pageHead('Sign in', 'Sign in or create an account with your email.'),
   component: AuthPage,
 });
 
@@ -60,7 +60,7 @@ export function AuthPage() {
   function go(m: Mode) { setMode(m); setError(''); setNotice(''); setTouched(false); setPassword(''); setConfirm(''); setCode(''); }
 
   const eErr = touched ? emailError(email) : null;
-  const pErr = touched && mode === 'signup' ? passwordError(password) : touched && mode === 'signin' && !password ? 'သင့်စကားဝှက်ကို ထည့်ပေးပါ။' : null;
+  const pErr = touched && mode === 'signup' ? passwordError(password) : touched && mode === 'signin' && !password ? 'စကားဝှက် ထည့်ပါ။' : null;
   const cErr = touched && mode === 'signup' ? confirmError(password, confirm) : null;
   const phErr = touched && mode === 'signup' ? phoneError(phone) : null;
   const oErr = touched && mode === 'verify' ? otpError(code) : null;
@@ -104,7 +104,7 @@ export function AuthPage() {
   const link = (label: string, m: Mode) => <button type="button" onClick={() => go(m)} className="min-h-11 text-sm underline underline-offset-4">{label}</button>;
 
   return <PageShell><div className="mx-auto w-full max-w-md py-12 sm:py-16">
-    <p className="text-xs text-muted-foreground">YOUR LEARNING STARTS HERE</p>
+    <p className="text-xs text-muted-foreground">STUDENT ACCOUNT</p>
     <h1 className="mt-3 text-2xl font-semibold sm:text-3xl">{title}</h1>
     {mode === 'signin' && <form noValidate onSubmit={onSignIn} className="mt-8 space-y-4">
       {emailInput}

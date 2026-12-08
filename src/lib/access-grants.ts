@@ -27,9 +27,9 @@ export function grantProblem(r: GrantOutcome): string | null {
   switch (r.outcome) {
     case 'conflict': return r.expiresAt === undefined
       ? 'That email already has an access record for this course. Nothing was changed.'
-      : `This student already has an access record for this course (${r.active ? `active until ${day(r.expiresAt)}` : r.revoked ? 'revoked' : `ended ${day(r.expiresAt)}`}). Nothing was changed. To extend or restore it, open the student in Students & access.`;
+      : `This student already has an access record for this course (${r.active ? `active until ${day(r.expiresAt)}` : r.revoked ? 'revoked' : `ended ${day(r.expiresAt)}`}). Nothing was changed. To extend or restore it, open the student in Students & Access.`;
     case 'pending_exists': return 'A pending grant already exists for this email and course. Edit or cancel it in Pending grants instead.';
-    case 'course_unavailable': return 'This course is not published or has no access duration set. Nothing was changed.';
+    case 'course_unavailable': return 'This course is not published or has no access period set. Nothing was changed.';
     case 'not_pending': return 'This grant is no longer pending, so it cannot be changed. The list has been refreshed.';
     default: return null;
   }
@@ -39,11 +39,11 @@ export function grantProblem(r: GrantOutcome): string | null {
  * For a pending grant, accountExists true means a verified account already uses the email (sign in only); false means none does (sign up); unknown gives both paths. */
 export function viberReply(g: { email: string; courseTitle: string; days: number; pending: boolean; accountExists?: boolean }): string {
   const email = normalizeEmail(g.email), link = `${LMS_PUBLIC_URL}/auth`;
-  if (!g.pending) return [`Hello! Your access to "${g.courseTitle}" is now active.`, '', 'Sign in with this email:', email, link, '', `Access is valid for ${g.days} days from today.`].join('\n');
-  const head = [`Hello! Your access to "${g.courseTitle}" is reserved for this email:`, email, ''], tail = ['', `Access is valid for ${g.days} days from your first sign-in.`];
-  if (g.accountExists === true) return [...head, `Sign in at ${link} with this email — your course will appear automatically.`, ...tail].join('\n');
-  if (g.accountExists === false) return [...head, `1. Open ${link} and create an account with exactly this email.`, '2. Enter the verification code sent to your email.', '3. Sign in — your course will appear automatically.', ...tail].join('\n');
-  return [...head, `Already have an account with this email? Sign in at ${link} and your course will appear automatically.`, '', 'New here?', `1. Open ${link} and create an account with exactly this email.`, '2. Enter the verification code sent to your email.', '3. Sign in — your course will appear automatically.', ...tail].join('\n');
+  if (!g.pending) return [`Hello, your access to "${g.courseTitle}" is now active.`, '', 'Sign in with this email:', email, link, '', `Access is valid for ${g.days} days from today.`].join('\n');
+  const head = [`Hello, your access to "${g.courseTitle}" is reserved for this email:`, email, ''], tail = ['', `Access is valid for ${g.days} days from your first sign-in.`];
+  if (g.accountExists === true) return [...head, `Sign in at ${link} with this email. Your course will appear automatically.`, ...tail].join('\n');
+  if (g.accountExists === false) return [...head, `1. Open ${link} and create an account with exactly this email.`, '2. Enter the verification code sent to your email.', '3. Sign in. Your course will appear automatically.', ...tail].join('\n');
+  return [...head, `Already have an account with this email? Sign in at ${link} and your course will appear automatically.`, '', 'New here?', `1. Open ${link} and create an account with exactly this email.`, '2. Enter the verification code sent to your email.', '3. Sign in. Your course will appear automatically.', ...tail].join('\n');
 }
 
 export const GRANT_HISTORY_PAGE_SIZE = 25;

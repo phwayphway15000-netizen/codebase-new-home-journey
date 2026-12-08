@@ -21,7 +21,7 @@ it('disables all uploads before shared backend activation', async () => {
   await screen.findByText(/awaiting activation/); expect(screen.getByRole('button', { name: 'Choose cover photo' })).toBeDisabled(); expect(mocks.upload).not.toHaveBeenCalled();
 });
 it('rejects unsupported type, over 5 MB and undersized dimensions without uploads', async () => {
-  render(<LessonCoverPicker {...props()} />); await select('application/pdf'); await screen.findByText('Choose a JPG, PNG or WebP picture.');
+  render(<LessonCoverPicker {...props()} />); await select('application/pdf'); await screen.findByText('Choose a JPG, PNG or WebP image.');
   await select('image/jpeg', 5 * 1024 * 1024 + 1); await screen.findByText(/larger than 5 MB/);
   mocks.size.mockResolvedValue({ width: 599, height: 300 }); await select(); await screen.findByText(/too small/); expect(mocks.upload).not.toHaveBeenCalled();
 });

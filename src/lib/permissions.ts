@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 export const PERMISSION_MODULES = [
   { label: 'Dashboard', keys: [{ key: 'dashboard.view', label: 'View' }] },
-  { label: 'Students & access', keys: [{ key: 'students.view', label: 'View students' }, { key: 'enrollments.manage', label: 'Manage access & codes' }] },
-  { label: 'Courses & lessons', keys: [{ key: 'courses.view', label: 'View' }, { key: 'courses.manage', label: 'Create / edit courses' }, { key: 'lessons.manage', label: 'Manage lessons' }] },
+  { label: 'Students & Access', keys: [{ key: 'students.view', label: 'View students' }, { key: 'enrollments.manage', label: 'Manage access & codes' }] },
+  { label: 'Courses & Lessons', keys: [{ key: 'courses.view', label: 'View' }, { key: 'courses.manage', label: 'Create / edit courses' }, { key: 'lessons.manage', label: 'Manage lessons' }] },
   { label: 'Payments', keys: [{ key: 'orders.view', label: 'View orders' }, { key: 'payments.review', label: 'Approve / reject' }] },
   { label: 'Announcements', keys: [{ key: 'announcements.manage', label: 'Manage' }] },
   { label: 'Homepage', keys: [{ key: 'cms.manage', label: 'Manage' }] },

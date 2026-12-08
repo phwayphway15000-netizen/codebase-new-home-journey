@@ -100,7 +100,7 @@ export function NotificationProvider({ children, popupEnabled = true }: { childr
     if (!user || busy) return false;
     const owner = user.id; setBusy(a.id); setError('');
     try { await read({ data: { id: a.id } }); if (identity.current === owner) await cache.invalidateQueries({ queryKey: ['announcements', owner] }); return true; }
-    catch { if (identity.current === owner) setError('Read status was not saved. Please try again.'); return false; }
+    catch { if (identity.current === owner) setError('Read status was not saved. Try again.'); return false; }
     finally { if (identity.current === owner) setBusy(''); }
   }
   const visiblePopup = user && popup?.userId === user.id ? popup.announcement : null;

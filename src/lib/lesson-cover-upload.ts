@@ -17,8 +17,8 @@ export function uploadLessonCover(file: File, lessonId: string, onProgress: (pct
       xhr.setRequestHeader('apikey', import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] as string);
       xhr.setRequestHeader('Content-Type', file.type); xhr.setRequestHeader('x-upsert', 'false'); xhr.setRequestHeader('cache-control', 'no-store');
       xhr.upload.onprogress = e => { if (e.lengthComputable && !cancelled) onProgress(Math.round(e.loaded / e.total * 100)); };
-      xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('The cover could not be uploaded. Check your admin access and retry.'));
-      xhr.onerror = xhr.ontimeout = () => reject(new Error('The upload stopped. Check your connection and retry.'));
+      xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('The cover could not be uploaded. Check your admin access and try again.'));
+      xhr.onerror = xhr.ontimeout = () => reject(new Error('The upload stopped. Check your connection and try again.'));
       xhr.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
       xhr.send(file);
     });

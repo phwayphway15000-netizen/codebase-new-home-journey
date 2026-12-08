@@ -7,4 +7,4 @@ export const MVP: { legacyPayments: boolean; overviewActivity: boolean } = {
   overviewActivity: false,
 };
 /** Shown when a retired receipt-payment request is refused while `legacyPayments` is off. */
-export const LEGACY_PAYMENTS_CLOSED = 'Online receipt payments are closed. Please enroll through our Page or Viber.';
+export const LEGACY_PAYMENTS_CLOSED = 'Online receipt payments are closed. Enroll through our Page or Viber.';

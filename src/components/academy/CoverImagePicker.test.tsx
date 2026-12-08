@@ -36,7 +36,7 @@ describe('CoverImagePicker', () => {
     expect(onBusy).toHaveBeenNthCalledWith(1, true); expect(onBusy).toHaveBeenLastCalledWith(false);
   });
   it('shows the admin-only message when the upload is refused', async () => {
-    m.upload.mockReturnValue({ promise: Promise.reject(new Error('Only admins can upload course pictures. Sign in again and retry.')), cancel: vi.fn() });
+    m.upload.mockReturnValue({ promise: Promise.reject(new Error('Only admins can upload course images. Sign in again and try again.')), cancel: vi.fn() });
     const { input, onUploaded } = setup();
     await act(async () => { fireEvent.change(input, { target: { files: [file()] } }); });
     expect(screen.getByRole('alert').textContent).toMatch(/Only admins/);

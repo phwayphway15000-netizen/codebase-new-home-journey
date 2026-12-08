@@ -9,10 +9,10 @@ async function outcome(r: RpcResult): Promise<GrantOutcome> {
   if (r.error) {
     if (r.error.code === '42501') (await import('./permissions.server')).forbidden();
     if (r.error.code === '22023' && r.error.message) throw new Error(r.error.message);
-    throw new Error('Access could not be saved. Nothing was changed. Please try again.');
+    throw new Error('Access could not be saved. Nothing was changed. Try again.');
   }
   const parsed = grantOutcomeSchema.safeParse(r.data);
-  if (!parsed.success) throw new Error('Access could not be saved. Nothing was changed. Please try again.');
+  if (!parsed.success) throw new Error('Access could not be saved. Nothing was changed. Try again.');
   // Internal ids of the matched account are not needed by the screen.
   const { outcome: o, grantId, email, days, expiresAt, active, revoked, accountExists } = parsed.data;
   return { outcome: o, ...(grantId ? { grantId } : {}), ...(email ? { email } : {}), ...(days ? { days } : {}), ...(expiresAt ? { expiresAt } : {}), ...(active === undefined ? {} : { active }), ...(revoked === undefined ? {} : { revoked }), ...(accountExists === undefined ? {} : { accountExists }) };

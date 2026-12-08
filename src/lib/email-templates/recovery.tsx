@@ -35,7 +35,7 @@ export const RecoveryEmail = ({
           the button below to choose a new password.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Reset Password
+          Reset password
         </Button>
         <Text style={footer}>
           If you didn't request a password reset, you can safely ignore this

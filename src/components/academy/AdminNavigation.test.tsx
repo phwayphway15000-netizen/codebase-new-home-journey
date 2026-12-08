@@ -94,7 +94,7 @@ describe('Settings sections', () => {
   it('the checklist speaks about email grants, verified sign-up, contacts and playback, with nothing left from the receipt and code flow', () => {
     settings(superAdmin, { settings: contacts, courses: [{ id: 'c1', title: 'Strategy', status: 'published', price_mmk: 75000, price_approved: true, access_days: 30 }] });
     const list = screen.getByRole('region', { name: 'Launch checklist' }); const text = list.textContent ?? '';
-    expect(within(list).getByText('Enrollment contacts published')).toBeTruthy(); expect(within(list).getByText('Published courses show a price and access days')).toBeTruthy();
+    expect(within(list).getByText('Enrollment contacts published')).toBeTruthy(); expect(within(list).getByText('Published courses show a price and access period')).toBeTruthy();
     expect(text).toMatch(/Email grant/); expect(text).toMatch(/Verified sign-up/); expect(text).toMatch(/Lesson playback/);
     expect(within(list).getByText('Manual checks · not confirmed')).toBeTruthy(); expect(within(list).getByText('Lesson playback protection not checked yet')).toBeTruthy();
     expect(within(list).queryByRole('checkbox')).toBeNull();
@@ -104,7 +104,7 @@ describe('Settings sections', () => {
   it('the checklist reports missing contacts and incomplete courses instead of passing them', () => {
     settings(superAdmin, { courses: [{ id: 'c1', title: 'Coding', status: 'published', price_mmk: null, price_approved: false, access_days: null }] });
     const list = screen.getByRole('region', { name: 'Launch checklist' });
-    expect(within(list).getByText('Enrollment contacts incomplete')).toBeTruthy(); expect(within(list).getByText('Some published courses need a price or access days')).toBeTruthy(); expect(list.textContent).toMatch(/Check: Coding/);
+    expect(within(list).getByText('Enrollment contacts incomplete')).toBeTruthy(); expect(within(list).getByText('Some published courses need a price or access period')).toBeTruthy(); expect(list.textContent).toMatch(/Check: Coding/);
   });
   it('homepage staff get only the Homepage section: no General form, Team, System, checklist or audit data', () => {
     settings(staff(['cms.manage']));

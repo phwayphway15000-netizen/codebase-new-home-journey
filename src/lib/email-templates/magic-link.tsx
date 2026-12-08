@@ -25,20 +25,20 @@ export const MagicLinkEmail = ({
     <Head>
       <style>{darkModeCss}</style>
     </Head>
-    <Preview>Your login link for {siteName}</Preview>
+    <Preview>Your sign-in link for {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
         <Text style={brand}>{EMAIL_SITE_NAME}</Text>
-        <Heading style={h1}>Your login link</Heading>
+        <Heading style={h1}>Your sign-in link</Heading>
         <Text style={text}>
-          Click the button below to log in to {siteName}. This link will expire
+          Use the button below to sign in to {siteName}. This link will expire
           shortly.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Log In
+          Sign in
         </Button>
         <Text style={footer}>
-          If you didn't request this link, you can safely ignore this email.
+          If you didn't request this link, ignore this email.
         </Text>
       </Container>
     </Body>

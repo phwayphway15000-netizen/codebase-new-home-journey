@@ -6,22 +6,22 @@ export const COVER_MAX_SIDE = 6000;
 
 /** Returns a plain-language problem with the file, or null when it can be uploaded. */
 export function coverFileProblem(file: { type: string; size: number }): string | null {
-  if (!COVER_TYPES[file.type]) return 'Choose a JPG, PNG or WebP picture.';
-  if (file.size <= 0) return 'This picture file is empty. Choose another one.';
-  if (file.size > COVER_MAX_BYTES) return 'This picture is larger than 5 MB. Choose a smaller one.';
+  if (!COVER_TYPES[file.type]) return 'Choose a JPG, PNG or WebP image.';
+  if (file.size <= 0) return 'This image file is empty. Choose another.';
+  if (file.size > COVER_MAX_BYTES) return 'This image is larger than 5 MB. Choose a smaller one.';
   return null;
 }
 
 export function coverSizeProblem(width: number, height: number): string | null {
-  if (width < COVER_MIN.width || height < COVER_MIN.height) return `This picture is too small (${width}×${height}). Use at least ${COVER_MIN.width}×${COVER_MIN.height} pixels.`;
-  if (width > COVER_MAX_SIDE || height > COVER_MAX_SIDE) return `This picture is too large (${width}×${height}). Keep each side under ${COVER_MAX_SIDE} pixels.`;
+  if (width < COVER_MIN.width || height < COVER_MIN.height) return `This image is too small (${width}×${height}). Use at least ${COVER_MIN.width}×${COVER_MIN.height} pixels.`;
+  if (width > COVER_MAX_SIDE || height > COVER_MAX_SIDE) return `This image is too large (${width}×${height}). Keep each side under ${COVER_MAX_SIDE} pixels.`;
   return null;
 }
 
 /** Random, admin-scoped object path; never derived from the user's file name. */
 export function coverObjectPath(type: string, id: string = crypto.randomUUID()): string {
   const ext = COVER_TYPES[type];
-  if (!ext) throw new Error('Unsupported picture type');
+  if (!ext) throw new Error('Unsupported image type');
   return `courses/${id}.${ext}`;
 }
 

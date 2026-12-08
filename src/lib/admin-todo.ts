@@ -19,9 +19,9 @@ export function todayTasks(d:Input,now=Date.now(),legacyPayments=MVP.legacyPayme
 }
 export function friendlyAdminError(e:unknown):string{
   const m=(e instanceof Error?e.message:'').toLowerCase();
-  if(!m)return 'Something went wrong. Nothing was changed. Please try again.';
-  if(m.includes('jwt')||m.includes('auth')||m.includes('sign in'))return 'Your sign-in expired. Please sign in again and retry.';
+  if(!m)return 'Something went wrong. Nothing was changed. Try again.';
+  if(m.includes('jwt')||m.includes('auth')||m.includes('sign in'))return 'Your sign-in expired. Sign in again.';
   if(m.includes('permission')||m.includes('denied')||m.includes('admin'))return 'Your account is not allowed to do this.';
   if(m.includes('fetch')||m.includes('network'))return 'Connection problem. Check your internet and try again.';
-  return e instanceof Error?e.message:'Something went wrong. Please try again.';
+  return e instanceof Error?e.message:'Something went wrong. Try again.';
 }

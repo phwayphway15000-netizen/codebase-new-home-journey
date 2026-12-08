@@ -8,7 +8,7 @@ import { enrollmentOpen } from '@/lib/enrollment-contact';
 import { EnrollContacts } from './EnrollContacts';
 
 type Course = { id: string; slug: string; price_mmk: number | null; price_approved: boolean; access_days: number | null };
-const features = [[Clock, '1–2 hours of recorded lessons'], [Monitor, 'Self-paced learning'], [ShieldCheck, 'Secure course access']] as const;
+const features = [[Clock, '1–2 hours of recorded lessons'], [Monitor, 'Self-paced learning'], [ShieldCheck, 'Watch after signing in']] as const;
 const day = (iso: string) => new Date(iso).toLocaleDateString();
 
 const frame = 'border-t py-6 lg:border-l lg:border-t-0 lg:pl-8';

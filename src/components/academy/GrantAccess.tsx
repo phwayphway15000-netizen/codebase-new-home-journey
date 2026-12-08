@@ -50,7 +50,7 @@ export function GrantAccessPanel({ history = false, lists = true }: { history?: 
         if (!parsed.success) { setError(firstIssue(parsed.error.issues)); return; }
         const r = await update({ data: parsed.data }); await refresh();
         const problem = grantProblem(r); if (problem) { setError(problem); return; }
-        toast.success(r.accountExists ? 'Saved. This email has a verified account; access starts when they next open the LMS.' : 'Pending grant updated');
+        toast.success(r.accountExists ? 'Saved. This email has a verified account; access starts at their next sign-in.' : 'Pending grant updated');
         setDone({ email: r.email ?? parsed.data.email, courseTitle: c.title, days: c.days, pending: true, accountExists: r.accountExists === true });
       } else {
         const parsed = grantInputSchema.safeParse(form);
@@ -77,7 +77,7 @@ export function GrantAccessPanel({ history = false, lists = true }: { history?: 
       <Button className="min-h-11" onClick={start} disabled={q.isPending || courses.length === 0}><MailPlus className="size-4" />Grant access</Button>
     </div>
     {q.isError && <p role="alert" className="mt-4 border-y py-4 text-sm">Grants could not be loaded. <button type="button" className="underline" onClick={() => void q.refetch()}>Try again</button></p>}
-    {q.isSuccess && courses.length === 0 && <p className="mt-4 border-y py-4 text-sm text-muted-foreground">No published course has an access duration yet, so access cannot be granted.</p>}
+    {q.isSuccess && courses.length === 0 && <p className="mt-4 border-y py-4 text-sm text-muted-foreground">No published course has an access period yet, so access cannot be granted.</p>}
     {lists && <>
     <h3 className="mt-6 text-sm font-medium">Pending grants{q.isSuccess ? ` (${pending.length})` : ''}</h3>
     {q.isPending && <p className="mt-2 border-y py-4 text-sm text-muted-foreground">Loading…</p>}
@@ -86,7 +86,7 @@ export function GrantAccessPanel({ history = false, lists = true }: { history?: 
       <div className="min-w-0 text-sm"><p className="break-all font-medium">{g.email}</p><p className="mt-1 text-muted-foreground">{c?.title ?? 'Course unavailable'}{c ? ` · ${c.days} days from first sign-in` : ''}</p><p className="mt-1 text-xs text-muted-foreground">{grantTypeLabel(g.type)} · {new Date(g.createdAt).toLocaleDateString()} · by {g.grantedBy}{g.phone ? ` · ${g.phone}` : ''}</p>{g.note && <p className="mt-1 break-words text-xs text-muted-foreground">Note: {g.note}</p>}</div>
       <div className="flex flex-wrap gap-2">{c && <Button size="sm" variant="outline" className="min-h-11" onClick={() => void copyReply(viberReply({ email: g.email, courseTitle: c.title, days: c.days, pending: true }))}><Copy className="size-4" />Copy Viber reply</Button>}<Button size="sm" variant="outline" className="min-h-11" disabled={busy} onClick={() => edit(g)}>Edit</Button><Button size="sm" variant="outline" className="min-h-11" disabled={busy} onClick={() => void remove(g)}>Cancel grant</Button></div>
     </li>; })}</ul>}
-    {conflicts.length > 0 && <><h3 className="mt-6 text-sm font-medium">Not applied ({conflicts.length})</h3><ul className="mt-2 divide-y border-y">{conflicts.map(g => <li key={g.id} className="py-4 text-sm"><p className="break-all font-medium">{g.email}</p><p className="mt-1 text-muted-foreground">{course(g.courseId)?.title ?? 'Course'} · The student already had an access record when they signed in, so nothing was changed. Open them in Students & access to extend or restore it.</p></li>)}</ul></>}
+    {conflicts.length > 0 && <><h3 className="mt-6 text-sm font-medium">Not applied ({conflicts.length})</h3><ul className="mt-2 divide-y border-y">{conflicts.map(g => <li key={g.id} className="py-4 text-sm"><p className="break-all font-medium">{g.email}</p><p className="mt-1 text-muted-foreground">{course(g.courseId)?.title ?? 'Course'} · The student already had an access record when they signed in, so nothing was changed. Open them in Students & Access to extend or restore it.</p></li>)}</ul></>}
 
     {history && <GrantHistory />}
     </>}
@@ -122,7 +122,7 @@ export function GrantHistory() {
   const apply = (e: FormEvent) => { e.preventDefault(); setSearch(cleanGrantSearch(draft)); setPage(0); };
   return <section aria-labelledby={`${uid}-h`} className="mt-10">
     <h3 id={`${uid}-h`} className="text-xl font-semibold">Grant history</h3>
-    <p className="mt-1 text-sm text-muted-foreground">Every grant, newest first, for reconciliation. Payment notes are typed by staff and are not a verified bank record — check them against your bank or wallet statement.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Every grant, newest first. Payment notes are typed by staff and are not a verified bank record. Check them against your bank or wallet statement.</p>
     <form onSubmit={apply} className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
       <Input aria-label="Search grant history" className="h-11" placeholder="Search email, payment note or phone" value={draft} maxLength={100} onChange={e => setDraft(e.target.value)} />
       <select aria-label="Status" className={selectClass} value={status} onChange={e => { setStatus(e.target.value as typeof status); setPage(0); }}><option value="all">All statuses</option>{GRANT_STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select>

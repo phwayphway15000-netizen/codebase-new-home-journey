@@ -24,12 +24,12 @@ export const getStudentLessonCovers = createServerFn({ method: 'POST' }).middlew
   .handler(async ({ data, context }) => {
     setResponseHeader('Cache-Control', 'private, no-store');
     const ent = await context.supabase.rpc('lms_student_cover_lessons', { p_course: data.courseId });
-    if (ent.error) throw new Error('Lesson pictures could not be loaded.');
+    if (ent.error) throw new Error('Lesson images could not be loaded.');
     const ids = ((ent.data ?? []) as unknown[]).filter((v): v is string => typeof v === 'string');
     if (!ids.length) return { covers: [] as StudentCover[] };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const rows = await supabaseAdmin.from('lesson_cover_paths').select('lesson_id,cover_path').in('lesson_id', ids);
-    if (rows.error) throw new Error('Lesson pictures could not be loaded.');
+    if (rows.error) throw new Error('Lesson images could not be loaded.');
     const pub = process.env['VITE_SUPABASE_URL']; const srv = process.env['SUPABASE_URL'];
     return { covers: await signEntitledCovers(ids, rows.data ?? [], supabaseAdmin.storage as unknown as Signer, u => pub && srv ? u.replace(srv, pub) : u) };
   });

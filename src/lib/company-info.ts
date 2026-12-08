@@ -18,5 +18,5 @@ export const AUDIENCE = [
   'Business owners who want to grow with AI without hiring a large team',
   'Solo marketers and content creators',
   'Marketing teams adopting AI tools',
-  'Beginners — no coding or technical skills required',
+  'Beginners with no coding or technical skills',
 ];

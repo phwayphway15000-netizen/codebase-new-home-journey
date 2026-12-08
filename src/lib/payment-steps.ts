@@ -10,8 +10,8 @@ export function amountMismatch(amount:number,price:number|null|undefined):boolea
 export function redeemErrorMessage(raw:string|undefined):string{
   const m=(raw??'').toLowerCase();
   if(m.includes('attempt')||m.includes('unavailable'))return 'This code could not be used. Check the code carefully, or wait a few minutes and try again. If it still fails, contact support.';
-  if(m.includes('sign')||m.includes('auth'))return 'Please sign in again, then enter your code.';
-  return 'We could not check this code right now. Please try again.';
+  if(m.includes('sign')||m.includes('auth'))return 'Sign in again, then enter your code.';
+  return 'We could not check this code right now. Try again.';
 }
 
 type Enr={id:string;course_id:string;source_code:string|null;expires_at:string;revoked_at:string|null};

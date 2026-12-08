@@ -30,7 +30,7 @@ export function paymentReadiness(course: { status: string; price_mmk: number | n
   const missing: string[] = [];
   if (course.status !== 'published') missing.push('Course publication');
   if (!course.price_approved || course.price_mmk === null || !Number.isInteger(course.price_mmk) || course.price_mmk < 0) missing.push('Owner-approved price');
-  if (course.access_days === null || !Number.isInteger(course.access_days) || course.access_days <= 0) missing.push('Approved access duration');
+  if (course.access_days === null || !Number.isInteger(course.access_days) || course.access_days <= 0) missing.push('Approved access period');
   if (!settings.some(s => s.key === 'payment_instructions' && s.published && s.value.trim().length > 0)) missing.push('Published receiving instructions');
   return { ready: missing.length === 0, missing };
 }

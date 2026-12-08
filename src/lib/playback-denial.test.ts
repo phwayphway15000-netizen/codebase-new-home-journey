@@ -6,7 +6,7 @@ describe('playbackDenialReason', () => {
     expect(playbackDenialReason('Sign in again', true)).not.toContain('Devices');
   });
   it('asks to sign in again when the session is not live', () => {
-    expect(playbackDenialReason('Sign in again', true)).toContain('sign in again');
+    expect(playbackDenialReason('Sign in again', true)).toContain('Sign in again');
   });
   it('explains a stale security check separately', () => {
     expect(playbackDenialReason('Bunny security configuration unverified', true)).toContain('security check');

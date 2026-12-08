@@ -42,7 +42,7 @@ describe('private lesson covers', () => {
   });
   it('rejects another admin or lesson path before saving', async () => {
     const f = fixture();
-    await expect(call(saveLessonWithCover, { lessonId: other, coverPath: path }, f.context)).rejects.toThrow('Choose a picture');
+    await expect(call(saveLessonWithCover, { lessonId: other, coverPath: path }, f.context)).rejects.toThrow('Choose an image');
     expect(f.rpc.mock.calls.map(c => c[0])).toEqual(['lms_has_permission']);
   });
   it('uses one atomic save with expected previous cover and reports concurrency conflicts', async () => {
@@ -94,7 +94,7 @@ describe('private lesson covers', () => {
     expect(await call(getLessonCoverInfo, { lessonId: lesson }, f.context)).toEqual({ configured: false, path, url: null });
     expect(f.signed).not.toHaveBeenCalled();
     f.rpc.mockImplementation(name => name === 'lms_has_permission' ? { data: true, error: null } : { data: null, error: { code: '42501' } });
-    await expect(call(getLessonCoverInfo, { lessonId: lesson }, f.context)).rejects.toThrow('Please retry');
+    await expect(call(getLessonCoverInfo, { lessonId: lesson }, f.context)).rejects.toThrow('Try again');
     expect(f.signed).not.toHaveBeenCalled();
   });
 });

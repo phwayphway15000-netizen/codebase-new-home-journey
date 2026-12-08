@@ -11,8 +11,8 @@ import logo from '@/assets/academy-logo.svg.asset.json';
 
 export const Route=createFileRoute('/_authenticated/certificate/$slug')({
  loader:async({context})=>{await Promise.all([context.queryClient.ensureQueryData(studentQuery),context.queryClient.ensureQueryData(academyQuery)]);},
- head:()=>pageHead('Course certificate','View and print your completed Collin AI Marketing Academy course certificate.'),
- errorComponent:()=> <p role="alert">Certificate could not be loaded. Please try again.</p>,
+ head:()=>pageHead('Course certificate','View and print your course certificate.'),
+ errorComponent:()=> <p role="alert">Certificate could not be loaded. Try again.</p>,
  notFoundComponent:()=> <p>Certificate unavailable.</p>,
  component:CertificatePage,
 });

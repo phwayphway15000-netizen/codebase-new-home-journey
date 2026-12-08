@@ -12,7 +12,7 @@ export const Route = createFileRoute('/.lovable/oauth/consent')({
   beforeLoad: async ({ search, location }) => {
     if (!search.authorization_id) throw new Error('This connection request is missing or expired. Start the connection again.');
     const { data, error } = await supabase.auth.getSession();
-    if (error) throw new Error('Unable to check your sign-in. Please try again.');
+    if (error) throw new Error('Unable to check your sign-in. Try again.');
     if (!data.session) throw redirect({ to: '/auth', search: { next: location.pathname + location.searchStr + location.hash } });
   },
   loader: async ({ location }) => {
@@ -42,11 +42,11 @@ function Consent() {
     setBusy(true); setError('');
     try {
       const result = approve ? await consentApi().approveAuthorization(authorization_id) : await consentApi().denyAuthorization(authorization_id);
-      if (result.error) throw new Error(approve ? 'Approval failed. Please try again.' : 'Cancellation failed. Please try again.');
+      if (result.error) throw new Error(approve ? 'Approval failed. Try again.' : 'Cancellation failed. Try again.');
       const target = result.data?.redirect_url ?? result.data?.redirect_to;
       if (!target) throw new Error('The connection could not return to your assistant. Start again.');
       window.location.assign(target);
-    } catch (err) { setError(err instanceof Error ? err.message : 'Connection failed. Please try again.'); setBusy(false); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'Connection failed. Try again.'); setBusy(false); }
   }
   return <main className="mx-auto max-w-xl px-6 py-16"><p className="text-sm text-muted-foreground">COLLIN AI MARKETING ACADEMY</p><h1 className="mt-4 text-3xl font-semibold">Connect {name} to Collin AI Marketing Academy</h1>{account&&<p className="mt-4 break-all text-sm">Signed in as {account}</p>}<p className="mt-6">This lets {name} use this app as you.</p><p className="mt-3 break-all text-sm text-muted-foreground">{details.redirect_uri ?? details.client?.redirect_uri}</p><ul className="my-6 list-disc space-y-3 pl-5 text-sm"><li>Read the published course catalog</li><li>Read your own course access and saved learning progress</li>{scopes.map(scope => <li key={scope}>{scope === 'email' ? 'Share your email address' : scope === 'profile' ? 'Share your basic profile' : scope === 'openid' ? 'Verify your signed-in identity' : `Additional permission requested: ${scope}`}</li>)}</ul><p className="text-sm text-muted-foreground">This does not bypass Academy permissions. Payments, receipts, codes and lesson streaming are not granted.</p>{error && <p role="alert" className="mt-4 text-destructive">{error}</p>}<div className="mt-8 flex flex-wrap gap-3"><Button disabled={busy} onClick={() => decide(true)}>Approve connection</Button><Button variant="outline" disabled={busy} onClick={() => decide(false)}>Cancel connection</Button></div></main>;
 }

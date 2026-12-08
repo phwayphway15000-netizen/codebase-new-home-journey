@@ -28,7 +28,7 @@ export const createLessonUpload = createServerFn({ method: 'POST' }).middleware(
     let video;
     try { video = await createVideo(data.title); } catch (e) {
       if (row.created) await db.rpc('lms_admin_delete_lesson', { p_lesson: row.lesson_id });
-      throw new Error(e instanceof Error ? e.message : 'Bunny could not create the video. Nothing was uploaded; please try again.');
+      throw new Error(e instanceof Error ? e.message : 'Bunny could not create the video. Nothing was uploaded. Try again.');
     }
     const expires = newExpiry();
     const saved = await db.from('lesson_bunny_videos').insert({ lesson_id: row.lesson_id, library_id: c.library, encrypted_video: await encryptGuid(video.guid, c.token), video_fingerprint: await sha256(c.library + ':' + video.guid), upload_expires_at: new Date(expires * 1000).toISOString() });
@@ -37,7 +37,7 @@ export const createLessonUpload = createServerFn({ method: 'POST' }).middleware(
       const winner = await db.from('lesson_bunny_videos').select('encrypted_video,upload_expires_at').eq('lesson_id', row.lesson_id).maybeSingle();
       if (winner.data) return credentials(row.lesson_id, await decryptGuid(winner.data.encrypted_video, c.token), Math.floor(Date.parse(winner.data.upload_expires_at ?? '') / 1000) || expires, data.title, filetype, false);
       if (row.created) await db.rpc('lms_admin_delete_lesson', { p_lesson: row.lesson_id });
-      throw new Error('Lesson video could not be linked. Please try again.');
+      throw new Error('Lesson video could not be linked. Try again.');
     }
     return credentials(row.lesson_id, video.guid, expires, data.title, filetype, true);
   });

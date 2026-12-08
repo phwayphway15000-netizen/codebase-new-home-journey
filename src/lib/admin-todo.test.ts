@@ -13,5 +13,5 @@ describe('admin to do today',()=>{
     expect(todayTasks(d,now,true).map(x=>x.id)).toEqual(['payments','codes','access','lessons']);
   });
   it('ignores revoked access ending soon',()=>expect(todayTasks({...base,enrollments:[{expires_at:'2026-11-20T00:00:00Z',revoked_at:'x'}]},now)).toEqual([]));
-  it('sign-in errors become plain text',()=>expect(friendlyAdminError(new Error('invalid JWT'))).toMatch(/sign in again/));
+  it('sign-in errors become plain text',()=>expect(friendlyAdminError(new Error('invalid JWT'))).toMatch(/Sign in again/));
 });

@@ -60,13 +60,13 @@ export async function libraryRequest(path: string, init: { method?: 'GET' | 'POS
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) throw new Error('Bunny refused the video request (permission denied). Nothing was uploaded.');
       if (response.status === 404) throw new Error('The linked Bunny video or library was not found.');
-      throw new Error(`Bunny video request failed (HTTP ${response.status}). Please retry.`);
+      throw new Error(`Bunny video request failed (HTTP ${response.status}). Try again.`);
     }
     return await response.json() as unknown;
   } catch (e) {
     if (e instanceof Error && (e.message.startsWith('Bunny') || e.message.startsWith('The linked Bunny'))) throw e;
     console.error('[bunny] request failed:', e instanceof Error ? e.name : 'unknown');
-    throw new Error('Bunny could not be reached. Check the connection and retry.');
+    throw new Error('Bunny could not be reached. Check the connection and try again.');
   }
 }
 export async function createVideo(title: string) {
