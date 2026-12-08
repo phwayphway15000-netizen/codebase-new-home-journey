@@ -2,13 +2,12 @@ import type { ReactNode } from 'react';
 import { Mail } from 'lucide-react';
 
 /** The one shared "how to enroll" guide. Client-supplied Burmese wording: change only on the owner's instruction. */
-export const ENROLL_HEADING = 'သင်တန်း ဘယ်လိုအပ်ရမလဲ';
+export const ENROLL_HEADING = 'သင်တန်းအပ်နည်း';
 export const ENROLL_STEPS = [
-  { number: '၁', title: 'သင်တန်းရွေးပြီး ငွေလွှဲပါ', body: 'တက်ချင်တဲ့သင်တန်းကို ရွေးပြီး Messenger ဒါမှမဟုတ် Viber ကနေ ဆက်သွယ်ငွေလွှဲပါ။' },
-  { number: '၂', title: 'အီးမေးလ်ပို့ပါ', body: 'သင်တန်းတက်မယ့် အီးမေးလ်လိပ်စာကို အဲဒီစကားဝိုင်းထဲမှာပဲ ပို့ပါ။' },
-  { number: '၃', title: 'အကောင့်ဝင်ပြီး စကြည့်ပါ', body: 'သင်တန်းဖွင့်ပေးပြီးရင် အဲဒီအီးမေးလ်နဲ့ ဝင်ပြီး My courses မှာ စကြည့်ပါ။' },
+  { number: '၁', title: 'သင်တန်းရွေးပါ', body: 'Messenger ဒါမှမဟုတ် Viber ကနေ ဆက်သွယ်ပြီး သင်တန်းကြေး လွှဲပါ။' },
+  { number: '၂', title: 'အီးမေးလ်ပို့ပါ', body: 'အကောင့်ဝင်ဖို့ သုံးမယ့် အီးမေးလ်ကို အဲဒီစကားဝိုင်းမှာပဲ ပို့ပါ။' },
+  { number: '၃', title: 'စတင်လေ့လာပါ', body: 'သင်တန်းဖွင့်ပေးပြီးရင် အဲဒီအီးမေးလ်နဲ့ ဝင်ပြီး My courses ကို နှိပ်ပါ။' },
 ] as const;
-export const SAME_EMAIL_LEAD = 'အီးမေးလ် တစ်ခုတည်းကိုပဲ သုံးပါ။';
 export const SAME_EMAIL_NOTE = 'အကောင့်မရှိသေးရင် ပေးထားတဲ့ အီးမေးလ်နဲ့ပဲ အကောင့်ဖွင့်ပါ။';
 
 /** Static three steps. `actions` adds buttons under a step (full page only); `cards` draws each step as a bordered card. */
@@ -30,6 +29,6 @@ export function EnrollSteps({ as: Title = 'h3', cards = false, actions = [] }: {
 export function SameEmailNote({ className = '' }: { className?: string }) {
   return <p lang="my" className={`flex items-start gap-3 rounded-lg bg-surface px-4 py-3 text-[15px] leading-8 ${className}`}>
     <Mail aria-hidden="true" className="mt-2 size-4 shrink-0" />
-    <span><strong className="font-semibold">{SAME_EMAIL_LEAD}</strong> {SAME_EMAIL_NOTE}</span>
+    <span>{SAME_EMAIL_NOTE}</span>
   </p>;
 }

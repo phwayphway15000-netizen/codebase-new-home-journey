@@ -43,7 +43,7 @@ Rules for every piece of text a visitor, student or admin can read in Collin AI 
 | Access period ("30 days") | ကြည့်ခွင့်ရက် | access duration, access days, validity |
 | Course access / access is active | သင်တန်းဖွင့်ပေး | unlock, activate |
 | Price | ဈေးနှုန်း | fee, cost |
-| Page / Viber (how students enroll; the Page is reached through Messenger) | Page / Viber, Messenger | Facebook chat, inbox |
+| Messenger / Viber (visible enrollment guidance) | Messenger ဒါမှမဟုတ် Viber | our Page, Facebook chat, inbox |
 | Grant access (admin) |  | enroll manually, give course |
 | Cover image |  | picture, photo, thumbnail |
 | Try again | ပြန်ကြိုးစားပါ | retry, please retry, ပြန်စမ်းပါ |
@@ -63,13 +63,13 @@ Rules for every piece of text a visitor, student or admin can read in Collin AI 
 
 | Before | After |
 | --- | --- |
-| Start your AI Marketing journey. | Courses to start with |
-| Unlock your course with a single-use academy code. | Enter a single-use code to open your course. |
+| Start your AI Marketing journey. | Featured courses |
+| Your courses and learning progress. | Remove: the page already shows both. |
 | Something went wrong on our end. You can try refreshing or head back home. | Something went wrong. Try again or go to the home page. |
 | We could not load this lesson. Please try again in a minute. If it continues, contact support. | This lesson could not be loaded. Try again in a minute, or contact support. |
-| Draft — not listed for students | Draft (not listed for students) |
-| သင့်အီးမေးလ်ကို ထည့်ပေးပါ။ | အီးမေးလ် ထည့်ပါ။ |
-| အီးမေးလ် သို့မဟုတ် စကားဝှက် မမှန်ပါ။ ပြန်စမ်းပါ… | အီးမေးလ် ဒါမှမဟုတ် စကားဝှက် မမှန်ပါ။ ပြန်ကြိုးစားပါ… |
+| No one is waiting. Grants for emails without a verified account appear here until that person signs in. | No pending grants. |
+| သင်တန်း ဘယ်လိုအပ်ရမလဲ | သင်တန်းအပ်နည်း |
+| အကောင့်ဝင်ပြီး စကြည့်ပါ | စတင်လေ့လာပါ |
 
 ## 7. Checklist for a new string
 

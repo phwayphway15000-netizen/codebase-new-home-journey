@@ -104,14 +104,13 @@ export function AuthPage() {
   const link = (label: string, m: Mode) => <button type="button" onClick={() => go(m)} className="min-h-11 text-sm underline underline-offset-4">{label}</button>;
 
   return <PageShell><div className="mx-auto w-full max-w-md py-12 sm:py-16">
-    <p className="text-xs text-muted-foreground">STUDENT ACCOUNT</p>
     <h1 className="mt-3 text-2xl font-semibold sm:text-3xl">{title}</h1>
     {mode === 'signin' && <form noValidate onSubmit={onSignIn} className="mt-8 space-y-4">
       {emailInput}
       <Field id="password" label="Password" error={pErr}><Input id="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!pErr} className="h-11" /></Field>
       {submit('Sign in')}
       <div className="flex flex-wrap justify-between gap-2">{link('Forgot password?', 'forgot')}{link('Create an account', 'signup')}</div>
-      <p className="text-xs text-muted-foreground">Used Google before? Choose “Forgot password?” with the same email to set a password. Your courses stay on your account.</p>
+      <p className="text-xs text-muted-foreground">Previously used Google? Select “Forgot password?” and enter the same email.</p>
     </form>}
     {mode === 'signup' && <form noValidate onSubmit={onSignUp} className="mt-8 space-y-4">
       {emailInput}

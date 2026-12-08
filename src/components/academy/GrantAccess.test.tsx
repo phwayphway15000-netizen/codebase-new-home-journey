@@ -68,7 +68,7 @@ it('history lists activated paid grants with note, phone, course, staff and time
   const list = within(await screen.findByRole('list', { name: 'Grant history' }));
   expect(list.getByText('paid1@example.test')).toBeInTheDocument(); expect(list.getAllByText(/Payment note \(staff-entered\): KPay 30000 ref 123 · Phone: 0912345/).length).toBe(3);
   for (const label of ['Activated', 'Cancelled', 'Not applied', 'Pending']) expect(list.getByText(label)).toBeInTheDocument();
-  expect(list.getAllByText(/by QA Staff/).length).toBe(4); expect(screen.getByText(/not a verified bank record/)).toBeInTheDocument();
+  expect(list.getAllByText(/by QA Staff/).length).toBe(4); expect(screen.getByText("Staff enter payment notes manually. Verify payments against your bank or wallet statement.")).toBeInTheDocument();
   expect(list.queryByRole('button')).toBeNull();
   fireEvent.change(screen.getByLabelText('Search grant history'), { target: { value: ' KPay,(x) ' } }); fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(m.history).toHaveBeenLastCalledWith({ data: { search: 'kpayx', status: 'all', type: 'all', page: 0 } }));

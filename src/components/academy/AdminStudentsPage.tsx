@@ -46,7 +46,7 @@ export function AdminStudents() {
   const courseIds = [...new Set(data.enrollments.map(e => e.course_id))].sort().slice(0, 50);
   const progress = useQuery({ queryKey: ['admin', 'students-progress', courseIds.join(',')], enabled: showProgress && courseIds.length > 0, queryFn: () => loadProgress({ data: { courseIds } }) });
   const progressState = progress.isError ? 'error' as const : progress.data ? 'ready' as const : 'loading' as const;
-  return <Workspace admin title="Students & Access" subtitle="Search a student, then manage course access from their profile.">{confirmDialog}
+  return <Workspace admin title="Students & Access">{confirmDialog}
     {manage && <div role="tablist" aria-label="Students and grants" className="mb-6 grid max-w-md grid-cols-2 rounded-md border p-1">{([['all', 'All Students'], ['pending', 'Pending Grants']] as const).map(([id, label]) => <button key={id} type="button" role="tab" id={`students-tab-${id}`} aria-selected={view === id} onClick={() => setTab(id)} className={`min-h-11 rounded-sm px-3 text-sm ${view === id ? 'bg-foreground font-medium text-background' : 'text-muted-foreground'}`}>{label}</button>)}</div>}
     {manage && <div className="mb-8 [&>section]:mt-0"><GrantAccessPanel history lists={view === 'pending'} /></div>}
     <div role="tabpanel" aria-labelledby={`students-tab-${view}`} hidden={view !== 'all'}>

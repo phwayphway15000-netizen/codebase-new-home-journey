@@ -21,14 +21,14 @@ it('shows exactly the three owner-approved steps, in order', () => {
   render(<EnrollSteps />);
   const items = screen.getAllByRole('listitem');
   expect(items).toHaveLength(3);
-  expect(ENROLL_STEPS.map(s => s.title)).toEqual(['သင်တန်းရွေးပြီး ငွေလွှဲပါ', 'အီးမေးလ်ပို့ပါ', 'အကောင့်ဝင်ပြီး စကြည့်ပါ']);
+  expect(ENROLL_STEPS.map(s => s.title)).toEqual(['သင်တန်းရွေးပါ', 'အီးမေးလ်ပို့ပါ', 'စတင်လေ့လာပါ']);
   items.forEach((item, i) => { expect(within(item).getByText(ENROLL_STEPS[i]!.body)).toBeVisible(); });
 });
 
 it('keeps the steps and same-email note visible while contact links are still loading', () => {
   render(<HowItWorksGuide />);
-  expect(screen.getByRole('heading', { level: 1, name: 'သင်တန်း ဘယ်လိုအပ်ရမလဲ' })).toBeVisible();
-  expect(screen.getAllByRole('heading', { level: 2 }).slice(0, 3).map(h => h.textContent)).toEqual(['1. သင်တန်းရွေးပြီး ငွေလွှဲပါ', '2. အီးမေးလ်ပို့ပါ', '3. အကောင့်ဝင်ပြီး စကြည့်ပါ']);
+  expect(screen.getByRole('heading', { level: 1, name: 'သင်တန်းအပ်နည်း' })).toBeVisible();
+  expect(screen.getAllByRole('heading', { level: 2 }).slice(0, 3).map(h => h.textContent)).toEqual(['1. သင်တန်းရွေးပါ', '2. အီးမေးလ်ပို့ပါ', '3. စတင်လေ့လာပါ']);
   expect(screen.getByText('အကောင့်မရှိသေးရင် ပေးထားတဲ့ အီးမေးလ်နဲ့ပဲ အကောင့်ဖွင့်ပါ။')).toBeVisible();
   expect(screen.getByRole('link', { name: 'သင်တန်းများ ကြည့်ရန်' })).toHaveAttribute('href', '/courses');
   expect(screen.queryByText(/redeem|receipt|payment/i)).toBeNull();

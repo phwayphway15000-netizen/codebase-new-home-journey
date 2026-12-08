@@ -10,7 +10,7 @@ export function FeaturedCoursesSection() {
   if (!featuredCourses(data.courses).length) return null;
   return <section id="courses" aria-labelledby="courses-heading" className="scroll-mt-6 py-8 md:py-10">
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div><p className="mb-2 text-xs font-medium text-muted-foreground">FEATURED COURSES</p><h2 id="courses-heading" className="text-2xl font-semibold md:text-3xl">Courses to start with</h2></div>
+      <div><h2 id="courses-heading" className="text-2xl font-semibold md:text-3xl">Featured courses</h2></div>
       <Button asChild variant="outline"><Link to="/courses">Browse all courses</Link></Button>
     </div>
     <CourseCatalogSection compact />

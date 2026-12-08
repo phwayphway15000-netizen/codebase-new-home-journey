@@ -439,3 +439,8 @@ Publication/deployment/audience changes and DNS cutover are explicitly OUT OF SC
 ## Eight client MVP fixes (2026-12-05) — preview only, not published
 - [x] Overview figures, grant-first layout, no activity, no receipt/code tasks; All Students progress; profile without Payments/Redeem; Settings split; MVP checklist. 712 tests, typecheck, build OK.
 - [ ] Waiting on a signed-in admin: browser review at phone and desktop width, including the live progress column.
+
+## Focused second editorial pass (2026-12-08) — this draft only
+- [x] Apply supplied homepage, auth, enrollment and admin copy; remove redundant subtitles; refresh copy guide and existing assertions.
+- [x] Signed-out preview checks at 360/1280: home, guide, sign-in, sign-up and course detail; no horizontal overflow, clipping or page errors.
+- [x] Full tests: 743 passed, 1 opt-in integration test skipped; automated build OK; editorial changes committed without publishing. Standalone typecheck not run (platform-managed checks).

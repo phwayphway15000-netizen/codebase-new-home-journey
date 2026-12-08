@@ -54,9 +54,8 @@ export function DealsAndUpdatesHeroSection() {
       <div aria-hidden="true" className="academy-hero-overlay absolute inset-0 -z-10" />
       <div className="flex min-h-[420px] flex-col justify-between gap-5 p-5 sm:p-8 md:min-h-[410px] md:p-10">
         <div className="flex max-w-2xl flex-col items-start gap-4 md:max-w-[58%] lg:max-w-[54%]">
-          <p className="text-xs font-medium text-hero-muted">PRACTICAL AI MARKETING · RECORDED COURSES</p>
           <h1 className="text-3xl font-semibold leading-tight md:text-5xl">Collin AI Marketing Academy</h1>
-          <p className="text-base leading-6 text-hero-muted">Recorded courses in AI marketing strategy and AI content creation. Learn at your own pace.</p>
+          <p className="text-base leading-6 text-hero-muted">Recorded courses in AI marketing strategy and content creation.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild className="min-h-11 bg-background text-hero hover:bg-background/90"><Link to="/courses">Browse all courses →</Link></Button>
             <Button type="button" variant="outline" onClick={() => scrollToSection("how-it-works")} className={chip}><span lang="my" className="leading-7">{ENROLL_HEADING}</span></Button>

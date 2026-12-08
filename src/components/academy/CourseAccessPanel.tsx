@@ -35,7 +35,7 @@ export function CourseAccessPanel({ course, settings, className = frame }: { cou
       {action.note === 'unconfirmed' ? <>Already enrolled? Open <Link to="/my-courses" className="underline underline-offset-4">My courses</Link>.</> : 'Contact us below to enroll again.'}
     </p>}
     {action.kind === 'checking' ? <Button disabled aria-busy className="mt-5 w-full">Checking your access…</Button>
-      : open ? <><EnrollContacts settings={settings} className="mt-5" /><p className="mt-3 text-sm text-muted-foreground">{signedIn ? <>After paying, send us your account email{user?.email ? <> <span className="break-all font-medium text-foreground">{user.email}</span></> : null} and we will open the course for you.</> : <>Pay through our Page or Viber, then tell us the email you will use. <Link to="/auth" className="underline underline-offset-4">Sign in or create an account</Link>.</>}</p></>
+      : open ? <><EnrollContacts settings={settings} className="mt-5" /><p className="mt-3 text-sm text-muted-foreground">{signedIn ? <>After paying, send us your account email{user?.email ? <> <span className="break-all font-medium text-foreground">{user.email}</span></> : null} and we will open the course for you.</> : <>Pay through Messenger or Viber, then tell us the email you will use. <Link to="/auth" className="underline underline-offset-4">Sign in or create an account</Link>.</>}</p></>
       : null}
     {list}
   </aside>;

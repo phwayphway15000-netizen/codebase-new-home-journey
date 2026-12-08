@@ -109,7 +109,7 @@ describe('Settings sections', () => {
   it('homepage staff get only the Homepage section: no General form, Team, System, checklist or audit data', () => {
     settings(staff(['cms.manage']));
     expect(sections()).toEqual(['Homepage']); expect(linksIn('Homepage')).toEqual(['/admin/cms']);
-    expect(screen.getByText('Sections you can manage.')).toBeTruthy(); expect(screen.queryByText(/team and system/i)).toBeNull();
+    expect(screen.queryByText('Sections you can manage.')).toBeNull(); expect(screen.queryByText(/team and system/i)).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Launch checklist' })).toBeNull(); expect(screen.queryByText('grant / created')).toBeNull(); expect(screen.queryByRole('button', { name: /save setting/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /reports/i })).toBeNull(); expect(screen.queryByRole('link', { name: /staff/i })).toBeNull();
   });
