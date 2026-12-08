@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Vercel (opt-in self-hosting build output)
+.vercel
+.env.vercel
