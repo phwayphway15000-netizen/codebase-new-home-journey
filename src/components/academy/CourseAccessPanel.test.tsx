@@ -28,7 +28,7 @@ it('signed-in student without access is asked to contact us and send their accou
   expect(screen.getByRole('link',{name:'Enroll via Messenger'})).toBeTruthy();expect(screen.getByText('b@example.test')).toBeTruthy();
   expect(screen.queryByRole('status')).toBeNull();expect(screen.queryByText('Continue learning')).toBeNull();noPayment();
 });
-it.each([[{state:'expired',expiresAt:'2026-11-01T00:00:00Z'},/ended on/],[{state:'revoked',expiresAt:null},/is not active/]])('expired or revoked student is told plainly and can contact us again',(data,text)=>{
+it.each([[{state:'expired',expiresAt:'2026-11-01T00:00:00Z'},/ended on/],[{state:'revoked',expiresAt:null},/was revoked\./]])('expired or revoked student is told plainly and can contact us again',(data,text)=>{
   m.user={id:'qa-b'};m.query={data,isError:false};show();
   expect(screen.getByRole('status').textContent).toMatch(text);expect(screen.getByRole('link',{name:'Enroll via Messenger'})).toBeTruthy();expect(screen.queryByText('Continue learning')).toBeNull();
 });

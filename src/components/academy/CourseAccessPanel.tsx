@@ -31,7 +31,7 @@ export function CourseAccessPanel({ course, settings, className = frame }: { cou
     <p className="mt-3 text-2xl font-semibold">{open ? `${course.price_mmk!.toLocaleString('en')} MMK` : 'Enrollment not open yet'}</p>
     {open && <p className="mt-2 text-sm text-muted-foreground">{course.access_days} days of access</p>}
     {action.kind === 'purchase' && action.note !== 'none' && <p role="status" className="mt-4 rounded-md border bg-surface p-3 text-sm">
-      {action.note === 'ended' ? `Your access to this course ended${action.endedAt ? ` on ${day(action.endedAt)}` : ''}.` : action.note === 'inactive' ? 'Your access to this course is not active.' : 'We could not confirm your access right now.'}{' '}
+      {action.note === 'ended' ? `Your access to this course ended${action.endedAt ? ` on ${day(action.endedAt)}` : ''}.` : action.note === 'inactive' ? 'Your access to this course was revoked.' : 'We could not confirm your access right now.'}{' '}
       {action.note === 'unconfirmed' ? <>Already enrolled? Open <Link to="/my-courses" className="underline underline-offset-4">My courses</Link>.</> : 'Contact us below to enroll again.'}
     </p>}
     {action.kind === 'checking' ? <Button disabled aria-busy className="mt-5 w-full">Checking your access…</Button>

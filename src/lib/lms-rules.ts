@@ -14,6 +14,13 @@ export const codeSchema = z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{16,8
 export function hasActiveAccess(access: { expires_at: string; revoked_at: string | null }, now = Date.now()) {
   return access.revoked_at === null && Date.parse(access.expires_at) > now;
 }
+export type AccessStatus = { state: 'active' | 'revoked' | 'expired'; label: string };
+/** One wording for every screen. Revocation wins over the stored end date, which can still be in the future. Display only; the database enforces access. */
+export function accessStatus(access: { expires_at: string; revoked_at: string | null }, now = Date.now(), day: (iso: string) => string = iso => new Date(iso).toLocaleDateString()): AccessStatus {
+  if (access.revoked_at !== null) return { state: 'revoked', label: 'Access revoked' };
+  if (Date.parse(access.expires_at) > now) return { state: 'active', label: `Access until ${day(access.expires_at)}` };
+  return { state: 'expired', label: `Access expired on ${day(access.expires_at)}` };
+}
 export function canRegisterDevice(activeCount: number) { return activeCount < MAX_DEVICES; }
 export function validateReceipt(file: { size: number; type: string }) {
   return file.size > 0 && file.size <= 10 * 1024 * 1024 && ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);

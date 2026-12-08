@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canRegisterDevice, courseSchema, hasActiveAccess, MAX_DEVICES, validateReceipt } from './lms-rules';
+import { accessStatus, canRegisterDevice, courseSchema, hasActiveAccess, MAX_DEVICES, validateReceipt } from './lms-rules';
 import { SLIDE_COUNT, SLIDE_INTERVAL_MS } from './carousel-rules';
 describe('Linear LMS rules', () => {
   it('allows two registered devices but rejects a third', () => {
@@ -13,6 +13,13 @@ describe('Linear LMS rules', () => {
     expect(hasActiveAccess({ expires_at: '2026-11-14T00:00:00Z', revoked_at: null }, now)).toBe(true);
     expect(hasActiveAccess({ expires_at: '2026-11-13T00:00:00Z', revoked_at: null }, now)).toBe(false);
     expect(hasActiveAccess({ expires_at: '2026-11-14T00:00:00Z', revoked_at: '2026-11-12T00:00:00Z' }, now)).toBe(false);
+  });
+  it('access wording: revocation wins over a future end date; expired names its past date; active keeps its date', () => {
+    const now = Date.parse('2026-11-13T00:00:00Z'), day = (iso: string) => iso.slice(0, 10);
+    expect(accessStatus({ expires_at: '2027-01-01T00:00:00Z', revoked_at: '2026-11-12T00:00:00Z' }, now, day)).toEqual({ state: 'revoked', label: 'Access revoked' });
+    expect(accessStatus({ expires_at: '2026-01-01T00:00:00Z', revoked_at: '2026-11-12T00:00:00Z' }, now, day)).toEqual({ state: 'revoked', label: 'Access revoked' });
+    expect(accessStatus({ expires_at: '2026-11-13T00:00:00Z', revoked_at: null }, now, day)).toEqual({ state: 'expired', label: 'Access expired on 2026-11-13' });
+    expect(accessStatus({ expires_at: '2026-11-14T00:00:00Z', revoked_at: null }, now, day)).toEqual({ state: 'active', label: 'Access until 2026-11-14' });
   });
   it('does not accept negative MMK prices or zero access days', () => {
     const c = {slug:'test', title:'Test', description:'', category:'AI', thumbnail:'', price_mmk:0, access_days:1, status:'draft'};

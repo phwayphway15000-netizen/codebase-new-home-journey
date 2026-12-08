@@ -72,3 +72,15 @@ it('MVP: the student profile has no Payments or Redeem codes section, not even a
   m.data={...data(['students.view']),...legacy,orders:[],codes:[]};const w=render(<AdminStudents/>);fireEvent.click(rowOf('May Thu'));expect(document.body.textContent).not.toMatch(/Payments|Redeem codes|No payments|No codes/);w.unmount();
   MVP.legacyPayments=true;m.data={...data(['students.view','orders.view']),...legacy};render(<AdminStudents/>);fireEvent.click(rowOf('May Thu'));expect(screen.getByRole('heading',{name:'Payments'})).toBeTruthy();expect(document.body.textContent).toMatch(/REF-1/);
 });
+
+it('student profile: revoked access shows Revoked with its revocation date and never the future end date; expired and active stay distinct',()=>{
+  const day=(v:string)=>new Date(v).toLocaleDateString();
+  m.data={...data(['students.view','enrollments.manage']),courses:[{id:'c1',title:'AI Marketing Strategy'},{id:'c2',title:'Second course'},{id:'c3',title:'Third course'}],enrollments:[...enrollments,
+    {id:'e2',user_id:'s1',course_id:'c2',expires_at:'2998-06-15T00:00:00Z',revoked_at:'2026-12-01T00:00:00Z'},{id:'e3',user_id:'s1',course_id:'c3',expires_at:'2000-01-01T00:00:00Z',revoked_at:null}]};
+  render(<AdminStudents/>);fireEvent.click(screen.getByText('May Thu'));
+  const row=(title:string)=>screen.getByText(title).closest('div')!.parentElement!.textContent??'';
+  expect(row('AI Marketing Strategy')).toContain('Active');expect(row('AI Marketing Strategy')).toContain(`Until ${day('2999-01-01T00:00:00Z')}`);
+  expect(row('Second course')).toContain('Revoked');expect(row('Second course')).toContain(`Access revoked on ${day('2026-12-01T00:00:00Z')}`);expect(row('Second course')).not.toContain(day('2998-06-15T00:00:00Z'));expect(row('Second course')).not.toContain('Until');
+  expect(row('Third course')).toContain('Expired');expect(row('Third course')).toContain(`Expired on ${day('2000-01-01T00:00:00Z')}`);
+  expect(screen.getAllByRole('button',{name:'Revoke'})).toHaveLength(1);
+});

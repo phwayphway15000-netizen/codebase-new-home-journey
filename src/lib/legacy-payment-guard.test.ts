@@ -8,6 +8,7 @@ vi.mock('@/integrations/supabase/client',()=>({supabase:{auth:{getUser:()=>getUs
 import { submitOrder } from './lms.functions';
 import { MVP, LEGACY_PAYMENTS_CLOSED } from './mvp';
 import { Route as PaymentsRoute } from '@/routes/_authenticated/payments';
+import { Route as RedeemRoute } from '@/routes/_authenticated/redeem';
 import { Route as GuardRoute } from '@/routes/_authenticated/route';
 
 const user='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2',course='11111111-1111-4111-8111-111111111111';
@@ -33,6 +34,13 @@ it('a typed /payments address goes to My courses while the switch is off, and op
   let thrown:unknown; try{before(PaymentsRoute,{});}catch(e){thrown=e;}
   expect(thrown).toMatchObject({options:{to:'/my-courses'}});
   MVP.legacyPayments=true; expect(()=>before(PaymentsRoute,{})).not.toThrow();
+});
+it('a typed /redeem address, with or without a query, goes to My courses before the form loads, and opens when the switch is on',()=>{
+  for(const ctx of [{},{location:{href:'/redeem?code=AMA-TEST&next=https://evil.example',search:{code:'AMA-TEST'}}}]){
+    let thrown:unknown; try{before(RedeemRoute,ctx);}catch(e){thrown=e;}
+    expect(thrown).toMatchObject({options:{to:'/my-courses'}}); expect((thrown as {options:{search?:unknown}}).options.search).toBeUndefined();
+  }
+  MVP.legacyPayments=true; expect(()=>before(RedeemRoute,{})).not.toThrow();
 });
 it('the signed-in guard claims the cache for the account before child pages load, so a later claim cannot cancel their requests',async()=>{
   const cache=new QueryClient(); const cancel=vi.spyOn(cache,'cancelQueries');
